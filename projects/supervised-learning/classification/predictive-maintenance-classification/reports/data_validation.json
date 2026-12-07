@@ -1,0 +1,10 @@
+{
+  "rows": 10000,
+  "columns": 14,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "duplicate_product_ids": 0,
+  "failure_rate": 0.0339,
+  "failures": 339,
+  "label_mode_inconsistencies": 27
+}
