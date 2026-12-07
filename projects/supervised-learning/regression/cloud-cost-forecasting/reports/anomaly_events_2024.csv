@@ -1,0 +1,13 @@
+event,workload,type,days,excess $,Rule,Rolling robust z-score,Forecast residual,Effective-rate residual,Component z-score,Combined
+E25,streaming,logging_explosion,7,217.0,·,·,·,·,✓,✓
+E26,data-warehouse,idle_resources,12,4384.0,·,✓,✓,·,·,✓
+E27,batch-etl,runaway_job,1,1007.0,✓,✓,✓,·,✓,✓
+E28,streaming,egress_spike,1,3301.0,✓,✓,✓,·,✓,✓
+E29,ml-training,pricing_misconfig,5,3519.0,·,·,·,✓,·,✓
+E30,streaming,logging_explosion,5,73.0,·,·,·,·,✓,✓
+E31,ci-cd,idle_resources,14,2804.0,✓,·,✓,·,·,✓
+E32,ml-training,runaway_job,2,2108.0,✓,✓,✓,·,✓,✓
+E33,storage-archive,egress_spike,2,575.0,·,✓,✓,·,✓,✓
+E34,data-warehouse,pricing_misconfig,4,756.0,·,·,✓,✓,·,✓
+E35,web-api,logging_explosion,7,147.0,·,·,·,·,✓,✓
+E36,batch-etl,idle_resources,6,2737.0,·,✓,✓,·,·,✓

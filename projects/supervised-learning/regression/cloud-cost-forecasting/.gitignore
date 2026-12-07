@@ -1,0 +1,8 @@
+data/processed/
+mlruns/
+mlflow.db
+mlartifacts/
+catboost_info/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/

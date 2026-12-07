@@ -1,0 +1,16 @@
+{
+  "rows": 8792,
+  "workloads": 8,
+  "first_date": "2022-01-01",
+  "last_date": "2024-12-31",
+  "exact_duplicate_rows": 24,
+  "duplicate_keys": 24,
+  "missing_values": {
+    "cpu_utilization": 36,
+    "memory_utilization": 29,
+    "network_gb": 39
+  },
+  "negative_costs": 0,
+  "component_sum_mismatch": 0,
+  "missing_days": {}
+}

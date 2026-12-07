@@ -1,0 +1,64 @@
+{
+  "test_period": "2024-07-01 to 2024-12-31",
+  "forecast": {
+    "h1": {
+      "model_total_WAPE": 3.04,
+      "seasonal_naive_total_WAPE": 6.93,
+      "run_rate_total_WAPE": 9.06,
+      "model_workload_WAPE": 5.94,
+      "seasonal_naive_workload_WAPE": 11.6,
+      "model_total_bias": -0.37
+    },
+    "h7": {
+      "model_total_WAPE": 3.07,
+      "seasonal_naive_total_WAPE": 4.73,
+      "run_rate_total_WAPE": 3.56,
+      "model_workload_WAPE": 5.66,
+      "seasonal_naive_workload_WAPE": 8.16,
+      "model_total_bias": -0.18
+    },
+    "h30": {
+      "model_total_WAPE": 2.66,
+      "seasonal_naive_total_WAPE": 2.03,
+      "run_rate_total_WAPE": 2.03,
+      "model_workload_WAPE": 8.57,
+      "seasonal_naive_workload_WAPE": 5.07,
+      "model_total_bias": -2.0
+    }
+  },
+  "production_method": {
+    "h1": "ml",
+    "h7": "ml",
+    "h30": "run_rate"
+  },
+  "intervals_90": {
+    "h1": {
+      "coverage": 90.8,
+      "mean_width_pct": 26.0
+    },
+    "h7": {
+      "coverage": 90.8,
+      "mean_width_pct": 29.2
+    },
+    "h30": {
+      "coverage": 85.8,
+      "mean_width_pct": 40.6
+    }
+  },
+  "monthly_budget_mean_abs_error_pct": {
+    "run_rate": 1.82,
+    "ml": 1.08
+  },
+  "anomaly_2024": {
+    "incidents": 12,
+    "detected": 12,
+    "false_alert_days_per_month": 7.2,
+    "precision_pct": 33.3,
+    "median_delay_days": 0.0,
+    "incident_cost": 21628,
+    "avoidable_cost": 13635,
+    "avoidable_pct": 63.0,
+    "rule_of_thumb_detected": 4,
+    "rule_of_thumb_avoidable_pct": 15.6
+  }
+}
