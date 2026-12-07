@@ -1,0 +1,6 @@
+notebooks/
+data/
+reports/
+tests/
+.venv/
+__pycache__/

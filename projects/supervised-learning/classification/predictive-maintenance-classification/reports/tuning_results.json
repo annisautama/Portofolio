@@ -1,0 +1,25 @@
+{
+  "selected": "HistGradientBoosting",
+  "cv_pr_auc": {
+    "XGBoost": 0.8755731423841426,
+    "HistGradientBoosting": 0.9065934949939415
+  },
+  "best_params": {
+    "XGBoost": {
+      "model__colsample_bytree": 0.9687496940092467,
+      "model__learning_rate": 0.01303561122512888,
+      "model__max_depth": 6,
+      "model__min_child_weight": 1,
+      "model__n_estimators": 495,
+      "model__reg_lambda": 4.887285358835578,
+      "model__subsample": 0.8989280440549523
+    },
+    "HistGradientBoosting": {
+      "model__l2_regularization": 7.261414516028836,
+      "model__learning_rate": 0.1035041273903399,
+      "model__max_iter": 190,
+      "model__max_leaf_nodes": 36,
+      "model__min_samples_leaf": 19
+    }
+  }
+}
