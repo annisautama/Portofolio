@@ -1,0 +1,120 @@
+{
+  "data": {
+    "raw_trips_2024": 41829938,
+    "clean_trips_2024": 39731687,
+    "kept_pct": 95.0,
+    "zones_total": 261,
+    "zones_clustered": 226,
+    "features": 15
+  },
+  "model": {
+    "algorithm": "K-Means",
+    "k": 5,
+    "silhouette": 0.283,
+    "davies_bouldin": 1.425,
+    "bootstrap_ari": 0.811,
+    "bootstrap_ari_p10": 0.703
+  },
+  "validation": {
+    "bootstrap_ari_mean": 0.813,
+    "bootstrap_ari_p10": 0.716,
+    "h1_vs_h2_ari": 0.892,
+    "monthly_keep_pct_mean": 94.2,
+    "monthly_keep_pct_min": 89.7,
+    "seed_ari_min": 0.891,
+    "spatial_same_neighbour_pct": 74.1,
+    "spatial_null_pct": 21.6,
+    "spatial_lift": 3.43,
+    "spatial_p_value": 0.001,
+    "drop_group_ari": {
+      "Intensity": 0.836,
+      "Trip profile": 0.825,
+      "Time of day / week": 0.625,
+      "Connectivity": 0.655
+    },
+    "monthly_switch_rate_pct": {
+      "Airport Catchment": 4.1,
+      "Gateways & Pick-up Hubs": 8.9,
+      "Inner-Ring Neighbourhoods": 7.7,
+      "Manhattan Core": 0.0,
+      "Outer-Borough Residential": 8.0
+    }
+  },
+  "surrogate_tree_fidelity_pct": 85.0,
+  "archetypes": {
+    "Manhattan Core": {
+      "zones": 45,
+      "share_of_trips_pct": 83.9,
+      "taxi_share_of_ride_hail_pct": 33.8
+    },
+    "Gateways & Pick-up Hubs": {
+      "zones": 28,
+      "share_of_trips_pct": 9.5,
+      "taxi_share_of_ride_hail_pct": 11.4
+    },
+    "Inner-Ring Neighbourhoods": {
+      "zones": 46,
+      "share_of_trips_pct": 4.8,
+      "taxi_share_of_ride_hail_pct": 3.6
+    },
+    "Outer-Borough Residential": {
+      "zones": 70,
+      "share_of_trips_pct": 1.2,
+      "taxi_share_of_ride_hail_pct": 0.9
+    },
+    "Airport Catchment": {
+      "zones": 37,
+      "share_of_trips_pct": 0.6,
+      "taxi_share_of_ride_hail_pct": 1.7
+    }
+  },
+  "q1_2025": {
+    "total_pickups_change_pct": 12.3,
+    "change_by_archetype_pct": {
+      "Manhattan Core": 9.3,
+      "Gateways & Pick-up Hubs": 6.7,
+      "Inner-Ring Neighbourhoods": 78.1,
+      "Outer-Borough Residential": 191.3,
+      "Airport Catchment": 167.5,
+      "Not clustered (< 5 trips/day)": 257.1
+    },
+    "vendor_change_pct": {
+      "vendor 1 change %": {
+        "Manhattan Core": 2.0,
+        "Gateways & Pick-up Hubs": -0.1,
+        "Inner-Ring Neighbourhoods": 63.1,
+        "Outer-Borough Residential": 66.9,
+        "Airport Catchment": 49.7,
+        "Not clustered (< 5 trips/day)": 188.3
+      },
+      "vendor 2 change %": {
+        "Manhattan Core": 11.6,
+        "Gateways & Pick-up Hubs": 8.3,
+        "Inner-Ring Neighbourhoods": 82.5,
+        "Outer-Borough Residential": 522.2,
+        "Airport Catchment": 291.0,
+        "Not clustered (< 5 trips/day)": 279.3
+      }
+    },
+    "charging_zone_zones": 37,
+    "core_inside_vs_outside_pp": {
+      "vendor 1": -1.6,
+      "vendor 2": 6.4,
+      "all vendors": 4.6
+    },
+    "switch_rate_2024_pct": {
+      "Manhattan Core": 0.0,
+      "Gateways & Pick-up Hubs": 8.9,
+      "Inner-Ring Neighbourhoods": 7.7,
+      "Outer-Borough Residential": 8.0,
+      "Airport Catchment": 4.1
+    },
+    "switch_rate_q1_2025_pct": {
+      "Manhattan Core": 0.7,
+      "Gateways & Pick-up Hubs": 7.1,
+      "Inner-Ring Neighbourhoods": 14.6,
+      "Outer-Borough Residential": 0.5,
+      "Airport Catchment": 40.0
+    }
+  }
+}

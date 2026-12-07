@@ -1,0 +1,25 @@
+{
+  "bootstrap_ari_mean": 0.813,
+  "bootstrap_ari_p10": 0.716,
+  "h1_vs_h2_ari": 0.892,
+  "monthly_keep_pct_mean": 94.2,
+  "monthly_keep_pct_min": 89.7,
+  "seed_ari_min": 0.891,
+  "spatial_same_neighbour_pct": 74.1,
+  "spatial_null_pct": 21.6,
+  "spatial_lift": 3.43,
+  "spatial_p_value": 0.001,
+  "drop_group_ari": {
+    "Intensity": 0.836,
+    "Trip profile": 0.825,
+    "Time of day / week": 0.625,
+    "Connectivity": 0.655
+  },
+  "monthly_switch_rate_pct": {
+    "Airport Catchment": 4.1,
+    "Gateways & Pick-up Hubs": 8.9,
+    "Inner-Ring Neighbourhoods": 7.7,
+    "Manhattan Core": 0.0,
+    "Outer-Borough Residential": 8.0
+  }
+}

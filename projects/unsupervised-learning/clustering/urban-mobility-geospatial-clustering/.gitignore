@@ -1,0 +1,6 @@
+# Raw TLC files (~1.3 GB): re-download with `python -m src.data_loader`
+data/raw/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.part

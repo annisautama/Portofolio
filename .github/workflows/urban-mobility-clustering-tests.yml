@@ -1,0 +1,24 @@
+name: urban-mobility-clustering tests
+
+on:
+  push:
+    paths:
+      - "projects/unsupervised-learning/clustering/urban-mobility-geospatial-clustering/**"
+      - ".github/workflows/urban-mobility-clustering-tests.yml"
+  pull_request:
+    paths:
+      - "projects/unsupervised-learning/clustering/urban-mobility-geospatial-clustering/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/unsupervised-learning/clustering/urban-mobility-geospatial-clustering
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-app.txt pytest
+      - run: pytest -q

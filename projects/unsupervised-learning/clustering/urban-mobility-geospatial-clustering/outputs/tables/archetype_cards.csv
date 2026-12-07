@@ -1,0 +1,6 @@
+archetype,description,zones,share_of_trips_pct
+Manhattan Core,"Midtown, the Upper East and West Side, Chelsea and the Villages: the densest taxi market, short slow trips that stay inside Manhattan, high tips.",45,83.9
+Gateways & Pick-up Hubs,"JFK, LaGuardia, the Financial District, Downtown Brooklyn and transit hubs such as Jamaica: places where trips start, peaking in the evening rush.",28,9.5
+Inner-Ring Neighbourhoods,"Lower East Side, Williamsburg, Astoria, Park Slope, LIC: residential areas that receive evening, night and weekend trips.",46,4.8
+Outer-Borough Residential,"The Bronx and central / south Brooklyn: low taxi volume, morning departures, long trips, mostly cash (low recorded tips).",70,1.2
+Airport Catchment,"South-east Queens around JFK: few taxi trips, almost half of them to or from an airport.",37,0.6
