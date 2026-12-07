@@ -1,0 +1,5 @@
+,macro F1
+Random 5-fold CV (all batches),0.9908132369039173
+Reference hold-out (batches 1-2),0.9905394608257764
+"Deployment, mean of batches 3-10",0.5752832099558134
+"Deployment, worst batch",0.320268250903081

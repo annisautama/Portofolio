@@ -1,0 +1,7 @@
+gas,min ppmv,median ppmv,max ppmv,distinct levels
+Ethanol,2.5,100.0,600.0,35
+Ethylene,2.5,100.0,300.0,38
+Ammonia,2.5,230.0,1000.0,44
+Acetaldehyde,2.5,100.0,300.0,37
+Acetone,10.0,175.0,1000.0,47
+Toluene,1.0,50.0,230.0,32

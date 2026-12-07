@@ -1,0 +1,8 @@
+,0
+"hold-out MSE, mean",0.026851893216371537
+"hold-out MSE, min",0.022931411862373352
+"hold-out MSE, max",0.03191826492547989
+10-NN shared between seeds,0.7998224852071005
+"linear-probe macro F1, mean",0.9054683026819517
+"linear-probe macro F1, min",0.806878928854576
+"linear-probe macro F1, max",0.9543718997367717

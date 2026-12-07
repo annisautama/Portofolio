@@ -1,0 +1,5 @@
+{
+  "umap_seed_knn_overlap": 0.764625,
+  "knn_gas_acc_all": 0.9627142857142857,
+  "knn_batch_acc_all": 0.9352857142857143
+}

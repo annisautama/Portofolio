@@ -1,0 +1,25 @@
+name: sensorlens tests
+
+on:
+  push:
+    paths:
+      - "projects/unsupervised-learning/dimensionality_reduction/sensorlens/**"
+      - ".github/workflows/sensorlens-tests.yml"
+  pull_request:
+    paths:
+      - "projects/unsupervised-learning/dimensionality_reduction/sensorlens/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/unsupervised-learning/dimensionality_reduction/sensorlens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-app.txt pytest
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pytest -q

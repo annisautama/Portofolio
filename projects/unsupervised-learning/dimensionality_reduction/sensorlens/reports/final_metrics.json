@@ -1,0 +1,243 @@
+{
+  "data": {
+    "measurements": 13910,
+    "features": 128,
+    "sensors": 16,
+    "gases": 6,
+    "batches": 10,
+    "months": 36,
+    "reference_batches": [
+      1,
+      2
+    ],
+    "reference_train": 1351,
+    "reference_holdout": 338,
+    "deployment": 12221
+  },
+  "evaluation_protocols_macro_f1": {
+    "Random 5-fold CV (all batches)": 0.9908,
+    "Reference hold-out (batches 1-2)": 0.9905,
+    "Deployment, mean of batches 3-10": 0.5753,
+    "Deployment, worst batch": 0.3203
+  },
+  "pca": {
+    "components_for_variance": {
+      "80%": 3,
+      "90%": 5,
+      "95%": 7,
+      "99%": 18
+    },
+    "pc1_variance": 0.5676,
+    "pc12_variance": 0.7984,
+    "dims_for_holdout_f1_within_0.01_of_full": 8
+  },
+  "scorecard": {
+    "Original (128)": {
+      "dims": 128,
+      "recon MSE, hold-out": 0.0,
+      "recon MSE, deployment": 0.0,
+      "trustworthiness": 1.0,
+      "continuity": 1.0,
+      "10-NN preserved": 1.0,
+      "K-Means ARI with gas": 0.3024,
+      "K-Means ARI with concentration": 0.2306,
+      "macro F1 hold-out (LR)": 0.9905,
+      "macro F1 hold-out (best clf)": 0.9905,
+      "macro F1 deployment (LR)": 0.5761,
+      "macro F1 deployment (best clf)": 0.5761,
+      "macro F1 deployment, top-up 10/gas (LR)": 0.9423,
+      "median centroid drift, B10": 0.9057
+    },
+    "PCA": {
+      "dims": 8,
+      "recon MSE, hold-out": 0.0314,
+      "recon MSE, deployment": 0.1531,
+      "trustworthiness": 0.9989,
+      "continuity": 0.9993,
+      "10-NN preserved": 0.9068,
+      "K-Means ARI with gas": 0.2915,
+      "K-Means ARI with concentration": 0.2306,
+      "macro F1 hold-out (LR)": 0.9835,
+      "macro F1 hold-out (best clf)": 0.9835,
+      "macro F1 deployment (LR)": 0.5168,
+      "macro F1 deployment (best clf)": 0.5338,
+      "macro F1 deployment, top-up 10/gas (LR)": 0.773,
+      "median centroid drift, B10": 0.8293
+    },
+    "UMAP": {
+      "dims": 8,
+      "recon MSE, hold-out": null,
+      "recon MSE, deployment": null,
+      "trustworthiness": 0.9571,
+      "continuity": 0.9379,
+      "10-NN preserved": 0.6562,
+      "K-Means ARI with gas": 0.3456,
+      "K-Means ARI with concentration": 0.0901,
+      "macro F1 hold-out (LR)": 0.9138,
+      "macro F1 hold-out (best clf)": 0.9337,
+      "macro F1 deployment (LR)": 0.4685,
+      "macro F1 deployment (best clf)": 0.4765,
+      "macro F1 deployment, top-up 10/gas (LR)": 0.5228,
+      "median centroid drift, B10": 0.8401
+    },
+    "Autoencoder": {
+      "dims": 8,
+      "recon MSE, hold-out": 0.0262,
+      "recon MSE, deployment": 0.3874,
+      "trustworthiness": 0.9795,
+      "continuity": 0.9687,
+      "10-NN preserved": 0.6849,
+      "K-Means ARI with gas": 0.5647,
+      "K-Means ARI with concentration": 0.1134,
+      "macro F1 hold-out (LR)": 0.8069,
+      "macro F1 hold-out (best clf)": 0.9752,
+      "macro F1 deployment (LR)": 0.2869,
+      "macro F1 deployment (best clf)": 0.437,
+      "macro F1 deployment, top-up 10/gas (LR)": 0.3289,
+      "median centroid drift, B10": 0.7714
+    }
+  },
+  "umap": {
+    "seed_knn_overlap": 0.765
+  },
+  "autoencoder": {
+    "seed_knn_overlap": 0.8,
+    "linear_probe_f1_range": [
+      0.807,
+      0.954
+    ]
+  },
+  "drift_remedies_mean_macro_f1": {
+    "Static model": 0.5814,
+    "Per-batch re-standardisation (no labels)": 0.6218,
+    "Retrain on previous batch (all labels)": 0.7349,
+    "Top-up: 1 labels per gas": 0.7944,
+    "Top-up: 2 labels per gas": 0.8629,
+    "Top-up: 5 labels per gas": 0.9099,
+    "Top-up: 10 labels per gas": 0.9423,
+    "Top-up: 20 labels per gas": 0.9593,
+    "Top-up: 50 labels per gas": 0.9529
+  },
+  "drift_remedies_worst_batch_macro_f1": {
+    "Static model": 0.3172,
+    "Per-batch re-standardisation (no labels)": 0.3941,
+    "Retrain on previous batch (all labels)": 0.3022,
+    "Top-up: 1 labels per gas": 0.6027,
+    "Top-up: 2 labels per gas": 0.6223,
+    "Top-up: 5 labels per gas": 0.7773,
+    "Top-up: 10 labels per gas": 0.8446,
+    "Top-up: 20 labels per gas": 0.889,
+    "Top-up: 50 labels per gas": 0.8105
+  },
+  "label_budget": {
+    "1": {
+      "labels per batch (mean)": 5.625,
+      "macro F1": 0.7944,
+      "worst batch": 0.6027,
+      "seed sd": 0.0233
+    },
+    "2": {
+      "labels per batch (mean)": 11.25,
+      "macro F1": 0.8629,
+      "worst batch": 0.6223,
+      "seed sd": 0.0094
+    },
+    "5": {
+      "labels per batch (mean)": 28.125,
+      "macro F1": 0.9099,
+      "worst batch": 0.7773,
+      "seed sd": 0.0102
+    },
+    "10": {
+      "labels per batch (mean)": 56.25,
+      "macro F1": 0.9423,
+      "worst batch": 0.8446,
+      "seed sd": 0.0037
+    },
+    "20": {
+      "labels per batch (mean)": 109.75,
+      "macro F1": 0.9593,
+      "worst batch": 0.889,
+      "seed sd": 0.011
+    },
+    "50": {
+      "labels per batch (mean)": 243.375,
+      "macro F1": 0.9529,
+      "worst batch": 0.8105,
+      "seed sd": 0.0109
+    }
+  },
+  "drift_monitor": {
+    "pairs": 45,
+    "spearman_vs_f1": {
+      "reconstruction_ratio": -0.563,
+      "mean_shift": -0.549,
+      "confidence": -0.189,
+      "months apart": -0.644
+    },
+    "auc_detect_f1_below_0.80": {
+      "reconstruction_ratio": 0.756,
+      "mean_shift": 0.786,
+      "confidence": 0.477
+    },
+    "alarm_threshold": 3.0,
+    "alarm_at_threshold": {
+      "3.0": {
+        "alarms": 40,
+        "recall of F1 < 0.80": 0.921,
+        "precision": 0.875,
+        "missed": 3
+      }
+    }
+  },
+  "sensor_subsets": {
+    "1": {
+      "subset": "s04",
+      "reference CV macro F1": 0.8372,
+      "deployment, static": 0.4012,
+      "deployment, top-up 10 per gas": 0.5395
+    },
+    "2": {
+      "subset": "s02, s04",
+      "reference CV macro F1": 0.9646,
+      "deployment, static": 0.5142,
+      "deployment, top-up 10 per gas": 0.742
+    },
+    "3": {
+      "subset": "s02, s04, s14",
+      "reference CV macro F1": 0.9822,
+      "deployment, static": 0.6009,
+      "deployment, top-up 10 per gas": 0.8719
+    },
+    "4": {
+      "subset": "s02, s04, s10, s14",
+      "reference CV macro F1": 0.9847,
+      "deployment, static": 0.6572,
+      "deployment, top-up 10 per gas": 0.9131
+    },
+    "6": {
+      "subset": "s02, s04, s05, s10, s13, s14",
+      "reference CV macro F1": 0.9869,
+      "deployment, static": 0.6345,
+      "deployment, top-up 10 per gas": 0.9269
+    },
+    "8": {
+      "subset": "s01, s02, s03, s04, s05, s10, s13, s14",
+      "reference CV macro F1": 0.9883,
+      "deployment, static": 0.6165,
+      "deployment, top-up 10 per gas": 0.9253
+    },
+    "12": {
+      "subset": "s01, s02, s03, s04, s05, s06, s08, s09, s10, s12, s13, s14",
+      "reference CV macro F1": 0.9887,
+      "deployment, static": 0.583,
+      "deployment, top-up 10 per gas": 0.9363
+    },
+    "16": {
+      "subset": "s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15, s16",
+      "reference CV macro F1": 0.9872,
+      "deployment, static": 0.5854,
+      "deployment, top-up 10 per gas": 0.9409
+    }
+  }
+}

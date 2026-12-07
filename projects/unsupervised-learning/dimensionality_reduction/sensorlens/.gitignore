@@ -1,0 +1,6 @@
+# UCI dataset (10 MB raw, 17 MB parquet): re-create with `python -m src.data_loader`
+data/raw/
+data/processed/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
