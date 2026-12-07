@@ -1,0 +1,45 @@
+{
+  "model_family": "HistGradientBoosting",
+  "calibration": "isotonic (5-fold)",
+  "threshold": 0.06,
+  "theoretical_threshold": 0.0556,
+  "test_metrics_at_threshold": {
+    "threshold": 0.06,
+    "precision": 0.5169,
+    "recall": 0.8971,
+    "f1": 0.6559,
+    "roc_auc": 0.981,
+    "pr_auc": 0.9053,
+    "brier": 0.0054
+  },
+  "test_metrics_at_0_5": {
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.8382,
+    "f1": 0.912,
+    "roc_auc": 0.981,
+    "pr_auc": 0.9053,
+    "brier": 0.0054
+  },
+  "confusion_matrix": {
+    "tn": 1875,
+    "fp": 57,
+    "fn": 7,
+    "tp": 61
+  },
+  "test_rows": 2000,
+  "test_failures": 68,
+  "business": {
+    "reactive_cost": 680000,
+    "model_cost": 190000.0,
+    "default_threshold_cost": 195500.0,
+    "saving_vs_reactive_pct": 72.1
+  },
+  "recall_by_failure_mode": {
+    "TWF": 0.4,
+    "HDF": 1.0,
+    "PWF": 1.0,
+    "OSF": 1.0,
+    "RNF": 0.25
+  }
+}
