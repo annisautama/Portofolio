@@ -1,0 +1,7 @@
+notebooks/
+data/
+reports/
+tests/
+.venv/
+__pycache__/
+catboost_info/

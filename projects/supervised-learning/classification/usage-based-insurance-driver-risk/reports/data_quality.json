@@ -1,0 +1,30 @@
+{
+  "rows": 53969,
+  "labeled_rows": 33319,
+  "trips": 7,
+  "labeled_trips": 4,
+  "drivers_real": [
+    "alonso",
+    "andres",
+    "pablo",
+    "yolanda"
+  ],
+  "expert_verified_rows": 1996,
+  "missing_values": {
+    "accidents_time": 18314
+  },
+  "class_counts": {
+    "Low": 22115,
+    "Medium": 8737,
+    "High": 1970,
+    "Very High": 497
+  },
+  "hours_of_driving": 15.0,
+  "duplicate_trips_quarantined": [
+    [
+      "furious_2",
+      "yolanda_1"
+    ]
+  ],
+  "very_high_from_synthetic_share": 0.972
+}

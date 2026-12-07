@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+catboost_info/
+# POLIDriving is downloaded on demand (python scripts/download_data.py), not redistributed here
+data/raw/
+data/processed/

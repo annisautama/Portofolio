@@ -1,0 +1,12 @@
+{
+  "best_log_loss_mean_per_trip": 0.583223036353834,
+  "pooled_oof_log_loss_default": 0.5731438268554868,
+  "pooled_oof_log_loss_tuned": 0.5224407748811124,
+  "best_params": {
+    "model__depth": 6,
+    "model__iterations": 163,
+    "model__l2_leaf_reg": 15.635108708133458,
+    "model__learning_rate": 0.040331443383617174,
+    "model__random_strength": 0.19534422801276774
+  }
+}

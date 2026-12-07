@@ -1,0 +1,8 @@
+trip_id,risk_score,tier,source
+furious_1,31.85720370168924,Watch,labeled (out-of-fold)
+yolanda_1,28.68561164740845,Standard,labeled (out-of-fold)
+alonso_1,17.574016993426905,Standard,labeled (out-of-fold)
+andres_1,6.182293163146508,Preferred,labeled (out-of-fold)
+alonso_2,15.907549282743098,Standard,unlabeled (final model)
+alonso_3,5.101595819311865,Preferred,unlabeled (final model)
+pablo_1,1.341061293155749,Preferred,unlabeled (final model)
