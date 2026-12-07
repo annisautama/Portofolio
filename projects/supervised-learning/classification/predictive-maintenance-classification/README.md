@@ -24,6 +24,8 @@
 \* Based on illustrative cost assumptions (see [Threshold Optimization](#-threshold-optimization)).
 Every number in this README comes from the executed notebooks and [`reports/final_metrics.json`](reports/final_metrics.json).
 
+📊 Executive presentation: [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
+
 📄 Business report: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
 
 ---
@@ -705,6 +707,8 @@ predictive-maintenance-classification/
 ├── 📂 reports/
 │   ├── figures/
 │   ├── executive_summary.md
+│   ├── executive_summary_deck.pptx
+│   ├── executive_summary_deck.pdf
 │   ├── model_card.md
 │   ├── data_validation.json
 │   ├── baseline_models.csv

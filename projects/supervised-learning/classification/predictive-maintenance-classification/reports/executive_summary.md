@@ -2,6 +2,7 @@
 
 **Audience:** Head of Operations, Maintenance Lead, Plant Finance
 **Status:** Proof of concept, validated on the public AI4I 2020 dataset (10,000 machine cycles)
+**Slides:** [executive_summary_deck.pdf](executive_summary_deck.pdf) · [executive_summary_deck.pptx](executive_summary_deck.pptx)
 
 ---
 
