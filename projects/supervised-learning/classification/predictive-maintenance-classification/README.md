@@ -961,18 +961,4 @@ BUSINESS DECISION
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Interested in:
-
-`Machine Learning` · `Predictive Analytics` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` . `Agentic AI` . `AI Engineering` . `Deep Learning`
-
----
-
-## ⭐ If You Find This Project Interesting
-
-Feel free to explore the notebooks, experiment with the models, and extend the system to other predictive maintenance scenarios.
-
-> **Built with Python, Machine Learning, and a focus on solving real-world problems.**
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

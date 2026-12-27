@@ -466,19 +466,9 @@ working out what it is worth to an Indonesian insurer under OJK tariff bands.
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Interested in:
-
-`Machine Learning` · `Predictive Analytics` · `Time Series Forecasting` · `Insurance Pricing` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`
-
----
-
-## ⭐ If You Find This Interesting
+## Where to start
 
 Read the concepts above, then open a case study to see them applied with real numbers, executed notebooks and an
 executive summary.
 
-> **Built with Python, Machine Learning, and a focus on numbers that hold up in production.**
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

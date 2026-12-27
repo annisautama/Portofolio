@@ -180,11 +180,7 @@ structure and downstream accuracy, and can the latent space expose sensor drift?
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Data scientist focused on turning machine learning into decisions a business can trust.
-
 See also: [Clustering](../clustering/) · [Unsupervised Learning overview](../) ·
 [Supervised Learning](../../supervised-learning/)
+
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

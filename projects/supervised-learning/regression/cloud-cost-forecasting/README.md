@@ -639,15 +639,7 @@ Potential production improvements:
 
 ---
 
-## 👨‍💻 Author
-
-### Annisa Utama Berliana
-
-Data Scientist / Machine Learning Engineer
-
-Interested in:
-
-`Machine Learning` · `Applied Statistics` · `Forecasting` · `MLOps` · `Production ML Systems`
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)
 
 ---
 

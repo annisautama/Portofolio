@@ -336,16 +336,9 @@ the maintenance team: **which machines should be inspected before they fail?**
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Data scientist focused on turning machine learning into decisions a business can trust: clear framing, honest
-validation, and measurable impact.
-
----
-
-## ⭐ If You Find This Interesting
+## Where to start
 
 Explore the case studies above, or start with the
 [Predictive Maintenance executive summary](classification/predictive-maintenance-classification/reports/executive_summary.md).
+
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

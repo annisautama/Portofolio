@@ -329,19 +329,9 @@ The checklist the project was built against.
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Interested in:
-
-`Machine Learning` · `Predictive Analytics` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`
-
----
-
-## ⭐ If You Find This Interesting
+## Where to start
 
 Start with the project's executive summary deck, then follow the notebooks in order to see each decision being
 made with evidence.
 
-> **Built with Python, Machine Learning, and a focus on decisions that hold up in production.**
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

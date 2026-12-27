@@ -306,17 +306,10 @@ dimensionality reduction and drift; see the [dimensionality reduction overview](
 
 ---
 
-# 👨‍💻 Author
-
-## Annisa Utama Berliana
-
-Data scientist focused on turning machine learning into decisions a business can trust: clear framing, honest
-validation, and measurable impact.
-
----
-
-## ⭐ If You Find This Interesting
+## Where to start
 
 Start with the [Urban Mobility executive summary](clustering/urban-mobility-geospatial-clustering/reports/executive_summary.md)
 or the [SensorLens executive summary](dimensionality_reduction/sensorlens/reports/executive_summary.md), and see the
 [supervised learning overview](../supervised-learning/) for the other half of the portfolio.
+
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)
