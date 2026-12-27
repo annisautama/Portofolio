@@ -138,4 +138,4 @@ one synthetic driver.
 ---
 
 *Details:* [README](../README.md) · [Model Card](model_card.md) ·
-[Slides](executive_summary_deck.pdf) · [Part 2 metrics](pricing_metrics.json) · [Part 1 metrics](final_metrics.json) · [Indonesian translation](ringkasan_eksekutif.md)
+[Slides](executive_summary_deck.pdf) · [Part 2 metrics](pricing_metrics.json) · [Part 1 metrics](final_metrics.json)

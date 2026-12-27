@@ -40,7 +40,7 @@ risky drivers.
 
 📊 Executive presentation: [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
 
-📄 Reports: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md) · [Indonesian translation (Ringkasan Eksekutif)](reports/ringkasan_eksekutif.md)
+📄 Reports: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
 
 ---
 
@@ -660,7 +660,7 @@ usage-based-insurance-driver-risk/
 │   ├── claims_frequency.joblib                              # Part 2 (GLMs, final LightGBM, severity)
 │   └── telematics_tariff_card.json                          # Part 2 tariff card used by the app
 ├── reports/
-│   ├── executive_summary.md · executive_summary_deck.pptx / .pdf · ringkasan_eksekutif.md (Indonesian)
+│   ├── executive_summary.md · executive_summary_deck.pptx / .pdf
 │   ├── model_card.md · final_metrics.json · pricing_metrics.json · pricing_cv_folds.csv
 │   └── figures/            # 24 figures
 ├── app/app.py              # Streamlit: trip risk card + telematics tariff card
