@@ -9,16 +9,36 @@
 [![Code style: ruff](https://img.shields.io/badge/Code_style-PEP_8_%C2%B7_ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)](pyproject.toml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/annisautama/Portofolio/telematics-motor-pricing-tests.yml?branch=main&style=for-the-badge&logo=pytest&logoColor=white&label=Tests)](https://github.com/annisautama/Portofolio/actions/workflows/telematics-motor-pricing-tests.yml)
 
-<p align="center"><img src="reports/figures/00_overview.png" width="100%"></p>
+## The problem
 
-Indonesian motor insurers price inside **OJK tariff bands** on vehicle, sum insured and region. Two customers with the
-same car in the same *wilayah* pay the same premium, even if one brakes hard twenty times a week and the other never
-does. This project puts driving data into a tariff an actuary can file, tests it on real claims, and works out what it
-is worth to an Indonesian insurer, in Rupiah.
+Indonesian motor tariffs see only the vehicle, the sum insured and the region. An example (illustrative figures):
+
+| | Andi | Budi |
+|---|:---:|:---:|
+| Car, sum insured, region | Same | Same |
+| Harsh braking | Almost never | 20 times a week |
+| Claim risk | Low | **High** |
+| Premium | Rp 8 million | Rp 8 million |
+
+What this costs the insurer:
+
+- **Cross-subsidy.** Andi overpays to cover Budi's claims.
+- **Good customers leave.** A competitor that can recognise Andi offers a lower price; Andi switches, and the book is
+  left with customers like Budi.
+- **Claims cannot be prevented.** The insurer does not know who needs help to drive more safely.
+
+**The solution.** Add driving data (kilometres, time of day, harsh braking) so that Andi and Budi can be told apart. The
+model's ability to rank claim risk (Gini) rises from **0.27 to 0.55**.
+
+**But not mainly through price.** Under the OJK tariff band the premium can move only about **±3.8 %**, so Andi and
+Budi still pay similar premiums. The project therefore puts the risk information to work elsewhere: **keeping the safe
+customers**, **coaching risky drivers**, and **renewal review and deductibles**.
+
+<p align="center"><img src="reports/figures/00_overview.png" width="100%"></p>
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 14 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
+| 📊 [Business briefing (PDF, 15 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
 | 🧪 [Notebooks 01-12](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
@@ -67,7 +87,7 @@ deployable**.
   significant step.
 - Kilometres driven are only known at the end of the period, so the full gain needs a **pay-per-km** premium. With
   information known when the policy starts (declared kilometres, driving style from earlier months), the Gini rises
-  0.22 → 0.29 ([leakage checks](#overfitting-and-leakage-checks)).
+  0.22 → 0.29 ([notebook 12](notebooks/12_overfitting_and_leakage_checks.ipynb)).
 - Machine learning on the same data gains only **+0.02**. The data adds 13 times more than the algorithm.
 
 ### 2 · A tariff an actuary can read line by line
@@ -149,33 +169,11 @@ on local claims. That is why the first step for an insurer is a diagnostic on it
 
 Other limits to keep in mind:
 
-- Driving and claims are observed in the same period. The checks above bound the effect; a pilot must still score
-  earlier months and predict later claims.
+- Driving and claims are observed in the same period. Notebook 12 bounds the effect; a pilot must still score earlier
+  months and predict later claims.
 - A pilot of 5,000 policies brings about 250-500 claims: enough for a small GLM blended with these results
   (credibility), not for a fully local model.
 - The coaching and switching effects are assumptions, to be measured with a randomised pilot.
-
-## Overfitting and leakage checks
-
-<p align="center"><img src="reports/figures/21_leakage_checks.png" width="90%"></p>
-
-| Risk | Test | Result |
-|---|---|---|
-| **Overfitting** | Fit on all data vs out of fold; claims per parameter | Champion Gini 0.551 vs **0.546**; 225 claims per parameter. No overfitting |
-| **Leakage through synthetic neighbours** (data generated with SMOTE) | Keep 1,000 → 250 → 50 clusters together in cross-validation | Gini 0.546 → 0.545 → **0.543**. Negligible; a random split would inflate machine learning to 0.66 |
-| **Leakage through timing: the crash itself** | Remove one or two harsh brakes per claim | Braking effect ×1.35 → ×1.28 → **×1.21**, still clearly above 1; Gini 0.546 → 0.536 |
-| **Leakage through timing: kilometres** | Refit with information known when the policy starts | Gini **0.29** upfront vs 0.55 with measured kilometres |
-
-**Design consequence.** Each product uses only the information it is entitled to:
-
-| Product | Rating variables | Gini |
-|---|---|---|
-| Annual premium paid upfront | Classical factors, declared km, driving style from earlier months | 0.29 |
-| Pay-per-km, settled monthly | The champion: plus kilometres and days actually driven | 0.55 |
-
-Other safeguards: category levels, early stopping and the balance correction come from training folds only; no target
-encoding; the GLM formulas follow the literature and were fixed before testing. Details in
-[notebook 12](notebooks/12_overfitting_and_leakage_checks.ipynb).
 
 ## Try it: the tariff card
 
