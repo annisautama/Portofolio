@@ -28,6 +28,7 @@ This folder is organised as:
 | Project | Regression type | Concepts in focus |
 |---|---|---|
 | ☁️ [Cloud Cost Forecasting](cloud-cost-forecasting/) | Time-series, multi-horizon | Leakage through time, rolling-origin validation, loss and target design, conformal intervals, residual-based anomaly detection, champion / challenger |
+| 🚗 [Telematics Motor Insurance Pricing](telematics-motor-pricing/) | Count (claim frequency) and skewed positive (claim size) | Poisson and gamma GLMs with an exposure offset, grouped validation against synthetic near-copies, deviance and Gini, calibration per segment, GLM champion vs LightGBM challenger, pricing inside a regulatory band |
 
 Each case study has its own README, notebooks, model card, executive summary and slide deck.
 
@@ -60,7 +61,7 @@ Each case study has its own README, notebooks, model card, executive summary and
 | **Cross-sectional** | House price, salary, delivery time | Rows are (mostly) independent; random or group splits are valid |
 | **Time series / forecasting** | Demand, revenue, cloud cost | Order matters; the future must never leak into the past |
 | **Panel / grouped** | Sales per store per week | Many related series; a split must respect the group *and* time |
-| **Count** | Calls per hour, claims per policy | Non-negative integers; variance grows with the mean (Poisson) |
+| **Count** | Calls per hour, claims per policy | Non-negative integers; variance grows with the mean (Poisson); unequal observation time needs an **exposure offset** |
 | **Skewed positive** | Claim size, customer lifetime value | Long right tail; a few rows dominate the mean (Gamma, log-normal) |
 | **Zero-inflated** | Spend per customer, rainfall | Many exact zeros plus a continuous tail (Tweedie, hurdle models) |
 | **Bounded / proportion** | Conversion rate, utilisation | Must stay inside [0, 1] (logit link, beta regression) |
@@ -128,6 +129,10 @@ $$
 normal days; L1 ignores the spikes and stays centred on normal demand. Which is "right" depends on whether the next
 period contains a promotion and how the forecast is used.
 
+**Example:** claim counts per policy. Policies are observed for different lengths of time, so a Poisson model with a
+log(exposure) offset predicts claims **per policy-year**: a 3-month policy without a claim is not evidence of a
+claim-free year. Squared error on raw counts would ignore both the exposure and the variance growing with the mean.
+
 > **Principle:** choose the statistic the decision needs, then the loss that estimates it, then the algorithm.
 
 ---
@@ -148,6 +153,8 @@ Regression metrics disagree with each other, and the disagreement tells you some
 | **R²** | 1 − SSE / SST | Familiar, unit-free | **Depends on the variance of the test set**, not only on the model |
 | **RMSLE** | RMSE on log(1 + y) | Relative errors on skewed targets | Penalises under-prediction more |
 | **Pinball loss / coverage** | Quantile and interval quality | Evaluates uncertainty, not only point forecasts | Needs several quantiles to be meaningful |
+| **Poisson / gamma deviance** | Likelihood-based error for counts and skewed amounts | Matches the GLM loss; handles exposure | Not in the target's unit |
+| **Gini / Lorenz curve** | How well predictions rank rows from low to high | The standard measure of risk segmentation in pricing | Says nothing about the level: check calibration too |
 
 ### Why R² misleads
 
@@ -190,6 +197,8 @@ The validation design decides whether the reported error will hold tomorrow. It 
 | Target encoded into a feature | "Average price in this neighbourhood" computed including the row itself |
 | Preprocessing fit on all data | Scaler, imputer or target encoder fitted before the split |
 | Duplicates across splits | Re-ingested rows, the same property listed twice |
+| Synthetic near-copies | Oversampled (SMOTE) data: a nearest-neighbour model scores AUC 0.84 on a random split, 0.63 once neighbourhoods are kept together |
+| Same-period measurements | Kilometres driven **during** the policy year: fine for pay-per-km, not for a premium fixed upfront (Gini 0.55 vs 0.29) |
 
 > **Principle:** the split must recreate the moment of prediction. If a result looks too good, look for the leak
 > before celebrating.
@@ -415,13 +424,40 @@ forecasting daily cloud spend per team for the next 1, 7 and 30 days, with predi
 
 ---
 
+# 🚗 Case Study: Telematics Motor Insurance Pricing
+
+The [Telematics Motor Insurance Pricing](telematics-motor-pricing/) project applies this overview to count and severity
+regression: predicting claims per policy-year from driving data, turning them into a tariff an actuary can file, and
+working out what it is worth to an Indonesian insurer under OJK tariff bands.
+
+<p align="center">
+<img src="telematics-motor-pricing/reports/figures/00_overview.png" width="90%">
+</p>
+
+| Concept from this page | How it shows up in the case study |
+|---|---|
+| Regression type (§1) | Claim **counts** with exposure (4,494 claims on 86,024 policy-years) and skewed claim **amounts** |
+| Loss (§3) | Poisson GLM with a log(exposure) offset for frequency; gamma GLM for severity |
+| Metrics (§4) | Poisson deviance for selection; Gini for risk ranking: **0.27 → 0.55** with driving data |
+| Validation and leakage (§5) | SMOTE-generated data: 5-fold CV grouped by 1,000 clusters. A random split inflates LightGBM's lead over the GLM from +0.031 to +0.125 |
+| Same-period leakage (§5) | Measured kilometres are known only at the end of the year: Gini 0.55 for pay-per-km, 0.29 for an upfront premium |
+| Model families (§6) | GLM champion, readable factor by factor; LightGBM challenger adds only +0.02 Gini |
+| Residuals by segment (§8) | Observed / expected 0.87-1.22 in every decile; one-way checks show braking and mileage need banding |
+| Prediction vs causation (§10) | Harsh-braking effect ×1.35 per doubling, ×1.21-1.28 if crashes themselves recorded brakes |
+| Decision (§11) | The OJK band moves the price at most ±4.7 %, so the value is in retention, coaching and underwriting |
+| External check | Same code on 678,013 real French policies (freMTPL2): calibrated 0.92-1.04 per decile |
+
+➡️ Full write-up, notebooks and slides: [telematics-motor-pricing/](telematics-motor-pricing/)
+
+---
+
 # 🧰 Tech Stack
 
 | Area | Tools |
 |---|---|
 | Language | Python |
 | Data | pandas, NumPy |
-| Statistical models | statsmodels, scikit-learn (linear, GLM) |
+| Statistical models | statsmodels (Poisson / gamma GLMs), scikit-learn (linear, GLM) |
 | Machine learning | scikit-learn, LightGBM, XGBoost, CatBoost |
 | Uncertainty | Conformal prediction, quantile regression, bootstrap |
 | Explainability | SHAP, partial dependence |
@@ -436,7 +472,7 @@ forecasting daily cloud spend per team for the next 1, 7 and 30 days, with predi
 
 Interested in:
 
-`Machine Learning` · `Predictive Analytics` · `Time Series Forecasting` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`
+`Machine Learning` · `Predictive Analytics` · `Time Series Forecasting` · `Insurance Pricing` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`
 
 ---
 

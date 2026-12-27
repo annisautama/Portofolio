@@ -235,7 +235,7 @@ Rupiah, a coaching what-if, and why the price is what it is, factor by factor.
 
 ```bash
 git clone https://github.com/annisautama/Portofolio.git
-cd Portofolio/projects/supervised-learning/classification/telematics-motor-pricing
+cd Portofolio/projects/supervised-learning/regression/telematics-motor-pricing
 pip install -r requirements.txt
 python scripts/reproduce.py      # downloads and verifies the data, reruns every result (about 20 minutes)
 ```

@@ -3,18 +3,18 @@ name: telematics-pricing tests
 on:
   push:
     paths:
-      - "projects/supervised-learning/classification/telematics-motor-pricing/**"
+      - "projects/supervised-learning/regression/telematics-motor-pricing/**"
       - ".github/workflows/telematics-motor-pricing-tests.yml"
   pull_request:
     paths:
-      - "projects/supervised-learning/classification/telematics-motor-pricing/**"
+      - "projects/supervised-learning/regression/telematics-motor-pricing/**"
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: projects/supervised-learning/classification/telematics-motor-pricing
+        working-directory: projects/supervised-learning/regression/telematics-motor-pricing
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,8 +22,8 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: |
-            projects/supervised-learning/classification/telematics-motor-pricing/requirements-app.txt
-            projects/supervised-learning/classification/telematics-motor-pricing/requirements-test.txt
+            projects/supervised-learning/regression/telematics-motor-pricing/requirements-app.txt
+            projects/supervised-learning/regression/telematics-motor-pricing/requirements-test.txt
       - run: pip install -r requirements-app.txt -r requirements-test.txt
       - name: PEP 8 style (ruff)
         run: ruff check . && ruff format --check .
