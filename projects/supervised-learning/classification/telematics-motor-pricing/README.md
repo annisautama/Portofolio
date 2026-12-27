@@ -1,53 +1,69 @@
 # Telematics Motor Insurance Pricing for Indonesia
 
-### What driving data adds to a motor tariff, and how an Indonesian insurer can use it under OJK tariff bands
+### Your motor tariff cannot see how your customers drive. Your competitors' soon will.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Challenger-02569B?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/Pytest-28_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
-| If you are... | Read |
+<p align="center"><img src="reports/figures/00_overview.png" width="100%"></p>
+
+Indonesian motor insurers price inside **OJK tariff bands** on vehicle, sum insured and region. Two customers with the
+same car in the same *wilayah* pay the same premium, even if one brakes hard twenty times a week and the other never
+does. This study puts driving data into a tariff an actuary can file, and measures what it is worth.
+
+## What the data reveals
+
+- **One flat price hides a 28× gap.** The safest fifth of drivers runs a claims ratio of **4 %**, the riskiest fifth
+  **114 %**. The riskiest fifth pays 23 % of the premium and causes 65 % of the claims.
+- **Driving data doubles risk ranking.** Gini **0.27 → 0.55** with the same GLM. The riskiest 10 % of drivers claim
+  **60 times** as often as the safest 10 %. Doubling harsh braking means ×1.35 expected claims.
+- **A transparent GLM is enough.** Machine learning adds only +0.02 Gini, so the filed tariff stays a GLM that an
+  actuary, a reinsurer and OJK can read line by line. It uses no gender and no credit score, and stays within 2.4 % of
+  a discrimination-free premium (Lindholm, Richman, Tsanakas & Wüthrich, 2022).
+- **Under OJK bands the price moves only ±3.8 %, so the value lies elsewhere.** Keep the good risks: if half the safe
+  drivers leave for a competitor with telematics, the claims ratio climbs **40 % → 48 %**. Coach the risky ones: 20 %
+  fewer harsh events in the riskiest fifth ≈ **Rp 23 billion less claims per Rp 1 trillion of premium** (scenario).
+- **It holds on real claims.** On **678,013 real policies** (freMTPL2) the same pipeline is calibrated within
+  0.92-1.04 in every decile, in line with an independent run on the same data (Plotly, scikit-learn 1.10). On real
+  motorcycle claims, location (×4.3) and young owners (×5.8) dominate: a lesson for Indonesia's two-wheeler market.
+
+## What an insurer gets
+
+| When | What | Needs |
+|---|---|---|
+| **Month 4** | Pricing diagnostic on the insurer's own policies: cross-subsidy inside the bands, renewal review list | Policy and claims extract, no devices |
+| **Month 12-19** | Telematics pilot (2,000-5,000 policies) with randomised coaching: local proof that scores rank claims | Smartphone app, consent under UU PDP |
+| **Month 17-23** | A filed telematics tariff, validated against a 13-point checklist | Pilot claims, actuarial sign-off |
+
+Steps, durations and team per phase: [adoption roadmap](docs/adoption_roadmap.md).
+
+| Read next | For |
 |---|---|
-| A manager or product owner (10 minutes) | 📊 [Slides (PDF)](reports/slides.pdf) |
-| A pricing actuary or reviewer | 📄 [Technical report (PDF)](docs/technical_report.pdf) · ✅ [Model card and validation checklist](reports/model_card.md) |
-| Deciding whether to adopt it | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md): steps, duration, team |
-| Checking the code | The [notebooks](#how-the-study-is-built) and [`src/`](src) |
+| 📊 [Slides (PDF)](reports/slides.pdf) | Management, 10 minutes |
+| 📄 [Technical report (PDF)](docs/technical_report.pdf) · ✅ [Model card](reports/model_card.md) | Pricing actuary, model validation |
+| 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision |
 
----
+## Built on published research
 
-## The question
+| Paper | Used for |
+|---|---|
+| Verbelen, Antonio & Claeskens (2018), *JRSS C* · Guillen, Nielsen & Pérez-Marín (2021), *J. Risk Insur.* | Usage and near-miss rating factors in a Poisson GLM |
+| So, Boucher & Valdez (2021), *Risks* | The 100,000-policy telematics portfolio |
+| Lindholm, Richman, Tsanakas & Wüthrich (2022), *ASTIN Bulletin* | Fair without gender: discrimination-free pricing |
+| Fissler, Lorentzen & Mayer (2023) | Is the gain in ranking or calibration? Score decomposition |
+| Noll, Salzmann & Wüthrich (2018) · Wüthrich & Merz (2023) | Real-claims benchmark (freMTPL2) |
+| Goldburd et al. (2020), CAS Monograph 5 | Tariff validation and implementation checklist |
+| Gunawan, Faizal & Susyanto (2024), *Oper. Res. Decis.* | Indonesian motor pricing context |
 
-Indonesian motor insurers price inside **OJK tariff bands** with a few factors (vehicle category, sum insured,
-region). Today's tariff has no factor for **how the vehicle is driven**. This study adds those factors from telematics,
-measures what they add, builds a **Poisson GLM tariff** an actuary can file, and shows where the value lies when the
-price can only move inside a band.
+### Which driving factors are in the tariff
 
-| Factor group | In the champion tariff |
+| Factor group | Factors |
 |---|---|
 | **Driving behaviour** (pay-how-you-drive) | Harsh braking and harsh acceleration per 1,000 km |
-| **Driving usage** (pay-as-you-drive) | Kilometres driven, share of days the car is used, share of driving in morning and evening rush hour and at weekends |
+| **Driving usage** (pay-as-you-drive) | Kilometres driven, share of days the car is used, share of driving in rush hour and at weekends |
 | Classical factors | Driver age, marital status, car use, region, car age, declared annual kilometres, years without a claim |
-
-Gender and credit score are left out: gender adds nothing once driving is known, and credit scores are not available
-to Indonesian motor insurers.
-
-## The answer in five findings
-
-1. **Telematics doubles risk ranking.** Gini of claim frequency **0.27 → 0.56** with the same GLM (+0.29, 95 % CI
-   0.26 to 0.32). The riskiest 10 % of drivers claim **60 times** as often as the safest 10 %.
-2. **A transparent GLM is enough.** Without gender and credit score (not usable in Indonesia) the tariff keeps 0.55;
-   gradient boosting adds only +0.022. Doubling harsh braking means ×1.35 expected claims.
-3. **The method holds on real claims.** On 678,013 real French policies the same pipeline is calibrated (0.92-1.04 by
-   decile), and on real motorcycle claims location (×4.3) and owner age (×5.8) dominate.
-4. **Under OJK bands, value lies outside the price.** The band moves the premium by only ±3.8 %. The value comes from
-   keeping good risks (claims ratio 40 % → 48 % if half the safe drivers leave for a competitor), coaching
-   (≈ Rp 23 billion per Rp 1 trillion of premium, scenario) and underwriting.
-5. **Relativities must be refitted locally.** Drivers in Quito record 26-36 harsh brakes per 1,000 km against a
-   portfolio median of 3.7. An Indonesian pilot is needed before pricing: the [roadmap](docs/adoption_roadmap.md) gives
-   **first value in about 4 months** and **a filed telematics tariff in 17-23 months**.
-
-<p align="center"><img src="reports/figures/05_gini_by_data_layer.png" width="48%"> <img src="reports/figures/13_cross_subsidy_quintiles.png" width="48%"></p>
 
 ## How the study is built
 

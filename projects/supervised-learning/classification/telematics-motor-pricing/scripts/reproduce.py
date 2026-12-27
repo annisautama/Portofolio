@@ -21,6 +21,7 @@ STEPS = [
     ("score decomposition, discrimination-free pricing", diagnostics.run),
     ("regional benchmarks: motorcycles, Singapore", regional.run),
     ("roadmap chart and pilot credibility", lambda: runpy.run_path(str(ROOT / "scripts" / "make_roadmap.py"), run_name="__main__")),
+    ("overview figure", lambda: runpy.run_path(str(ROOT / "scripts" / "make_overview.py"), run_name="__main__")),
 ]
 
 if __name__ == "__main__":
