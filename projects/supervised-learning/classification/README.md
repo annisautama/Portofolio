@@ -4,7 +4,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-Machine_Learning-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
-![Gradient Boosting](https://img.shields.io/badge/XGBoost_%7C_CatBoost-Gradient_Boosting-189FDD?style=for-the-badge)
+![Gradient Boosting](https://img.shields.io/badge/XGBoost_%7C_LightGBM-Gradient_Boosting-189FDD?style=for-the-badge)
+![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
 ![SHAP](https://img.shields.io/badge/SHAP-Explainable_AI-FF6B35?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Deployment-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)
@@ -20,26 +21,27 @@ Fitting a classifier is the easy part. The hard part, and the part this folder i
 - Where should the threshold be, and who pays for each kind of mistake?
 - What should the model **not** be used for?
 
-The two projects below answer these questions on two very different problems. Comparing them is the point: the
-same toolkit led to **opposite conclusions** about feature engineering, calibration and validation, because the
-data was different.
+The two projects below answer these questions on two very different problems: a binary failure classifier, and
+its actuarial cousin, a **claim-frequency model** that asks "will this policy claim, and how often?". Comparing them
+is the point: the same discipline led to **different conclusions** about features, calibration and validation,
+because the data and the decision were different.
 
 ---
 
 ## 📂 Projects
 
-| | 🏭 [Predictive Maintenance](predictive-maintenance-classification/) | 🚗 [Usage-Based Insurance Driver Risk](usage-based-insurance-driver-risk/) |
+| | 🏭 [Predictive Maintenance](predictive-maintenance-classification/) | 🚗 [Telematics Motor Insurance Pricing](usage-based-insurance-driver-risk/) |
 |---|---|---|
-| **Question** | Will this machine cycle end in failure? | How risky is this second, trip and driver? |
-| **Task** | Binary, rare positive class (3.4 %) | 4-class **ordinal** (Low → Very High), rare top classes |
-| **Data** | AI4I 2020: 10,000 machine cycles | POLIDriving: 33,319 seconds at 1 Hz from 4 trips |
-| **Unit of independence** | One cycle (rows are independent) | One **trip** (neighbouring seconds are near-copies) |
-| **Validation** | Stratified hold-out + 5-fold CV | **Leave-one-trip-out** |
-| **Selection metric** | PR-AUC | Log-loss |
-| **Final model** | Tuned HistGradientBoosting + isotonic calibration | Tuned class-balanced CatBoost, uncalibrated |
-| **Decision layer** | Cost-optimal threshold (0.06) | Cost matrix + 0–100 trip score + 4 tiers |
-| **Headline** | 61 of 68 failures caught (89.7 % recall), PR-AUC 0.905 | 4 of 4 unseen trips ranked correctly, elevated-risk AUC 0.925 |
-| **Verdict** | Ready for a shadow-mode pilot | Ready for ranking and coaching, **not** for pricing |
+| **Question** | Will this machine cycle end in failure? | How many claims will this policy have, and what should it pay? |
+| **Task** | Binary, rare positive class (3.4 %) | Claim **counts** with exposure: 4,494 claims on 86,024 policy-years |
+| **Data** | AI4I 2020: 10,000 machine cycles | 100,000 policies (So, Boucher & Valdez, 2021) + raw 1 Hz trips (POLIDriving) |
+| **Unit of independence** | One cycle (rows are independent) | A **neighbourhood** of synthetic records (SMOTE-generated data) |
+| **Validation** | Stratified hold-out + 5-fold CV | 5-fold CV **grouped by 1,000 clusters**, cluster bootstrap |
+| **Selection metric** | PR-AUC | Poisson deviance + Gini (Lorenz curve) |
+| **Final model** | Tuned HistGradientBoosting + isotonic calibration | Poisson GLM champion (no gender, no credit score); LightGBM challenger |
+| **Decision layer** | Cost-optimal threshold (0.06) | Rating factor table, premium inside the OJK band, capped dislocation |
+| **Headline** | 61 of 68 failures caught (89.7 % recall), PR-AUC 0.905 | Gini **0.27 → 0.56** with telematics; riskiest decile ×60 the safest |
+| **Verdict** | Ready for a shadow-mode pilot | Method ready for a local pilot; refit on Indonesian claims before pricing |
 | **Deck** | [PDF](predictive-maintenance-classification/reports/executive_summary_deck.pdf) | [PDF](usage-based-insurance-driver-risk/reports/executive_summary_deck.pdf) |
 
 ---
@@ -82,18 +84,18 @@ Both projects follow the same path. Each step is a decision, and each decision i
 
 The first question is not "which algorithm?" but **"what is one independent example?"**
 
-| | Predictive Maintenance | UBI Driver Risk |
+| | Predictive Maintenance | Telematics Motor Pricing |
 |---|---|---|
-| Row | One machine cycle | One second of driving |
-| Independent unit | The row itself | The **trip** (thousands of correlated rows) |
-| Label type | Binary | Ordinal: being off by one level is better than being off by three |
-| Business output | Failure probability → inspect or not | Trip risk score → tier → coach, review or monitor |
+| Row | One machine cycle | One policy, observed for part of a year (**exposure**) |
+| Independent unit | The row itself | A **neighbourhood** of records: the data was generated by interpolating real policies |
+| Label type | Binary | Claim count, modelled per policy-year with a log(exposure) offset |
+| Business output | Failure probability → inspect or not | Expected claims → relativities → premium inside the OJK band |
 
-Getting this wrong silently breaks everything downstream. In the UBI project the label changes in only
-**4.6 %** of consecutive seconds, so a random split puts near-identical seconds on both sides of the split.
+Getting this wrong silently breaks everything downstream. In the telematics portfolio **72 %** of claimants have
+another claimant as nearest neighbour (base rate 4 %), so a random split puts near-copies on both sides of the split.
 
 > **Principle:** the unit of the evaluation split must be the unit the model will meet in production.
-> New machines' cycles → split by row. New drivers → split by trip or driver.
+> New machines' cycles → split by row. Synthetic or repeated records → split by neighbourhood, customer or time.
 
 ---
 
@@ -108,16 +110,16 @@ The dataset ships five failure-mode flags (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`). T
 only known after it happens. With only those flags and no sensor data, a decision tree reaches **PR-AUC 0.85**.
 They were removed from the features and kept for diagnostics only.
 
-### 🚨 Duplicate data and synthetic labels (UBI)
+### 🚨 Synthetic neighbours and missing amounts (Telematics)
 
-- One published trip (`furious_2`) is an **exact copy** of another (`yolanda_1`). Left in, it leaks across folds.
-- **97 %** of Very High seconds come from one synthetic driver.
-- Labels were **propagated** from 1,980 expert-checked seconds using the same 14 signals, so they are a proxy of
-  risk, not insurance claims.
+- The portfolio was generated with **SMOTE**: a nearest-neighbour "model" scores AUC **0.84** on a random split and
+  0.63 once neighbourhoods are kept together. Any flexible model can exploit the same artefact.
+- **408 claims** have no amount: kept for frequency, excluded from severity.
+- **140 very-low-mileage policies** have extreme event rates per 1,000 km: log-transformed instead of dropped.
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/02_failure_modes.png" width="45%">
-<img src="usage-based-insurance-driver-risk/reports/figures/01_risk_mix_by_trip.png" width="50%">
+<img src="usage-based-insurance-driver-risk/reports/figures/01_smote_neighbourhoods.png" width="50%">
 </p>
 
 > **Principle:** ask "could this column exist at prediction time?" and "where did this label come from?" for every
@@ -133,20 +135,17 @@ of algorithm.
 | Project | Design | Why |
 |---|---|---|
 | Predictive Maintenance | Stratified 80/20 hold-out, 5-fold stratified CV on train, test touched **once** | Rows are independent; stratification keeps 3.4 % failures in every fold |
-| UBI Driver Risk | **Leave-one-trip-out** | Rows inside a trip are correlated; the model must generalise to new trips |
+| Telematics Motor Pricing | **5-fold CV grouped by 1,000 K-Means clusters**, cluster bootstrap for differences | Synthetic records cluster around the real policies they were generated from |
 
-What happens with the wrong design, using the same model on the UBI data:
+What happens with the wrong design, on the same test policies:
 
-| Evaluation design | Macro F1 |
-|---|---:|
-| Random 5-fold | **0.968** ❌ leaky |
-| Last 20 % of each trip | 0.566 |
-| Leave-one-trip-out | **0.426** ✅ honest |
+| Evaluation design | Champion GLM Gini | Challenger LightGBM Gini | Challenger's lead |
+|---|---:|---:|---:|
+| Random split | 0.534 | 0.659 | **+0.125** ❌ flattered |
+| Cluster-grouped split | 0.523 | 0.555 | **+0.032** ✅ honest |
 
-<p align="center"><img src="usage-based-insurance-driver-risk/reports/figures/05_split_leakage.png" width="65%"></p>
-
-The random split overstates quality by more than **2×**. Every downstream choice (model, threshold, tier) would be
-tuned to a number that does not exist.
+The random split almost **quadruples** the machine-learning model's apparent advantage, while the GLM barely moves.
+The choice between a transparent tariff and a black box would have been made on a number that does not exist.
 
 > **Principle:** group-aware (`GroupKFold`, leave-one-group-out) or time-aware splits for any data with repeated
 > entities or time order. Thresholds and calibrators are fitted on training or out-of-fold data only.
@@ -163,16 +162,15 @@ Accuracy is almost never the right metric for business classification.
 |---|---|---|
 | **PR-AUC** | Rare positive class; the goal is to rank positives above negatives | Predictive Maintenance (selection) |
 | **Recall / Precision at a threshold** | The operating point the business will run | Predictive Maintenance (reporting) |
-| **Log-loss** | The output feeds pricing or expected-cost decisions, so probability quality matters | UBI (selection) |
-| **Macro F1** | Every class matters equally, including rare ones | UBI (reporting) |
-| **Ordinal MAE** | Classes are ordered; off by one is better than off by three | UBI |
-| **Elevated-risk ROC-AUC** | The action is binary (High+ vs. the rest) even though the label has 4 levels | UBI |
-| **Brier score / calibration curve** | Probabilities are used as probabilities | Both |
-| **Trip-level Spearman** | The business acts on entities, not rows | UBI |
+| **Poisson deviance** | Counts with unequal exposure: a 3-month policy without a claim is not a "negative" | Telematics (selection) |
+| **Gini / Lorenz curve** | The tariff must rank risks; the standard actuarial measure of segmentation | Telematics |
+| **Brier score / calibration curve** | Probabilities are used as probabilities | Predictive Maintenance |
+| **Observed / expected by decile and by factor level** | Expected claims become premiums, so they must add up in every segment | Telematics |
+| **Double lift** | Comparing a new tariff with the current one on the policies where they disagree | Telematics |
 
-Why UBI was selected on **log-loss** rather than macro F1: the decision tree had the **best** baseline macro F1
-(0.505) and the **worst** probabilities (log-loss 1.90). Sharp, wrong probabilities are dangerous when a premium or an
-expected cost is computed from them.
+Why the telematics models are not judged on AUC: claims are counts, policies are observed for different lengths of
+time, and the output becomes a price. A ranking metric alone would accept a model whose expected claims are
+systematically too high or too low; Poisson deviance with an exposure offset penalises both.
 
 > **Principle:** pick the metric from the decision backwards. Report several metrics, and select on one.
 
@@ -185,57 +183,59 @@ on identical folds, with and without engineered features.
 
 ### ⚙️ Feature engineering: the same idea, opposite outcomes
 
-| | Predictive Maintenance | UBI Driver Risk |
+| | Predictive Maintenance | Telematics Motor Pricing |
 |---|---|---|
-| Engineered features | Temperature gap, mechanical power, overstrain (wear × torque) | Speed vs. road limit, harsh braking / acceleration, rolling variability, heart-rate change |
-| Effect | **+0.107 PR-AUC** for the selected model (0.786 → 0.893) | **No consistent gain**; CatBoost log-loss worse (0.573 → 0.658) |
-| Why | The features encode the **physical rules that generate failures** | The labels were **propagated from the raw signals**, so nothing outside them can explain the label better |
+| Engineered features | Temperature gap, mechanical power, overstrain (wear × torque) | Data layers: usage (km, when the car is driven), then behaviour (harsh braking and acceleration per 1,000 km), log-transformed |
+| Effect | **+0.107 PR-AUC** for the selected model (0.786 → 0.893) | **+0.29 Gini** with the same GLM (0.27 → 0.56) |
+| Why | The features encode the **physical rules that generate failures** | Telematics measures **exposure to risk and driving behaviour** directly, which age and car type only approximate |
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/08_model_comparison_ablation.png" width="48%">
-<img src="usage-based-insurance-driver-risk/reports/figures/06_model_comparison.png" width="48%">
+<img src="usage-based-insurance-driver-risk/reports/figures/05_gini_by_data_layer.png" width="48%">
 </p>
 
 The lesson is not "feature engineering always helps" or "it never helps". **Features help when they encode the
-mechanism that produces the label.** If the labelling process is itself a function of the raw inputs, you cannot
-feature-engineer your way past it.
+mechanism that produces the label.** Both projects found the gain in the data, not in the algorithm.
 
 ### 🎛️ Tuning comes last
 
-| Project | Gain from features | Gain from tuning |
+| Project | Gain from data / features | Gain from tuning or a more flexible algorithm |
 |---|---:|---:|
-| Predictive Maintenance | +0.107 PR-AUC | +0.014 PR-AUC |
-| UBI Driver Risk | none | log-loss 0.573 → 0.522 |
+| Predictive Maintenance | +0.107 PR-AUC | +0.014 PR-AUC (tuning) |
+| Telematics Motor Pricing | +0.293 Gini (telematics data) | +0.022 Gini (LightGBM over the GLM) |
 
-Understanding the data mattered about **8×** more than tuning in Predictive Maintenance.
+Understanding the data mattered about **8×** more than tuning in Predictive Maintenance, and about **13×** more than
+the choice of algorithm in telematics pricing.
 
 ### ⚖️ Class imbalance
 
-Both projects use **class weights** (`class_weight="balanced"`, `scale_pos_weight`, CatBoost
-`auto_class_weights="Balanced"`) instead of resampling, so validation folds keep the real class mix. The decision
-threshold, not the resampling, decides how aggressive the model is.
+Predictive Maintenance uses **class weights** (`class_weight="balanced"`, `scale_pos_weight`) instead of resampling,
+so validation folds keep the real class mix; the decision threshold, not the resampling, decides how aggressive the
+model is. The telematics models need no reweighting at all: rare claims are what the Poisson likelihood is built for,
+and resampling would break the link between expected claims and premium. The telematics data itself shows the cost
+of resampling: SMOTE is the reason a special validation design was needed.
 
 ---
 
 # 6️⃣ Calibrate, Then Check It Actually Worked
 
-A probability of 0.07 should mean that about 7 in 100 such cases are positive. Both projects tested calibration,
-and got **opposite answers**.
+A probability of 0.07 should mean that about 7 in 100 such cases are positive; an expected 0.05 claims should mean
+5 claims per 100 policy-years. Both projects tested it, and both found something different.
 
-| | Predictive Maintenance | UBI Driver Risk |
+| | Predictive Maintenance | Telematics Motor Pricing |
 |---|---|---|
-| Method | Isotonic, 5-fold, inside the training set | Isotonic and sigmoid, fitted on other trips only (nested) |
-| Result | Brier 0.0054; cost-optimal threshold 0.06 matches the theoretical 0.056 | Log-loss **worse**: 0.522 → 0.814 (isotonic), 0.759 (sigmoid) |
-| Decision | ✅ Ship calibrated | ❌ Ship uncalibrated, use for **ranking only** |
-| Why | 8,000 independent rows to fit the calibration map | Only 2–3 trips per fit: the map learns trip-specific risk mixes |
+| Method | Isotonic, 5-fold, inside the training set | GLM: balanced by construction. LightGBM: balance factor on validation data |
+| Result | Brier 0.0054; cost-optimal threshold 0.06 matches the theoretical 0.056 | Observed / expected **0.87-1.22** in every decile, out-of-fold |
+| What the finer check showed | – | One-way A/E by factor: exact on categories, but 0.86-1.22 across braking bands and 0.79-1.11 across mileage |
+| Decision | ✅ Ship calibrated | ✅ File the GLM; **band** braking and mileage in the next version |
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/11_calibration.png" width="38%">
-<img src="usage-based-insurance-driver-risk/reports/figures/08_calibration.png" width="58%">
+<img src="usage-based-insurance-driver-risk/reports/figures/11_one_way_actual_vs_expected.png" width="58%">
 </p>
 
-> **Principle:** calibration is a hypothesis to test, not a step to apply. When it fails, narrow the model's allowed
-> use (ranking instead of pricing) and make calibration on more data a go-live requirement.
+> **Principle:** calibration is a hypothesis to test, not a step to apply. Check it overall, by score decile and by every
+> rating factor: a model can be calibrated on average and still misprice whole segments.
 
 ---
 
@@ -261,21 +261,19 @@ p* = C_FP / (C_FP + C_FN − C_TP) = 0.056      empirical optimum (out-of-fold) 
 The threshold also moves with the cost assumptions (0.35 at $2,000 per miss, 0.02 at $20,000), so Finance, not the
 data scientist, owns that input.
 
-### 🚗 Multiclass: cost matrix + expected cost
+### 🚗 Pricing: from expected claims to a tariff that can be filed
 
-Under-estimating risk costs 3× more per level than over-estimating it. Instead of `argmax`, the model picks the class
-with the **minimum expected cost**:
+In insurance the "decision rule" is the tariff, and it has constraints a threshold does not:
 
-| Rule | Elevated risk under-estimated | Seconds flagged High+ |
-|---|---:|---:|
-| Most likely class (`argmax`) | 79 % | 4.3 % |
-| **Minimum expected cost** | **54 %** | 12.5 % |
-
-Seconds are then aggregated into a **0–100 trip score** and four tiers (Preferred, Standard, Watch, Intervention).
+| Constraint | Result |
+|---|---|
+| Prices must stay inside the **OJK band** (example 3.82-4.20 % of the sum insured) | Telematics moves a premium by at most ±3.8 %: the value comes from selection, coaching and underwriting |
+| Customers must not see extreme changes at renewal | 93 % of premiums would change by more than 10 %; with a ±25 % cap, 83 % hit the cap |
+| Total premium must stay the same (revenue-neutral) | Off-balance factor ×1.61 under the cap → **phase in** over several renewals |
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/12_cost_curve.png" width="48%">
-<img src="usage-based-insurance-driver-risk/reports/figures/09_trip_scores.png" width="48%">
+<img src="usage-based-insurance-driver-risk/reports/figures/12_dislocation.png" width="48%">
 </p>
 
 > **Principle:** the threshold is a business parameter. Make the cost assumptions explicit, show the sensitivity, and
@@ -285,19 +283,21 @@ Seconds are then aggregated into a **0–100 trip score** and four tiers (Prefer
 
 # 8️⃣ Explain: Did the Model Learn the Mechanism?
 
-SHAP is used for two different jobs: **validating** the model and **governing** it.
+Explanations do two different jobs: **validating** the model and **governing** it. The classifier is explained with
+SHAP; the tariff is explained by its own relativities, which is why actuaries file GLMs.
 
-| | Predictive Maintenance | UBI Driver Risk |
+| | Predictive Maintenance | Telematics Motor Pricing |
 |---|---|---|
-| Top drivers | Rotational speed, tool wear, temperature gap, torque, power | Heart rate, visibility, precipitation, speed |
-| What it confirmed | U-shaped risk on power, a jump once overstrain passes 1: **the physics of failure** | Harsh braking barely matters, consistent with how labels were built |
-| What it raised | – | **Heart rate is health data**; weather is outside the driver's control → fairness review before any pricing use |
+| Tool | SHAP | GLM relativities with 95 % CIs; gain importance for the challenger |
+| Top drivers | Rotational speed, tool wear, temperature gap, torque, power | Kilometres driven (doubling ×1.74), share of days driven, harsh braking (doubling ×1.35) |
+| What it confirmed | U-shaped risk on power, a jump once overstrain passes 1: **the physics of failure** | A steady **dose-response** between harsh braking and claim frequency |
+| What it raised | – | **Gender** not significant (p = 0.63) → removed; **credit score** unavailable to Indonesian insurers → removed (−0.011 Gini); driving data is personal data under UU PDP |
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/15_shap_dependence.png" width="95%">
 </p>
 <p align="center">
-<img src="usage-based-insurance-driver-risk/reports/figures/10_shap_importance.png" width="60%">
+<img src="usage-based-insurance-driver-risk/reports/figures/07_harsh_braking_dose_response.png" width="55%">
 </p>
 
 > **Principle:** explanations describe the model, not causality. Use them to catch artefacts and to surface ethical
@@ -312,20 +312,20 @@ owner.
 
 | Component | Both projects |
 |---|---|
-| Reusable code | `src/` package: config, data loading, features, models, training, evaluation, prediction |
+| Reusable code | `src/` package: settings, data, features, models, training, evaluation, decision layer |
 | Notebooks | Executed end-to-end, every number in the README comes from them |
-| Tests | `pytest`: data contracts, feature causality, decision rules, prediction API |
+| Tests | `pytest`: data contracts, metrics, decision rules, model and tariff outputs |
 | CI | GitHub Actions on every push |
-| App | Streamlit risk card |
+| App | Streamlit risk card / tariff card |
 | Container | Docker + docker-compose |
-| Communication | Executive summary, model card, 9-slide deck |
+| Communication | Executive summary, model card, slide deck |
 
 ### ⚠️ Stating the limits is part of the deliverable
 
 | Project | Must not be used for | Before scaling |
 |---|---|---|
 | Predictive Maintenance | Unsupervised automatic shutdowns; real plants without re-calibration | Shadow mode on plant data, tool-wear model, cost review with Finance |
-| UBI Driver Risk | Premium pricing, claim decisions | 30+ drivers with claims labels, calibration on held-out drivers, behaviour-only model, fairness review |
+| Telematics Motor Pricing | Pricing real Indonesian policies before a local refit; automated decisions about individuals | Local pilot (2,000-5,000 policies), event thresholds calibrated on local traffic, prior-period driving, UU PDP review |
 
 ---
 
@@ -354,13 +354,13 @@ The checklist both projects were built against.
 
 | Lesson | Evidence |
 |---|---|
-| Validation design matters more than the algorithm | UBI macro F1: 0.97 random split vs. 0.43 unseen trips |
-| Leakage can hide in plain sight | Failure-mode flags alone: PR-AUC 0.85; a duplicated trip in a published dataset |
+| Validation design matters more than the algorithm | LightGBM's lead over the GLM: +0.125 Gini on a random split, +0.032 grouped |
+| Leakage can hide in plain sight | Failure-mode flags alone: PR-AUC 0.85; SMOTE neighbours: kNN AUC 0.84 → 0.63 once grouped |
 | Accuracy hides failure | 96.6 % accuracy with zero failures caught |
-| Domain features beat tuning, when they encode the mechanism | +0.107 vs. +0.014 PR-AUC; no gain when labels came from raw signals |
-| Calibration must be earned | Worked with 8,000 rows; failed with 3 trips |
-| Thresholds come from costs | $680k → $190k; under-estimated risk 79 % → 54 % |
-| Explainability is also governance | Heart rate as top driver triggers privacy and fairness review |
+| Domain data beats tuning and algorithms | +0.107 vs. +0.014 PR-AUC; +0.29 Gini from telematics vs +0.02 from LightGBM |
+| Calibration must be checked at every level | Deciles within 0.87-1.22, yet one-way A/E 0.79-1.22 on mileage and braking |
+| Decision rules come from costs and constraints | $680k → $190k; OJK band ±3.8 %, ±25 % renewal cap, off-balance ×1.61 |
+| Explainability is also governance | Gender not significant and dropped; credit score unavailable in Indonesia and dropped |
 | Honest limits build trust | Both projects state what the model must not be used for |
 
 ---
@@ -371,9 +371,9 @@ The checklist both projects were built against.
 |---|---|
 | Language | Python |
 | Data | pandas, NumPy |
-| Modelling | scikit-learn, XGBoost, LightGBM, CatBoost |
-| Evaluation | scikit-learn metrics, custom cost and ordinal metrics |
-| Explainability | SHAP |
+| Modelling | scikit-learn, XGBoost, LightGBM, statsmodels (Poisson / gamma GLMs) |
+| Evaluation | scikit-learn metrics, custom cost metrics, Poisson deviance, Gini, double lift, cluster bootstrap |
+| Explainability | SHAP, GLM relativities |
 | Visualisation | Matplotlib, Seaborn |
 | App | Streamlit |
 | Engineering | pytest, Docker, GitHub Actions |
