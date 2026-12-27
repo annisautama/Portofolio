@@ -17,10 +17,26 @@ is worth to an Indonesian insurer, in Rupiah.
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 12 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
+| 📊 [Business briefing (PDF, 14 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
 | 📄 [Technical report (PDF, 13 pages)](docs/technical_report.pdf) | Pricing actuaries, model validators | The paper: data, model, formulas, validation, limitations |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
+
+## Traditional rating vs data-driven pricing
+
+This is not a case against actuarial work: the filed tariff is still a GLM signed off by an actuary. Data science adds
+three things around it: **new data**, **stricter validation** and **engineering that makes the tariff reproducible and
+deployable**.
+
+| | Traditional motor rating | Data-driven pricing (this project) |
+|---|---|---|
+| **Data** | Declared once at quotation: vehicle, region, sum insured | Plus measured behaviour: kilometres, time of day, harsh braking, from 1 Hz signals |
+| **Rating factors** | Proxies for risk (age, region) | Direct measures of how the vehicle is used and driven |
+| **Model** | GLM and judgement | GLM champion, plus a machine-learning challenger that shows what the GLM misses |
+| **Validation** | Fit and actual-vs-expected on the same data | Grouped cross-validation, bootstrap intervals, score decomposition, benchmark on real claims |
+| **Fairness** | Leave protected factors out | Also test whether other factors act as a proxy (discrimination-free pricing) |
+| **Role of the insurer** | Price the risk, pay the claims | Also reduce the risk: driver feedback and coaching |
+| **Delivery** | Spreadsheets, yearly review | Tested pipeline, tariff exported as JSON for a rating engine, quote app, one-command rerun |
 
 ---
 
@@ -94,6 +110,24 @@ is worth to an Indonesian insurer, in Rupiah.
 
 The band lets the premium move only **±3.8 %**, so pricing alone barely changes the 4 % to 114 % spread in claims ratio.
 
+## What is real, and what is a scenario
+
+No number in this project is presented as an Indonesian estimate. Each result rests on the data that can support it:
+
+| Result | Data | Real? | Market |
+|---|---|---|---|
+| Driving data improves risk ranking; size of each driving factor | So, Boucher & Valdez (2021) | Synthetic, generated from a real insurer's book | Canada |
+| ... the same direction on real telematics portfolios | Verbelen et al. (2018); Guillen et al. (2021) | Real, published | Europe |
+| The GLM, the challenger and the validation work on real claims | freMTPL2 | **Real**, 678,013 policies | France |
+| Raw signals become rating factors; event rates are local | POLIDriving | **Real** trips, 4 drivers | Ecuador |
+| What drives motorcycle and Southeast Asian claims | Wasa motorcycles; Singapore motor | **Real** claims | Sweden, Singapore |
+| Market size, claims ratio, tariff band | AAUI, OJK (SEOJK 6/2017) | **Real** public figures | Indonesia |
+| Claims ratios by risk fifth, Rupiah value, effect of switching and coaching | Relative risk from the study applied to the Indonesian figures above | **Scenario** | Indonesia |
+| Indonesian relativities and event thresholds | Not available publicly | **Needs the insurer's data**: phases 1-4 of the [roadmap](docs/adoption_roadmap.md) | Indonesia |
+
+What transfers between markets is the **method** and the **direction** of the effects; the **levels** must be refitted
+on local claims. That is why the first step for an insurer is a diagnostic on its own data.
+
 ## Try it: the tariff card
 
 <p align="center"><img src="reports/figures/20_tariff_card_app.png" width="90%"></p>
@@ -148,17 +182,6 @@ Full references: [technical report](docs/technical_report.md#references).
 | [09 · Benchmark on real claims](notebooks/09_benchmark_on_real_claims.ipynb) | Does the pipeline work on 678,013 real policies (freMTPL2)? |
 | [10 · Methods from the literature](notebooks/10_methods_from_the_literature.ipynb) | Is the gain ranking or calibration? Is the tariff fair without gender? |
 | [11 · Closer to Indonesia](notebooks/11_closer_to_indonesia.ipynb) | What drives real motorcycle claims, and claims in Southeast Asia? |
-
-## Limitations
-
-All of them come from one gap: **no Indonesian claims and no Indonesian driving data are public.**
-
-- The telematics portfolio is synthetic and Canadian: relative effects transfer, levels do not.
-- It has no motorcycles; real Swedish motorcycle claims (notebook 11) partly fill the gap.
-- Telematics and claims come from the same period; a production tariff must use past driving.
-- The OJK band is one published example; coaching and switching effects are scenarios.
-
-Each limitation is assigned to the roadmap phase that resolves it in the [adoption roadmap](docs/adoption_roadmap.md).
 
 ## Reproduce
 

@@ -20,7 +20,9 @@ telematics for an Indonesian insurer comes mainly from risk selection, loss prev
 rates in Quito (26-36 harsh brakes per 1,000 km against a portfolio median of 3.7) show that event thresholds and
 relativities must be recalibrated locally. On 678,013 real French motor policies (freMTPL2) the same pipeline gives a
 calibrated GLM (Gini 0.29) and a challenger lead (+0.057) that does not depend on the split design, which confirms that
-the large random-split gap on the synthetic portfolio is a SMOTE artefact.
+the large random-split gap on the synthetic portfolio is a SMOTE artefact. No Indonesian claims data is public: the
+Indonesian results are scenarios that apply the study's relative risks to published Indonesian market figures, and
+Section 2.5 states which data supports each result.
 
 ---
 
@@ -75,6 +77,27 @@ SHA-256, cover the two gaps closest to Indonesia. Swedish motorcycle insurance (
 2,074 records without exposure and 43 with an owner age below 16. Singapore motor insurance (1993; Frees & Valdez,
 2008) records 7,483 policies with 523 claims and a No Claims Discount (NCD).
 
+### 2.5 Evidence map
+
+Each result is claimed only as far as its data allows. Table 1 lists, for every result, the data it rests on, whether
+that data is real, and the market it comes from.
+
+| Result | Data | Nature | Market |
+|---|---|---|---|
+| Value of telematics; size of each driving factor | So, Boucher & Valdez (2021) | Synthetic, generated from a real insurer's book | Canada |
+| Same direction on real telematics portfolios | Verbelen et al. (2018); Guillen et al. (2021) | Real, published | Europe |
+| GLM, challenger and evaluation design on real claims | freMTPL2 | Real | France |
+| Rating variables from raw signals; local event rates | POLIDriving | Real trips, four drivers | Ecuador |
+| Drivers of motorcycle and Southeast Asian claims | Wasa motorcycles; Singapore motor | Real | Sweden, Singapore |
+| Market size, claims ratio, tariff band | AAUI; OJK (SEOJK 6/2017) | Real public figures | Indonesia |
+| Claims ratio by risk quintile, Rupiah value, switching and coaching | Relative risk from the study applied to the figures above | Scenario | Indonesia |
+| Indonesian relativities and event thresholds | Not publicly available | Requires insurer data | Indonesia |
+
+Table: **Table 1.** Evidence behind each result.
+
+The method and the direction of the effects are expected to transfer between markets; their levels are not, and
+must be refitted on local claims (Section 7).
+
 ## 3. Methodology
 
 ### 3.1 From sensor signals to rating variables
@@ -110,7 +133,7 @@ Three GLMs are compared:
 | Telematics | traditional + measured mileage, share of days driven, rush-hour and weekend shares, harsh braking and acceleration per mile |
 | **Champion** | telematics without gender and credit score |
 
-Table: **Table 1.** Specifications of the three Poisson GLMs.
+Table: **Table 2.** Specifications of the three Poisson GLMs.
 
 For a variable entered as $\log(1+x)$, the relativity of value $x$ against a reference $x_0$ is
 $\left((1+x)/(1+x_0)\right)^{\beta}$; doubling $x$ for large $x$ multiplies expected claims by about $2^{\beta}$. The
@@ -197,7 +220,7 @@ probability $s \in \{10, 25, 50\}\,\%$. In the coaching scenario, harsh braking 
 | **GLM champion** | **0.2735** | **0.546** |
 | LightGBM challenger | 0.2673 | 0.569 |
 
-Table: **Table 2.** Out-of-fold Poisson deviance (lower is better) and normalised Gini (higher is better), mean over five cluster-grouped folds.
+Table: **Table 3.** Out-of-fold Poisson deviance (lower is better) and normalised Gini (higher is better), mean over five cluster-grouped folds.
 
 | Gini difference (cluster bootstrap) | Estimate | 95 % CI |
 |---|---:|---:|
@@ -206,7 +229,7 @@ Table: **Table 2.** Out-of-fold Poisson deviance (lower is better) and normalise
 | Champion − telematics GLM (drop gender, credit score) | −0.011 | −0.016 to −0.007 |
 | Challenger − champion | +0.022 | 0.011 to 0.033 |
 
-Table: **Table 3.** Differences in out-of-fold Gini with cluster-bootstrap 95 % intervals (300 resamples of 1,000 clusters).
+Table: **Table 4.** Differences in out-of-fold Gini with cluster-bootstrap 95 % intervals (300 resamples of 1,000 clusters).
 
 Gender is not significant in either GLM (likelihood-ratio p = 0.63 traditional, 0.40 telematics). On a random split
 the challenger's lead over the champion is 0.125 Gini (0.659 against 0.534); on the grouped split it is 0.031, and a
@@ -257,7 +280,7 @@ and the off-balance factor rises from 1.025 to 1.614.
 | Claims ratio, flat tariff | 4 % | 12 % | 20 % | 34 % | 114 % |
 | Claims ratio, risk-based inside the band | 4 % | 13 % | 20 % | 33 % | 110 % |
 
-Table: **Table 4.** Claims ratio by quintile of predicted pure premium; losses scaled to a 40 % portfolio claims ratio under a flat mid-band tariff.
+Table: **Table 5.** Claims ratio by quintile of predicted pure premium; losses scaled to a 40 % portfolio claims ratio under a flat mid-band tariff.
 
 The riskiest quintile carries 65 % of claims and 23 % of premium. If 10 / 25 / 50 % of the customers who would pay
 less switch to a telematics competitor, the incumbent's claims ratio rises from 39.9 % to 41.4 / 44.0 / 48.4 %, while
@@ -276,7 +299,7 @@ expected claims by 2.8 / 5.7 / 8.7 %, about Rp 11 / 23 / 35 billion per Rp 1 tri
 | yolanda | 1 | 108.9 | 27.5 |
 | pablo | 1 | 51.5 | 0 |
 
-Table: **Table 5.** Rating variables built from raw 1 Hz data, with exact Poisson 95 % intervals.
+Table: **Table 6.** Rating variables built from raw 1 Hz data, with exact Poisson 95 % intervals.
 
 Three of four drivers sit at the 98th-99th percentile of the portfolio. At a typical rate of 4 harsh brakes per
 1,000 km, about 15,000 km are needed for ±25 % credibility.
@@ -291,7 +314,7 @@ Three of four drivers sit at the 98th-99th percentile of the portfolio. At a typ
 | Poisson GLM | 0.5936 | 5.0 % | 0.293 | 0.293 |
 | LightGBM | 0.5731 | 8.3 % | 0.350 | 0.354 |
 
-Table: **Table 6.** Out-of-fold results on real claims, five folds grouped by rating profile (deviance) and the Gini under both split designs.
+Table: **Table 7.** Out-of-fold results on real claims, five folds grouped by rating profile (deviance) and the Gini under both split designs.
 
 The GLM is calibrated in every decile (observed over expected 0.92-1.04) and the riskiest decile has 6.6 times the
 frequency of the safest. LightGBM leads by 0.057 Gini (95 % CI 0.053-0.062; 200 group-bootstrap resamples), and the
@@ -328,7 +351,7 @@ for 95 % of policies: the remaining factors carry almost no gender proxy.
 | Singapore | NCD 50 % vs 0 % | 0.50 (0.38-0.67) |
 | | Driver age (LR test) | p = 0.88 |
 
-Table: **Table 7.** Poisson GLM relativities on the regional portfolios.
+Table: **Table 8.** Poisson GLM relativities on the regional portfolios.
 
 On motorcycles the GLM reaches an out-of-fold Gini of 0.57 (95 % CI 0.53-0.60; five folds repeated three times);
 dropping bonus class and gender leaves it unchanged, and LightGBM on the same factors adds 0.004 (CI −0.007 to 0.012).
@@ -339,6 +362,25 @@ the bonus class, which reflects past driving, does not; in Singapore the NCD car
 
 
 ## 5. Discussion
+
+**From traditional rating to data-driven pricing.** The study does not replace the actuarial tariff; the filed model
+remains a GLM. What changes is the data (measured behaviour instead of declared proxies), the validation (grouped
+cross-validation, bootstrap intervals, score decomposition and an external benchmark instead of in-sample
+actual-versus-expected), the treatment of fairness (testing for proxy discrimination rather than only omitting
+protected factors), the insurer's role (reducing risk through feedback, not only pricing it) and the delivery (a
+tested pipeline and a tariff exported for a rating engine). Table 9 summarises the contrast.
+
+| | Traditional rating | Data-driven pricing |
+|---|---|---|
+| Data | Declared at quotation | Measured driving: distance, time of day, harsh events |
+| Rating factors | Proxies for risk | Direct measures of use and behaviour |
+| Model | GLM and judgement | GLM champion with a machine-learning challenger |
+| Validation | In-sample fit and A/E | Grouped CV, bootstrap CIs, score decomposition, external benchmark |
+| Fairness | Omit protected factors | Also test for proxy discrimination |
+| Insurer's role | Price risk, pay claims | Also reduce risk through feedback |
+| Delivery | Spreadsheets, yearly review | Tested pipeline, tariff as data, reproducible rerun |
+
+Table: **Table 9.** Traditional motor rating and the data-driven pricing studied here.
 
 **Telematics is a data advantage, not an algorithm advantage.** The gain from telematics data (+0.29 Gini) is about
 13 times the gain from replacing the GLM with gradient boosting (+0.022). A filed tariff should therefore remain a GLM,
