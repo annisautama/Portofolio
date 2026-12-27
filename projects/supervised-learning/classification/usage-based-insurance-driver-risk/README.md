@@ -8,47 +8,17 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Tariff_Card-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Tests](https://img.shields.io/badge/Pytest-20_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
+📄 [Technical report](docs/technical_report.md) · 📊 [Executive deck (PDF)](reports/executive_summary_deck.pdf) ·
+[PowerPoint](reports/executive_summary_deck.pptx) · 📝 [Executive summary](reports/executive_summary.md) ·
+✅ [Model card and validation checklist](reports/model_card.md) · 📋 [Rating factor table](reports/rating_factor_table.csv)
+
 ---
 
-## The problem
+## Summary
 
-Indonesian motor insurers price inside **OJK tariff bands** (SEOJK 6/SEOJK.05/2017) using a few factors: vehicle
-category, sum insured and region (*wilayah*). None of them describes **how the car is driven**. Two customers with the
-same car in the same city pay almost the same premium, even if one brakes hard ten times more often than the other.
-This creates three business problems:
-
-| Problem | What it costs the insurer |
-|---|---|
-| **Cross-subsidy** | Safe drivers overpay for risky ones; the riskiest fifth of a book can run a claims ratio above 100 % |
-| **Adverse selection** | Telematics products already exist in Indonesia. Once a competitor can recognise safe drivers, they leave, and the insurer without the data keeps the risky ones |
-| **No lever on claims** | Without behaviour data, an insurer can only reprice risk, never reduce it |
-
-## Who uses this
-
-| User | What they need | Where it is |
-|---|---|---|
-| **Pricing actuary** (primary) | A Poisson GLM tariff with relativities, validation, rating tables, dislocation and off-balance | Notebooks 03-07, `reports/rating_factor_table.csv`, `models/telematics_tariff_card.json` |
-| Underwriting | Which customers to review at renewal; how a quote is built | Notebook 08, Streamlit tariff card |
-| Product / management | Whether telematics is worth a pilot under OJK rules | Notebook 08, executive summary and deck |
-| Telematics / data team | How raw sensor data becomes rating variables, and how much driving is needed | Notebook 02, `src/sensor.py` |
-
-## The solution
-
-```mermaid
-flowchart LR
-    A[Raw 1 Hz sensor data<br/>speed, time] -->|event detection<br/>notebook 02| B[Rating variables<br/>km, rush-hour share,<br/>harsh brakes per 1,000 km]
-    B --> C[Champion tariff<br/>Poisson GLM, no gender,<br/>no credit score<br/>notebooks 03-05]
-    C -->|validated against| D[Challenger<br/>LightGBM Poisson<br/>notebook 06]
-    C --> E[Implementation pack<br/>rating table, one-way A/E,<br/>dislocation, off-balance<br/>notebook 07]
-    C --> F[Indonesia business case<br/>OJK band, adverse selection,<br/>coaching, pilot plan<br/>notebook 08]
-```
-
-The tariff is fitted on **100,000 insurance policies with claims** (So, Boucher & Valdez, *Risks* 2021), synthesised from
-a real Canadian usage-based insurance portfolio. The raw-data step uses real second-by-second trips from Quito
-(POLIDriving, Marcillo et al. 2024). Every result is **out-of-fold** under a cross-validation designed for this data
-(see [Evaluation design](#evaluation-design-a-trap-in-synthetic-data)).
-
-## Key results
+Indonesian motor tariffs cannot see how a car is driven. This study measures what driving data adds to a motor
+tariff, builds a **Poisson GLM tariff** a pricing actuary can file, and shows where the value lies under OJK tariff
+bands.
 
 | Result | Value |
 |---|---:|
@@ -60,78 +30,107 @@ a real Canadian usage-based insurance portfolio. The raw-data step uses real sec
 | Calibration of the champion, observed / expected per decile | 0.87 to 1.22 |
 | Indonesia: claims ratio of the riskiest 20 % under one flat tariff | **114 %** (safest 20 %: 4 %) |
 | Indonesia: insurer without telematics if half the safe drivers switch | claims ratio **40 % → 48 %** |
-| Indonesia: coaching what-if (harsh events −20 % in the riskiest fifth) | claims **−5.7 %** ≈ **Rp 23 billion** per Rp 1 trillion of premium |
+| Indonesia: coaching scenario (harsh events −20 % in the riskiest fifth) | claims **−5.7 %** ≈ **Rp 23 billion** per Rp 1 trillion of premium |
 | Raw sensor data: harsh brakes per 1,000 km, Quito drivers vs portfolio median | **26-36 vs 3.7**: relativities must be recalibrated locally |
 
-**In one sentence:** telematics doubles an insurer's ability to rank claim risk, a transparent GLM captures almost all of
-it, and under OJK bands the value comes from **risk selection, loss prevention and underwriting** rather than price.
-
-📊 [Executive deck (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint](reports/executive_summary_deck.pptx) ·
-📄 [Executive summary](reports/executive_summary.md) · [Model card](reports/model_card.md) ·
-📋 [Rating factor table (CSV)](reports/rating_factor_table.csv)
+**Conclusion:** telematics doubles an insurer's ability to rank claim risk, and a transparent GLM captures almost all
+of it. Under OJK bands the value comes from **risk selection, loss prevention and underwriting** rather than price.
 
 ---
 
-## Is this a real problem in Indonesia?
+## 1. Business problem
 
-Yes, and it is becoming more pressing:
+Indonesian motor insurers price inside **OJK tariff bands** (SEOJK 6/SEOJK.05/2017) using a few factors: vehicle
+category, sum insured and region (*wilayah*). None of them describes **how the car is driven**.
 
-* **Size.** Motor is one of the largest general-insurance lines, about **Rp 20 trillion** of premium in 2024 (AAUI). Its
-  claims ratio was about **40 %** in the first three quarters of 2025 (Rp 5.63 T claims on Rp 14.11 T premium).
-* **Regulated prices.** OJK sets a lower and upper rate per vehicle category and *wilayah*. Insurers compete inside a
-  narrow band, so they cannot price their way out of a bad mix of risks: **selecting and keeping good risks** matters more.
-* **Telematics has arrived.** Products that pair motor cover with a driving score already exist (for example MSIG
-  FlexPro U-Drive). The adverse-selection risk for insurers without such data is real.
-* **Data law.** UU No. 27/2022 on Personal Data Protection (UU PDP) requires explicit consent for driving and location
-  data, which shapes how a pilot must be designed (notebook 08).
+| Problem | What it costs the insurer |
+|---|---|
+| **Cross-subsidy** | Safe drivers overpay for risky ones; the riskiest fifth of a book can run a claims ratio above 100 % |
+| **Adverse selection** | Telematics products already exist in Indonesia. Once a competitor can recognise safe drivers, they leave, and the insurer without the data keeps the risky ones |
+| **No lever on claims** | Without behaviour data, an insurer can only reprice risk, never reduce it |
 
-What this project cannot show is the **level** of Indonesian risk: the claims data is Canadian and synthetic. It shows
-the method, the relative effects and the business mechanics, and it ends with a pilot design that produces local data.
+**Is this a real problem in Indonesia?** Motor is one of the largest general-insurance lines, about **Rp 20 trillion**
+of premium in 2024 (AAUI), with a claims ratio of about **40 %** in the first three quarters of 2025. Insurers compete
+inside a narrow band, so selecting and keeping good risks matters more than price. Telematics products already exist
+(for example MSIG FlexPro U-Drive), and UU No. 27/2022 on Personal Data Protection shapes how driving data may be
+collected. What this study cannot show is the **level** of Indonesian risk: the claims data is Canadian and synthetic.
 
----
+## 2. Users and questions
 
-## Walkthrough
+| User | Question | Answered in |
+|---|---|---|
+| **Pricing actuary** (primary) | Which rating variables, which relativities, does the tariff validate, what happens at renewal? | Sections 5-7; notebooks 03-07; rating factor table; tariff card |
+| Underwriting | Which customers to review at renewal; how a quote is built | Section 8; Streamlit tariff card |
+| Product / management | Is a telematics pilot worth it under OJK rules? | Section 8; executive summary and deck |
+| Telematics / data team | How do raw signals become rating variables, and how much driving is needed? | Section 4; notebook 02 |
 
-### 01 · Business problem and data · [notebook](notebooks/01_business_problem_and_data.ipynb)
+## 3. Data and evaluation design
 
-100,000 policies, 86,024 policy-years and 4,494 claims, with 10 traditional rating factors, 16 usage variables and 22
-near-miss behaviour variables. Data quality: 408 claims without an amount (kept for frequency only), 140 very-low-mileage
-policies with capped event rates (log-transformed).
+| Source | Content | Use |
+|---|---|---|
+| So, Boucher & Valdez (2021), *Risks* 9(4) | 100,000 policies, 86,024 policy-years, 4,494 claims; 10 traditional, 16 usage and 22 near-miss variables | Fitting and validating the tariff |
+| POLIDriving (Marcillo et al., 2024) | Real 1 Hz OBD-II trips, four drivers in Quito | Building rating variables from raw data |
 
-#### Evaluation design: a trap in synthetic data
+Data quality: 408 claims without an amount are kept for frequency only; 140 very-low-mileage policies with extreme
+event rates are handled with log transforms. Notebook: [01 · Business problem and data](notebooks/01_business_problem_and_data.ipynb).
 
-The portfolio was generated with **SMOTE**, which interpolates new records between real ones, so **72 % of claimants have
-another claimant as nearest neighbour** (base rate 4 %). A random split leaks those neighbourhoods into the test set. Every
-model is therefore evaluated with **5-fold cross-validation grouped by 1,000 feature-space clusters**: the nearest-neighbour
+**An evaluation trap in synthetic data.** The portfolio was generated with **SMOTE**, which interpolates new records
+between real ones, so **72 % of claimants have another claimant as nearest neighbour** (base rate 4 %). A random split
+leaks those neighbourhoods into the test set. Every model is therefore evaluated with **5-fold cross-validation grouped
+by 1,000 feature-space clusters**, and model differences with a **cluster bootstrap**. The nearest-neighbour
 "prediction" drops from AUC 0.84 to 0.63.
 
 <p align="center"><img src="reports/figures/01_smote_neighbourhoods.png" width="80%"></p>
 
-### 02 · From raw sensor data to rating variables · [notebook](notebooks/02_from_sensor_data_to_rating_variables.ipynb)
+## 4. Methodology
 
-A tariff never sees raw signals. Real 1 Hz trips from four Quito drivers are turned into the **same rating variables** the
-portfolio uses, with the same definition: a harsh brake is a speed drop of at least 8 mph (12.9 km/h) within one second.
+```mermaid
+flowchart LR
+    A[Raw 1 Hz sensor data<br/>speed, time] -->|event detection| B[Rating variables<br/>km, rush-hour share,<br/>harsh brakes per 1,000 km]
+    B --> C[Champion tariff<br/>Poisson GLM, no gender,<br/>no credit score]
+    C -->|validated against| D[Challenger<br/>LightGBM Poisson]
+    C --> E[Implementation pack<br/>rating table, one-way A/E,<br/>dislocation, off-balance]
+    C --> F[Indonesia business case<br/>OJK band, adverse selection,<br/>coaching, pilot plan]
+```
+
+| Component | Method |
+|---|---|
+| Claim frequency | Poisson GLM, log link, log(exposure) offset; relativities with 95 % CIs |
+| Claim severity | Gamma GLM, log link, weighted by claim count; pure premium = frequency × severity |
+| Challenger | LightGBM, Poisson objective, exposure offset as `init_score`, early stopping, balance property |
+| Validation | Poisson deviance, Gini / Lorenz, decile calibration, double lift, one-way A/E, cluster bootstrap |
+| Implementation | Rating factor table, off-balance, dislocation with a ±25 % cap solved to stay revenue-neutral |
+| Sensor data | Harsh event = speed change ≥ 12.9 km/h in 1 s; Garwood intervals; limited-fluctuation credibility |
+| Business case | Risk-based rate inside the OJK band, adverse-selection and coaching scenarios in Rupiah |
+
+All formulas and assumptions are written out in the [technical report](docs/technical_report.md).
+
+### From raw sensor data to rating variables · [notebook 02](notebooks/02_from_sensor_data_to_rating_variables.ipynb)
+
+A tariff never sees raw signals. Real 1 Hz trips from four Quito drivers are turned into the **same rating variables**
+the portfolio uses, with the same definition: a harsh brake is a speed drop of at least 8 mph (12.9 km/h) within one
+second.
 
 <p align="center"><img src="reports/figures/02_raw_trip_harsh_events.png" width="80%"></p>
 
-Two lessons for a pilot:
-
 * **Event rates are local.** The Quito drivers record **26-36 harsh brakes per 1,000 km** (one driver none) against a
-  portfolio median of 3.7, which would put them in the riskiest 2 % of the Canadian book. Smoothing the signal does not
-  change this. Dense urban traffic produces more events at the same risk, so **relativities cannot be copied from another
-  market**: recalibrate thresholds or, better, refit on local claims.
+  portfolio median of 3.7, which would put them in the riskiest 2 % of the Canadian book. Dense urban traffic produces
+  more events at the same risk, so **relativities cannot be copied from another market**.
 * **Credibility takes kilometres.** At a typical rate of 4 harsh brakes per 1,000 km, about **15,000 km** of driving are
-  needed to know a driver's rate within ±25 % (limited-fluctuation credibility, 61 events). Score new customers after 3-6
-  months and blend with the portfolio rate meanwhile.
+  needed to know a driver's rate within ±25 % (61 events). Score new customers after 3-6 months and blend with the
+  portfolio rate meanwhile.
 
 <p align="center"><img src="reports/figures/03_sensor_vs_portfolio.png" width="70%"></p>
 
-### 03 · The tariff without telematics · [notebook](notebooks/03_current_tariff_without_telematics.ipynb)
+## 5. Results
+
+### 5.1 The current tariff without telematics · [notebook 03](notebooks/03_current_tariff_without_telematics.ipynb)
 
 A Poisson GLM on all traditional factors reaches a **Gini of 0.27**. LightGBM on the same factors is no better (0.25).
-Gender is not significant (likelihood-ratio p = 0.63), as Verbelen, Antonio & Claeskens (2018) found once telematics is used.
+Gender is not significant (likelihood-ratio p = 0.63), as Verbelen, Antonio & Claeskens (2018) found once telematics
+is used.
 
-### 04 · The value of telematics · [notebook](notebooks/04_value_of_telematics.ipynb)
+### 5.2 The value of telematics · [notebook 04](notebooks/04_value_of_telematics.ipynb)
 
 | Model (out-of-fold, mean over 5 folds) | Poisson deviance ↓ | Gini ↑ |
 |---|---:|---:|
@@ -146,9 +145,9 @@ Gender is not significant (likelihood-ratio p = 0.63), as Verbelen, Antonio & Cl
 <p align="center"><img src="reports/figures/05_gini_by_data_layer.png" width="48%"> <img src="reports/figures/06_lorenz_curves.png" width="40%"></p>
 
 **The data makes the difference, not the algorithm.** Usage (how much and when people drive) brings most of the gain;
-near-miss behaviour adds a further significant step (cluster bootstrap).
+near-miss behaviour adds a further significant step.
 
-### 05 · The champion tariff · [notebook](notebooks/05_champion_tariff.ipynb)
+### 5.3 The champion tariff · [notebook 05](notebooks/05_champion_tariff.ipynb)
 
 The filed tariff is a **Poisson GLM with log(exposure) offset**, following the near-miss pricing of Guillen, Nielsen &
 Pérez-Marín (2021). It drops **gender** (not needed) and **credit score** (not available to Indonesian motor insurers),
@@ -158,7 +157,7 @@ at a cost of only 0.011 Gini.
 |---|---|
 | Harsh braking per 1,000 km | doubling → **×1.35** |
 | Harsh acceleration per 1,000 km | doubling → ×1.10 |
-| Kilometres driven | doubling → ×1.74 (less than proportional) |
+| Kilometres driven | doubling → ×1.74 (less than proportional, as in Boucher, Côté & Guillen, 2017) |
 | Share of days the car is used | 75 % vs 49 % (median) → ×1.21 |
 
 <p align="center"><img src="reports/figures/07_harsh_braking_dose_response.png" width="60%"></p>
@@ -166,7 +165,7 @@ at a cost of only 0.011 Gini.
 The GLM is exported as a **tariff card** (`models/telematics_tariff_card.json`): coefficients plus the portfolio's rate
 distribution, evaluable without statsmodels by a rating engine or the app.
 
-### 06 · Challenger and validation · [notebook](notebooks/06_challenger_and_validation.ipynb)
+## 6. Validation · [notebook 06](notebooks/06_challenger_and_validation.ipynb)
 
 * **Evaluation design matters.** On a random split the challenger looks far ahead (Gini 0.66 vs 0.53); on the
   cluster-grouped split the gap is 0.55 vs 0.52. The GLM is almost unaffected by the SMOTE artefact.
@@ -180,7 +179,11 @@ distribution, evaluable without statsmodels by a rating engine or the app.
 
 <p align="center"><img src="reports/figures/08_calibration_deciles.png" width="48%"> <img src="reports/figures/09_double_lift.png" width="48%"></p>
 
-### 07 · Tariff implementation · [notebook](notebooks/07_tariff_implementation.ipynb)
+The full **12-point validation checklist** (CAS Monograph 5 structure), with status and evidence for each check, is
+in the [model card](reports/model_card.md#validation-checklist): 8 passed, 3 passed with an action (one-way fit,
+dislocation, regulatory review), 1 not yet met (transfer to the Indonesian market).
+
+## 7. Implementation · [notebook 07](notebooks/07_tariff_implementation.ipynb)
 
 What a pricing actuary needs before filing:
 
@@ -196,7 +199,7 @@ What a pricing actuary needs before filing:
 <p align="center"><img src="reports/figures/11_one_way_actual_vs_expected.png" width="70%"></p>
 <p align="center"><img src="reports/figures/12_dislocation.png" width="55%"></p>
 
-### 08 · Indonesia business case · [notebook](notebooks/08_indonesia_business_case.ipynb)
+## 8. Indonesia business case · [notebook 08](notebooks/08_indonesia_business_case.ipynb)
 
 Losses are rescaled so that a flat mid-band tariff gives the motor line's 40 % claims ratio; OJK band example 3.82-4.20 %
 of a Rp 200 million sum insured; only relative risk from the source portfolio is used.
@@ -225,15 +228,43 @@ thresholds calibrated on local traffic, randomised coaching, then the champion G
 in Rupiah, a coaching what-if, and each factor's multiplier against the portfolio's typical policy. Driving behaviour can
 be entered by hand or taken from a POLIDriving driver measured in notebook 02.
 
----
+## 9. Limitations
 
-## Project structure
+- The claims portfolio is **synthetic** (SMOTE + neural network) and **Canadian**. Relative effects transfer more safely
+  than levels; Indonesian traffic, motorcycles and claim costs differ.
+- Telematics and claims are observed in the **same period**. A production tariff must use the previous period's driving.
+- The raw-data step uses **four drivers** in Quito: it demonstrates the method and the calibration problem, not a
+  driver-level risk estimate.
+- The OJK band is **one published example**; real bands depend on vehicle category and *wilayah*. The coaching and
+  switching effects are **scenarios**, not causal estimates.
+- Likelihood-ratio p-values are optimistic under the SMOTE structure, so model comparisons use the cluster bootstrap.
+
+## 10. Reproducing the study
+
+```bash
+git clone https://github.com/annisautama/Portofolio.git
+cd Portofolio/projects/supervised-learning/classification/usage-based-insurance-driver-risk
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/download_data.py
+```
+
+| Task | Command |
+|---|---|
+| Run the whole study (cross-validation, models, tariff, metrics; about 4 minutes) | `python -m src.train` |
+| Explore the notebooks (after the study) | `jupyter notebook`, then 01 → 08 |
+| Launch the tariff card | `streamlit run app/app.py` |
+| Run tests | `pytest` |
+| Docker | `docker compose up --build` → http://localhost:8501 |
+
+> On macOS, LightGBM needs OpenMP (`libomp`).
 
 ```text
 usage-based-insurance-driver-risk/
-├── README.md
+├── README.md · CITATION.cff
 ├── requirements.txt · requirements-app.txt · requirements-test.txt · setup.py
 ├── Dockerfile · docker-compose.yml
+├── docs/technical_report.md       # methodology, formulas, results, discussion
 ├── data/README.md                 # sources, checksums, download instructions (raw data not redistributed)
 ├── scripts/download_data.py       # policy and claims portfolio (SHA-256 checked) + raw POLIDriving trips
 ├── notebooks/
@@ -269,46 +300,32 @@ usage-based-insurance-driver-risk/
 └── tests/               # 20 pytest tests
 ```
 
-## Getting started
-
-```bash
-git clone https://github.com/annisautama/Portofolio.git
-cd Portofolio/projects/supervised-learning/classification/usage-based-insurance-driver-risk
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/download_data.py
-```
-
-| Task | Command |
-|---|---|
-| Run the whole study (cross-validation, models, tariff, metrics; about 4 minutes) | `python -m src.train` |
-| Explore the notebooks (after the study) | `jupyter notebook`, then 01 → 08 |
-| Launch the tariff card | `streamlit run app/app.py` |
-| Run tests | `pytest` |
-| Docker | `docker compose up --build` → http://localhost:8501 |
-
-> On macOS, LightGBM needs OpenMP (`libomp`).
-
-## Limitations
-
-- The claims portfolio is **synthetic** (SMOTE + neural network) and **Canadian**. Relative effects transfer more safely
-  than levels; Indonesian traffic, motorcycles and claim costs differ.
-- Telematics and claims are observed in the **same period**. A production tariff must use the previous period's driving.
-- The raw-data step uses **four drivers** in Quito: it demonstrates the method and the calibration problem, not a
-  driver-level risk estimate.
-- The OJK band is **one published example**; real bands depend on vehicle category and *wilayah*. The coaching and
-  switching effects are **scenarios**, not causal estimates.
-- Likelihood-ratio p-values are optimistic under the SMOTE structure, so model comparisons use the cluster bootstrap.
-
 ## References
 
-- So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic Dataset Generation of Driver Telematics. *Risks*, 9(4), 58.
-- Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.
-- Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
-- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
 - Duval, F., Boucher, J.-P., & Pigeon, M. (2024). Telematics combined actuarial neural networks for cross-sectional and longitudinal claim count data. *ASTIN Bulletin*, 54, 239-262.
+- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.).
+- Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
 - Marcillo, P. et al. (2024). POLIDriving: A Public-Access Driving Dataset for Road Traffic Safety Analysis. *Applied Sciences*, 14(14), 6300.
 - Otoritas Jasa Keuangan. SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
+- So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic Dataset Generation of Driver Telematics. *Risks*, 9(4), 58.
+- Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.
+- Wüthrich, M. V., & Merz, M. (2023). *Statistical Foundations of Actuarial Learning and its Applications*. Springer.
+
+## How to cite
+
+```bibtex
+@techreport{berliana2026telematics,
+  author      = {Annisa Utama Berliana},
+  title       = {Telematics Motor Insurance Pricing under Regulated Tariff Bands: A Claim-Frequency Study with an Indonesian Business Case},
+  year        = {2026},
+  type        = {Technical report},
+  url         = {https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/usage-based-insurance-driver-risk}
+}
+```
+
+A machine-readable citation is in [`CITATION.cff`](CITATION.cff).
 
 ---
 

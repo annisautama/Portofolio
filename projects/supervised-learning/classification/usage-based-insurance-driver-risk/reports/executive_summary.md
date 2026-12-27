@@ -74,5 +74,5 @@ captures almost all of it, and under OJK bands the value comes from **who you in
 
 ---
 
-*Details:* [README](../README.md) · [Model card](model_card.md) · [Slides](executive_summary_deck.pdf) ·
+*Details:* [README](../README.md) · [Technical report](../docs/technical_report.md) · [Model card](model_card.md) · [Slides](executive_summary_deck.pdf) ·
 [Rating factor table](rating_factor_table.csv) · [Metrics](pricing_metrics.json)

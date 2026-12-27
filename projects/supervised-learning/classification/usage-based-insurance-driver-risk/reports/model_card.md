@@ -41,6 +41,26 @@ drivers) are used to demonstrate the data pipeline only, not to fit the tariff.
   (the log-linear form is too rigid; banding is the next step).
 - Severity: gamma deviance 1.398 (null) → 1.349 (champion severity GLM). Pure premium Gini 0.43 (traditional) → 0.56.
 
+## Validation checklist
+
+Checks follow the structure of CAS Monograph 5 (Goldburd et al., 2020, *Generalized Linear Models for Insurance
+Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method details: [technical report](../docs/technical_report.md).
+
+| # | Check | Result | Status | Evidence |
+|---|---|---|:---:|---|
+| 1 | Data quality and exposure | 86,024 policy-years; 408 claims without amount excluded from severity; extreme rates log-transformed | ✅ | Notebook 01 |
+| 2 | Hold-out design reflects how data was generated | 5-fold CV grouped by 1,000 clusters; nearest-neighbour AUC 0.84 → 0.63 | ✅ | Notebook 01, 06 |
+| 3 | Factor significance and stability | Every relativity with a 95 % CI; gender not significant (LR p = 0.63 / 0.40) and removed | ✅ | Rating factor table, notebook 05 |
+| 4 | Lift over the current tariff | Gini 0.27 → 0.55 out-of-fold, +0.28 (CI 0.25-0.31) | ✅ | Notebook 04 |
+| 5 | Calibration by decile | Observed / expected 0.87-1.22 in every decile | ✅ | Notebook 06 |
+| 6 | Double lift against the current tariff | Champion tracks observed frequency (0.07-3.01 vs observed 0.08-2.67); current tariff flat | ✅ | Notebook 06 |
+| 7 | One-way actual vs expected by factor | 1.00 on all categorical factors; 0.86-1.22 on harsh braking, 0.79-1.11 on mileage | ⚠️ | Notebook 07: band or spline these factors in the next version |
+| 8 | Challenger model | LightGBM +0.022 Gini (CI 0.011-0.033); GLM retained for transparency | ✅ | Notebook 06 |
+| 9 | Severity and pure premium | Gamma deviance 1.398 → 1.349; pure-premium Gini 0.43 → 0.56 | ✅ | Notebook 06 |
+| 10 | Customer dislocation and off-balance | 93 % of premiums move > 10 %; with a ±25 % cap 83 % are capped, off-balance ×1.61 | ⚠️ | Notebook 07: phase in over several renewals |
+| 11 | Regulatory and fairness review | Gender and credit score excluded; region kept as a classical factor | ⚠️ | Review location factors and UU PDP consent before filing |
+| 12 | Transfer to the target market | Quito event rates 26-36 vs portfolio median 3.7 harsh brakes per 1,000 km | ❌ | Notebook 02: recalibrate thresholds and refit on local claims |
+
 ## Fairness and governance
 
 - **Gender** is excluded: not significant (LR test p = 0.63 traditional, 0.40 telematics) and removing it costs nothing.
