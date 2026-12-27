@@ -71,6 +71,9 @@ Under limited-fluctuation credibility, a Poisson rate is known within $\pm p$ wi
 $n = (z_{1-\alpha/2}/p)^2$ events are expected, that is $n = (1.96/0.25)^2 \approx 61$ events for $\pm 25\,\%$. The
 distance needed at event rate $r$ per km is $n / r$.
 
+![**Figure 1.** Speed of one real 1 Hz trip (POLIDriving, driver alonso) with detected harsh brakes and accelerations.](../reports/figures/02_raw_trip_harsh_events.png)
+
+
 ### 3.2 Claim frequency
 
 Claim counts follow a Poisson GLM with log link and exposure offset:
@@ -86,6 +89,8 @@ Three GLMs are compared:
 | Traditional | gender, marital status, car use, region, age band, car age, credit score, declared mileage, years without claims |
 | Telematics | traditional + measured mileage, share of days driven, rush-hour and weekend shares, harsh braking and acceleration per mile |
 | **Champion** | telematics without gender and credit score |
+
+Table: **Table 1.** Specifications of the three Poisson GLMs.
 
 For a variable entered as $\log(1+x)$, the relativity of value $x$ against a reference $x_0$ is
 $\left((1+x)/(1+x_0)\right)^{\beta}$; doubling $x$ for large $x$ multiplies expected claims by about $2^{\beta}$. The
@@ -107,6 +112,9 @@ credit score for the champion). Pure premium is $\hat\lambda_i \hat\mu_i$.
 **Design.** SMOTE creates records by interpolating between real neighbours: 72 % of claimants have another claimant
 as nearest neighbour (base rate 4 %). Policies are therefore assigned to 1,000 MiniBatch K-Means clusters on the
 standardised numeric variables, and all models are evaluated out-of-fold with five-fold `GroupKFold` over clusters.
+
+![**Figure 2.** Share of claimants whose nearest neighbour is also a claimant, against the 4 % base rate: the signature of SMOTE generation.](../reports/figures/01_smote_neighbourhoods.png)
+
 
 **Metrics.** The exposure-weighted Poisson deviance of frequency $y_i = N_i / e_i$,
 
@@ -169,6 +177,8 @@ probability $s \in \{10, 25, 50\}\,\%$. In the coaching scenario, harsh braking 
 | **GLM champion** | **0.2735** | **0.546** |
 | LightGBM challenger | 0.2673 | 0.569 |
 
+Table: **Table 2.** Out-of-fold Poisson deviance (lower is better) and normalised Gini (higher is better), mean over five cluster-grouped folds.
+
 | Gini difference (cluster bootstrap) | Estimate | 95 % CI |
 |---|---:|---:|
 | Telematics GLM − traditional GLM | +0.293 | 0.263 to 0.323 |
@@ -176,10 +186,15 @@ probability $s \in \{10, 25, 50\}\,\%$. In the coaching scenario, harsh braking 
 | Champion − telematics GLM (drop gender, credit score) | −0.011 | −0.016 to −0.007 |
 | Challenger − champion | +0.022 | 0.011 to 0.033 |
 
+Table: **Table 3.** Differences in out-of-fold Gini with cluster-bootstrap 95 % intervals (300 resamples of 1,000 clusters).
+
 Gender is not significant in either GLM (likelihood-ratio p = 0.63 traditional, 0.40 telematics). On a random split
-the challenger's lead over the champion is 0.125 Gini (0.659 against 0.534); on the grouped split it is 0.032, and a
+the challenger's lead over the champion is 0.125 Gini (0.659 against 0.534); on the grouped split it is 0.031, and a
 nearest-neighbour score drops from AUC 0.84 to 0.63. The random split mainly rewards the flexible model for
 recognising SMOTE neighbours.
+
+![**Figure 3.** Ordered Lorenz curves of the traditional GLM and the champion (out-of-fold).](../reports/figures/06_lorenz_curves.png)
+
 
 ### 4.2 The champion tariff
 
@@ -189,6 +204,12 @@ Driving on 75 % of days against the median 49 % multiplies them by 1.21. Against
 0.87 and 1.22 in every decile; the riskiest decile has 60 times the claim frequency of the safest. In the double-lift
 chart the champion tracks observed frequency (0.07 to 3.01 of the mean, observed 0.08 to 2.67) while the traditional
 tariff is flat (0.92 to 1.10).
+
+![**Figure 4.** Observed and champion-predicted claim frequency by harsh-braking band.](../reports/figures/07_harsh_braking_dose_response.png)
+
+
+![**Figure 5.** Observed over expected claims by decile of the champion's prediction.](../reports/figures/08_calibration_deciles.png)
+
 
 ### 4.3 Severity and pure premium
 
@@ -203,6 +224,12 @@ to 1.11 across mileage bands: the log-linear form is too rigid at the tails. Mov
 changes 93 % of premiums by more than 10 % (55 % down, 38 % up). Under a ±25 % cap, 83 % of customers reach the cap
 and the off-balance factor rises from 1.025 to 1.614.
 
+![**Figure 6.** One-way actual over expected claims of the champion by rating factor (out-of-fold).](../reports/figures/11_one_way_actual_vs_expected.png)
+
+
+![**Figure 7.** Distribution of premium changes from the traditional to the champion tariff, uncapped and with a ±25 % cap.](../reports/figures/12_dislocation.png)
+
+
 ### 4.5 Indonesian business case
 
 | Risk quintile | 1 | 2 | 3 | 4 | 5 |
@@ -210,10 +237,15 @@ and the off-balance factor rises from 1.025 to 1.614.
 | Claims ratio, flat tariff | 4 % | 12 % | 20 % | 34 % | 114 % |
 | Claims ratio, risk-based inside the band | 4 % | 13 % | 20 % | 33 % | 110 % |
 
+Table: **Table 4.** Claims ratio by quintile of predicted pure premium; losses scaled to a 40 % portfolio claims ratio under a flat mid-band tariff.
+
 The riskiest quintile carries 65 % of claims and 23 % of premium. If 10 / 25 / 50 % of the customers who would pay
 less switch to a telematics competitor, the incumbent's claims ratio rises from 39.9 % to 41.4 / 44.0 / 48.4 %, while
 the competitor's book runs at 9-12 %. Coaching that cuts harsh events by 10 / 20 / 30 % in the riskiest fifth reduces
 expected claims by 2.8 / 5.7 / 8.7 %, about Rp 11 / 23 / 35 billion per Rp 1 trillion of premium.
+
+![**Figure 8.** Premium and claims by risk quintile under a flat mid-band tariff.](../reports/figures/13_cross_subsidy_quintiles.png)
+
 
 ### 4.6 Raw sensor data
 
@@ -224,8 +256,13 @@ expected claims by 2.8 / 5.7 / 8.7 %, about Rp 11 / 23 / 35 billion per Rp 1 tri
 | yolanda | 1 | 108.9 | 27.5 |
 | pablo | 1 | 51.5 | 0 |
 
+Table: **Table 5.** Rating variables built from raw 1 Hz data, with exact Poisson 95 % intervals.
+
 Three of four drivers sit at the 98th-99th percentile of the portfolio. At a typical rate of 4 harsh brakes per
 1,000 km, about 15,000 km are needed for ±25 % credibility.
+
+![**Figure 9.** Harsh-brake rates of the Quito drivers against the portfolio distribution, same event definition.](../reports/figures/03_sensor_vs_portfolio.png)
+
 
 ## 5. Discussion
 

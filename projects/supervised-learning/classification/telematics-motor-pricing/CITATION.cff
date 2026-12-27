@@ -6,7 +6,7 @@ authors:
   - name: "Annisa Utama Berliana"
 version: "2.0.0"
 date-released: "2026-12-27"
-repository-code: "https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/usage-based-insurance-driver-risk"
+repository-code: "https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/telematics-motor-pricing"
 abstract: >-
   A claim-frequency study of what telematics adds to a motor insurance tariff: a Poisson GLM tariff without gender
   and credit score, a LightGBM challenger, cluster-grouped validation for SMOTE-generated data, implementation checks

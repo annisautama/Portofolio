@@ -30,7 +30,7 @@ because the data and the decision were different.
 
 ## 📂 Projects
 
-| | 🏭 [Predictive Maintenance](predictive-maintenance-classification/) | 🚗 [Telematics Motor Insurance Pricing](usage-based-insurance-driver-risk/) |
+| | 🏭 [Predictive Maintenance](predictive-maintenance-classification/) | 🚗 [Telematics Motor Insurance Pricing](telematics-motor-pricing/) |
 |---|---|---|
 | **Question** | Will this machine cycle end in failure? | How many claims will this policy have, and what should it pay? |
 | **Task** | Binary, rare positive class (3.4 %) | Claim **counts** with exposure: 4,494 claims on 86,024 policy-years |
@@ -42,7 +42,7 @@ because the data and the decision were different.
 | **Decision layer** | Cost-optimal threshold (0.06) | Rating factor table, premium inside the OJK band, capped dislocation |
 | **Headline** | 61 of 68 failures caught (89.7 % recall), PR-AUC 0.905 | Gini **0.27 → 0.56** with telematics; riskiest decile ×60 the safest |
 | **Verdict** | Ready for a shadow-mode pilot | Method ready for a local pilot; refit on Indonesian claims before pricing |
-| **Deck** | [PDF](predictive-maintenance-classification/reports/executive_summary_deck.pdf) | [PDF](usage-based-insurance-driver-risk/reports/executive_summary_deck.pdf) |
+| **Deck** | [PDF](predictive-maintenance-classification/reports/executive_summary_deck.pdf) | [PDF](telematics-motor-pricing/reports/executive_summary_deck.pdf) |
 
 ---
 
@@ -119,7 +119,7 @@ They were removed from the features and kept for diagnostics only.
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/02_failure_modes.png" width="45%">
-<img src="usage-based-insurance-driver-risk/reports/figures/01_smote_neighbourhoods.png" width="50%">
+<img src="telematics-motor-pricing/reports/figures/01_smote_neighbourhoods.png" width="50%">
 </p>
 
 > **Principle:** ask "could this column exist at prediction time?" and "where did this label come from?" for every
@@ -142,7 +142,7 @@ What happens with the wrong design, on the same test policies:
 | Evaluation design | Champion GLM Gini | Challenger LightGBM Gini | Challenger's lead |
 |---|---:|---:|---:|
 | Random split | 0.534 | 0.659 | **+0.125** ❌ flattered |
-| Cluster-grouped split | 0.523 | 0.555 | **+0.032** ✅ honest |
+| Cluster-grouped split | 0.523 | 0.555 | **+0.031** ✅ honest |
 
 The random split almost **quadruples** the machine-learning model's apparent advantage, while the GLM barely moves.
 The choice between a transparent tariff and a black box would have been made on a number that does not exist.
@@ -191,7 +191,7 @@ on identical folds, with and without engineered features.
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/08_model_comparison_ablation.png" width="48%">
-<img src="usage-based-insurance-driver-risk/reports/figures/05_gini_by_data_layer.png" width="48%">
+<img src="telematics-motor-pricing/reports/figures/05_gini_by_data_layer.png" width="48%">
 </p>
 
 The lesson is not "feature engineering always helps" or "it never helps". **Features help when they encode the
@@ -231,7 +231,7 @@ A probability of 0.07 should mean that about 7 in 100 such cases are positive; a
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/11_calibration.png" width="38%">
-<img src="usage-based-insurance-driver-risk/reports/figures/11_one_way_actual_vs_expected.png" width="58%">
+<img src="telematics-motor-pricing/reports/figures/11_one_way_actual_vs_expected.png" width="58%">
 </p>
 
 > **Principle:** calibration is a hypothesis to test, not a step to apply. Check it overall, by score decile and by every
@@ -273,7 +273,7 @@ In insurance the "decision rule" is the tariff, and it has constraints a thresho
 
 <p align="center">
 <img src="predictive-maintenance-classification/reports/figures/12_cost_curve.png" width="48%">
-<img src="usage-based-insurance-driver-risk/reports/figures/12_dislocation.png" width="48%">
+<img src="telematics-motor-pricing/reports/figures/12_dislocation.png" width="48%">
 </p>
 
 > **Principle:** the threshold is a business parameter. Make the cost assumptions explicit, show the sensitivity, and
@@ -297,7 +297,7 @@ SHAP; the tariff is explained by its own relativities, which is why actuaries fi
 <img src="predictive-maintenance-classification/reports/figures/15_shap_dependence.png" width="95%">
 </p>
 <p align="center">
-<img src="usage-based-insurance-driver-risk/reports/figures/07_harsh_braking_dose_response.png" width="55%">
+<img src="telematics-motor-pricing/reports/figures/07_harsh_braking_dose_response.png" width="55%">
 </p>
 
 > **Principle:** explanations describe the model, not causality. Use them to catch artefacts and to surface ethical
@@ -354,7 +354,7 @@ The checklist both projects were built against.
 
 | Lesson | Evidence |
 |---|---|
-| Validation design matters more than the algorithm | LightGBM's lead over the GLM: +0.125 Gini on a random split, +0.032 grouped |
+| Validation design matters more than the algorithm | LightGBM's lead over the GLM: +0.125 Gini on a random split, +0.031 grouped |
 | Leakage can hide in plain sight | Failure-mode flags alone: PR-AUC 0.85; SMOTE neighbours: kNN AUC 0.84 → 0.63 once grouped |
 | Accuracy hides failure | 96.6 % accuracy with zero failures caught |
 | Domain data beats tuning and algorithms | +0.107 vs. +0.014 PR-AUC; +0.29 Gini from telematics vs +0.02 from LightGBM |

@@ -8,8 +8,8 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Tariff_Card-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Tests](https://img.shields.io/badge/Pytest-20_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
-📄 [Technical report](docs/technical_report.md) · 📊 [Executive deck (PDF)](reports/executive_summary_deck.pdf) ·
-[PowerPoint](reports/executive_summary_deck.pptx) · 📝 [Executive summary](reports/executive_summary.md) ·
+📄 [Technical report (PDF)](docs/technical_report.pdf) · [Markdown](docs/technical_report.md) ·
+📊 [Slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint](reports/executive_summary_deck.pptx) · 📝 [Executive summary](reports/executive_summary.md) ·
 ✅ [Model card and validation checklist](reports/model_card.md) · 📋 [Rating factor table](reports/rating_factor_table.csv)
 
 ---
@@ -243,7 +243,7 @@ be entered by hand or taken from a POLIDriving driver measured in notebook 02.
 
 ```bash
 git clone https://github.com/annisautama/Portofolio.git
-cd Portofolio/projects/supervised-learning/classification/usage-based-insurance-driver-risk
+cd Portofolio/projects/supervised-learning/classification/telematics-motor-pricing
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/download_data.py
@@ -260,11 +260,11 @@ python scripts/download_data.py
 > On macOS, LightGBM needs OpenMP (`libomp`).
 
 ```text
-usage-based-insurance-driver-risk/
+telematics-motor-pricing/
 ├── README.md · CITATION.cff
 ├── requirements.txt · requirements-app.txt · requirements-test.txt · setup.py
 ├── Dockerfile · docker-compose.yml
-├── docs/technical_report.md       # methodology, formulas, results, discussion
+├── docs/technical_report.pdf/.md  # paper-style report: methodology, formulas, results, discussion
 ├── data/README.md                 # sources, checksums, download instructions (raw data not redistributed)
 ├── scripts/download_data.py       # policy and claims portfolio (SHA-256 checked) + raw POLIDriving trips
 ├── notebooks/
@@ -321,7 +321,7 @@ usage-based-insurance-driver-risk/
   title       = {Telematics Motor Insurance Pricing under Regulated Tariff Bands: A Claim-Frequency Study with an Indonesian Business Case},
   year        = {2026},
   type        = {Technical report},
-  url         = {https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/usage-based-insurance-driver-risk}
+  url         = {https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/telematics-motor-pricing}
 }
 ```
 

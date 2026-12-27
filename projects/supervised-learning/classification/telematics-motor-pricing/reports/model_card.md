@@ -87,6 +87,6 @@ Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method 
 
 - `pytest` (20 tests): metrics, GLM recovery of a known effect, tariff card equals the GLM, balance property, champion
   has no gender or credit score, rating table, off-balance and capped dislocation, harsh-event detection, credibility.
-- CI: `.github/workflows/ubi-driver-risk-tests.yml`.
+- CI: `.github/workflows/telematics-motor-pricing-tests.yml`.
 - Re-run the study with `python -m src.train` (about 4 minutes). Refit and repeat the one-way and dislocation checks
   whenever new claims or a new device / app arrive.
