@@ -6,7 +6,7 @@
 ![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Challenger-02569B?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Tariff_Card-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-25_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Pytest-28_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
 📄 [Technical report (PDF)](docs/technical_report.pdf) · [Markdown](docs/technical_report.md) ·
 📊 [Slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint](reports/executive_summary_deck.pptx) · 📝 [Executive summary](reports/executive_summary.md) ·
@@ -257,6 +257,22 @@ The band moves prices by at most ±3.8 %, so pricing alone barely changes the pi
 **Pilot plan:** 6-12 months, 2,000-5,000 smartphone-telematics policies in one *wilayah*, consent under UU PDP, event
 thresholds calibrated on local traffic, randomised coaching, then the champion GLM refitted on local claims.
 
+### 8.1 Closer to Indonesia: motorcycles and Southeast Asia · [notebook 11](notebooks/11_closer_to_indonesia.ipynb)
+
+Indonesian claims data is not public: the Indonesian studies on motor claims use confidential company data. Two real
+public portfolios fill the two gaps that matter most for Indonesia.
+
+| Portfolio | Size | Key findings |
+|---|---|---|
+| **Swedish motorcycles**, partial casco: theft, fire (Ohlsson & Johansson, 2010) | 62,436 policies, 693 claims | Big-city centre **×4.3**, owner 16-25 **×5.8**, new bike ×2.4; **bonus class not significant** (p = 0.20); out-of-fold Gini 0.57 (CI 0.53-0.60); LightGBM adds nothing (+0.004, CI −0.007 to 0.012) |
+| **Singapore** motor (Frees & Valdez, 2008) | 7,483 policies, 523 claims | **50 % No Claims Discount ×0.50**; driver age adds nothing once NCD is known (p = 0.88); Gini 0.23 |
+
+For an Indonesian insurer: location inside a *wilayah* is a strong factor for motorcycle theft; theft cover does not
+respond to driving, so motorcycle telematics should add **location and parking** data, not only harsh events; with
+about 700 claims a small GLM is enough, which is what a pilot will have.
+
+<p align="center"><img src="reports/figures/19_regional_benchmarks.png" width="85%"></p>
+
 ### Streamlit tariff card
 
 `streamlit run app/app.py` quotes one policy: expected claims, risk percentile, rate inside the OJK band, annual premium
@@ -271,7 +287,7 @@ roadmap closes it in phases, and the insurer gets value before any telematics de
 | Limitation | Resolved in |
 |---|---|
 | Claims are **synthetic** (SMOTE + neural network) and **Canadian**; levels do not transfer | Phase 1 on the insurer's own claims; phase 4 refit |
-| **No motorcycles**, although they are most Indonesian vehicles | Phases 2-3: local thresholds and pilot data |
+| **No motorcycles** in the telematics data (partly addressed: real Swedish motorcycle claims, notebook 11) | Phases 2-3: local thresholds and pilot data |
 | Telematics and claims from the **same period** | Phase 3: score early months, predict later claims |
 | Event rates depend on traffic and device (Quito 26-36 vs 3.7 harsh brakes per 1,000 km) | Phase 2: calibrate on local trips |
 | OJK band is **one example**; coaching and switching effects are **scenarios** | Phase 0: real bands; phase 3: randomised coaching |
@@ -303,8 +319,9 @@ python scripts/download_data.py
 | Run the whole study (cross-validation, models, tariff, metrics; about 4 minutes) | `python -m src.train` |
 | External benchmark on real claims (about 5 minutes) | `python -m src.benchmark` |
 | Score decomposition and discrimination-free pricing | `python -m src.diagnostics` |
+| Regional benchmarks: Swedish motorcycles, Singapore | `python -m src.regional` |
 | Roadmap chart and pilot credibility table | `python scripts/make_roadmap.py` |
-| Explore the notebooks (after the steps above) | `jupyter notebook`, then 01 → 10 |
+| Explore the notebooks (after the steps above) | `jupyter notebook`, then 01 → 11 |
 | Launch the tariff card | `streamlit run app/app.py` |
 | Run tests | `pytest` |
 | Docker | `docker compose up --build` → http://localhost:8501 |
@@ -331,7 +348,8 @@ telematics-motor-pricing/
 │   ├── 07_tariff_implementation
 │   ├── 08_indonesia_business_case
 │   ├── 09_benchmark_on_real_claims
-│   └── 10_methods_from_the_literature
+│   ├── 10_methods_from_the_literature
+│   └── 11_closer_to_indonesia
 ├── src/
 │   ├── settings.py      # paths, sources, rating-factor groups, GLM formulas, OJK band, market context
 │   ├── data.py          # download + checksum, quality flags, cluster-grouped folds
@@ -345,7 +363,8 @@ telematics-motor-pricing/
 │   ├── style.py         # plot style
 │   ├── train.py         # the whole study: python -m src.train
 │   ├── benchmark.py     # same pipeline on real claims (freMTPL2): python -m src.benchmark
-│   └── diagnostics.py   # score decomposition, discrimination-free pricing: python -m src.diagnostics
+│   ├── diagnostics.py   # score decomposition, discrimination-free pricing: python -m src.diagnostics
+│   └── regional.py      # motorcycles (Sweden) and Singapore benchmarks: python -m src.regional
 ├── models/
 │   ├── pricing_models.joblib          # champion, challenger, benchmark GLMs, severity models
 │   └── telematics_tariff_card.json    # champion tariff used by the app
@@ -353,9 +372,9 @@ telematics-motor-pricing/
 │   ├── executive_summary.md · executive_summary_deck.pptx / .pdf · model_card.md
 │   ├── rating_factor_table.csv · sensor_driver_rating_variables.csv
 │   ├── pricing_metrics.json · pricing_cv_folds.csv · benchmark_fremtpl2.json
-│   └── figures/                       # 18 figures
+│   └── figures/                       # 19 figures
 ├── app/app.py           # Streamlit tariff card
-└── tests/               # 25 pytest tests
+└── tests/               # 28 pytest tests
 ```
 
 ## References
@@ -364,12 +383,15 @@ telematics-motor-pricing/
 - Duval, F., Boucher, J.-P., & Pigeon, M. (2024). Telematics combined actuarial neural networks for cross-sectional and longitudinal claim count data. *ASTIN Bulletin*, 54, 239-262.
 - Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package), data set freMTPL2freq.
 - Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
+- Frees, E. W., & Valdez, E. A. (2008). Hierarchical insurance claims modeling. *Journal of the American Statistical Association*, 103, 1457-1469.
 - Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Gunawan, Faizal, & Susyanto (2024). Adapting the insurance pricing model for distribution channel expansion using the Bayesian GLM. *Operations Research and Decisions*, 34(4).
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.).
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
 - Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
 - Marcillo, P. et al. (2024). POLIDriving: A Public-Access Driving Dataset for Road Traffic Safety Analysis. *Applied Sciences*, 14(14), 6300.
 - Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
+- Ohlsson, E., & Johansson, B. (2010). *Non-Life Insurance Pricing with Generalized Linear Models*. Springer.
 - Otoritas Jasa Keuangan. SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
 - Plotly (2026). What's new in scikit-learn 1.10: categorical random forests, lasso GLMs, and more. https://plotly.com/blog/scikit-learn-1-10/
 - So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic Dataset Generation of Driver Telematics. *Risks*, 9(4), 58.

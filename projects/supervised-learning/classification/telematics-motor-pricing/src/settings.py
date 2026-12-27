@@ -116,3 +116,17 @@ BENCH_PATH = BENCH_DIR / "freMTPL2freq.parquet"
 BENCH_METRICS_PATH = REPORTS_DIR / "benchmark_fremtpl2.json"
 BENCH_OOF_PATH = PROCESSED_DIR / "benchmark_oof_predictions.parquet"
 LITERATURE_METRICS_PATH = REPORTS_DIR / "literature_methods.json"
+
+# ----------------------------------------------------------------------------- regional benchmarks (closer to Indonesia)
+# Real policy-level data from CASdatasets (Dutang & Charpentier), pinned to one commit and checked by SHA-256:
+# - swmotorcycle: Swedish motorcycle insurance, Wasa 1994-1998, partial casco (theft, fire), 64,548 policies
+#   (Ohlsson & Johansson, 2010). Motorcycles are most Indonesian vehicles, and Indonesian motorcycle cover is
+#   often total-loss-only with theft as the main peril.
+# - sgautonb: Singapore motor insurance, General Insurance Association of Singapore, 1993, 7,483 policies, with a
+#   No Claims Discount (Frees & Valdez, 2008; Frees, 2010). The closest public portfolio to Indonesia.
+CAS_COMMIT = "a609b07b3a72acde087e2aba54544f5ad30fbb79"
+CAS_URL = "https://raw.githubusercontent.com/dutangc/CASdatasets/{commit}/data/{name}.rda"
+REGIONAL_DIR = PROJECT_ROOT / "data" / "raw" / "regional"
+REGIONAL_SHA256 = {"swmotorcycle": "9f3bc75279e9dd6fac607d03e7fb052197142614067b996be1052c17a1f54d2d",
+                   "sgautonb": "5fd69f20036b8f7706877ff73dd5093235410c3fe5eb750d75047eb779facba3"}
+REGIONAL_METRICS_PATH = REPORTS_DIR / "regional_benchmarks.json"

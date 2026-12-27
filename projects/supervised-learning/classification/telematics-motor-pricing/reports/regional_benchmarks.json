@@ -1,0 +1,760 @@
+{
+ "source_commit": "a609b07b3a72acde087e2aba54544f5ad30fbb79",
+ "motorcycle": {
+  "data": {
+   "policies": 62436,
+   "policy_years": 65217.038223,
+   "claims": 693.0,
+   "frequency": 0.010626057528561618,
+   "credibility_z": 0.8003003133182114,
+   "dropped": {
+    "no_exposure": 2074,
+    "claims_on_dropped_rows": 4,
+    "owner_age_below_16": 43
+   },
+   "claims_with_amount": 666,
+   "median_claim_amount_sek": 8920.5
+  },
+  "lr_tests": [
+   {
+    "term": "owner_age",
+    "lr_stat": 315.7839390350846,
+    "df": 5,
+    "p_value": 4.040285563667258e-66
+   },
+   {
+    "term": "vehicle_age",
+    "lr_stat": 169.4123975405746,
+    "df": 6,
+    "p_value": 5.992649569968885e-34
+   },
+   {
+    "term": "area",
+    "lr_stat": 213.70863329878011,
+    "df": 4,
+    "p_value": 4.2325046427018803e-45
+   },
+   {
+    "term": "ev_class",
+    "lr_stat": 75.80241063160975,
+    "df": 5,
+    "p_value": 6.326023228386816e-15
+   },
+   {
+    "term": "bonus",
+    "lr_stat": 8.504987021614397,
+    "df": 6,
+    "p_value": 0.20339007878582316
+   },
+   {
+    "term": "gender",
+    "lr_stat": 6.304726889266931,
+    "df": 1,
+    "p_value": 0.012041646347207311
+   }
+  ],
+  "relativities": [
+   {
+    "factor": "owner_age",
+    "level": "41-50",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "owner_age",
+    "level": "16-25",
+    "relativity": 5.770307757992019,
+    "low": 4.570174903843736,
+    "high": 7.285596792792103
+   },
+   {
+    "factor": "owner_age",
+    "level": "26-30",
+    "relativity": 3.661745656735521,
+    "low": 2.907240995762399,
+    "high": 4.6120639032558834
+   },
+   {
+    "factor": "owner_age",
+    "level": "31-40",
+    "relativity": 1.698421702515457,
+    "low": 1.293759809276793,
+    "high": 2.2296536489164898
+   },
+   {
+    "factor": "owner_age",
+    "level": "51-60",
+    "relativity": 0.9565199380449577,
+    "low": 0.7380726941318632,
+    "high": 1.239620973857718
+   },
+   {
+    "factor": "owner_age",
+    "level": "61+",
+    "relativity": 0.793603195486359,
+    "low": 0.48012991688673634,
+    "high": 1.3117408637436203
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "6-10",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "0-1",
+    "relativity": 2.3809736637109142,
+    "low": 1.8703270647342491,
+    "high": 3.031039701117983
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "11-15",
+    "relativity": 0.6921841594509613,
+    "low": 0.5506601092607695,
+    "high": 0.8700810219175389
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "16-20",
+    "relativity": 0.44176751544650317,
+    "low": 0.3238505402878398,
+    "high": 0.6026191511995583
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "2-3",
+    "relativity": 1.3940559967787194,
+    "low": 1.083579325447476,
+    "high": 1.793493172594599
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "21+",
+    "relativity": 0.4078441760571289,
+    "low": 0.2537671784647754,
+    "high": 0.6554703919947907
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "4-5",
+    "relativity": 1.2906564115283827,
+    "low": 0.9872192889075553,
+    "high": 1.6873596285407566
+   },
+   {
+    "factor": "area",
+    "level": "4 small towns, countryside",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "area",
+    "level": "1 big-city centre",
+    "relativity": 4.341789508901328,
+    "low": 3.5311616373250594,
+    "high": 5.33850842180247
+   },
+   {
+    "factor": "area",
+    "level": "2 suburbs, middle-sized cities",
+    "relativity": 2.559346338047812,
+    "low": 2.07876341039107,
+    "high": 3.15103375657669
+   },
+   {
+    "factor": "area",
+    "level": "3 lesser towns",
+    "relativity": 1.5479555649490742,
+    "low": 1.2339336838156647,
+    "high": 1.941892390559594
+   },
+   {
+    "factor": "area",
+    "level": "5 north and Gotland",
+    "relativity": 0.9667633502153978,
+    "low": 0.6502941500593052,
+    "high": 1.4372440152421235
+   },
+   {
+    "factor": "ev_class",
+    "level": "3 9-12",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "ev_class",
+    "level": "1 <5",
+    "relativity": 1.424154510272083,
+    "low": 1.0151989867889954,
+    "high": 1.9978507617934333
+   },
+   {
+    "factor": "ev_class",
+    "level": "2 6-8",
+    "relativity": 1.7309409257299813,
+    "low": 1.2732156256280402,
+    "high": 2.353220010859549
+   },
+   {
+    "factor": "ev_class",
+    "level": "4 13-15",
+    "relativity": 1.119016728897674,
+    "low": 0.8690767704180764,
+    "high": 1.440837544133725
+   },
+   {
+    "factor": "ev_class",
+    "level": "5 16-19",
+    "relativity": 1.678620372092106,
+    "low": 1.3355882686760576,
+    "high": 2.1097567414213936
+   },
+   {
+    "factor": "ev_class",
+    "level": "6 20+",
+    "relativity": 2.5583018931160217,
+    "low": 2.038454376288496,
+    "high": 3.21072114855846
+   },
+   {
+    "factor": "bonus",
+    "level": "BM7",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "bonus",
+    "level": "BM1",
+    "relativity": 0.7808046253645263,
+    "low": 0.6203422671947637,
+    "high": 0.9827733740400276
+   },
+   {
+    "factor": "bonus",
+    "level": "BM2",
+    "relativity": 0.7821284249042095,
+    "low": 0.5930141536434876,
+    "high": 1.0315518934661054
+   },
+   {
+    "factor": "bonus",
+    "level": "BM3",
+    "relativity": 0.8244305867799019,
+    "low": 0.6131196787731062,
+    "high": 1.108569527206092
+   },
+   {
+    "factor": "bonus",
+    "level": "BM4",
+    "relativity": 1.0167596921875508,
+    "low": 0.7682022072162702,
+    "high": 1.3457397830234037
+   },
+   {
+    "factor": "bonus",
+    "level": "BM5",
+    "relativity": 0.8222387111761104,
+    "low": 0.5963017262973989,
+    "high": 1.1337825606417335
+   },
+   {
+    "factor": "bonus",
+    "level": "BM6",
+    "relativity": 0.7559247118211667,
+    "low": 0.5428754501862172,
+    "high": 1.0525842893538557
+   },
+   {
+    "factor": "gender",
+    "level": "Male",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "gender",
+    "level": "Female",
+    "relativity": 0.7220454464215874,
+    "low": 0.5537374788294451,
+    "high": 0.9415104569050284
+   }
+  ],
+  "cv": {
+   "homogeneous": {
+    "poisson_deviance": 0.10196408186419065,
+    "gini": 0.0
+   },
+   "glm": {
+    "poisson_deviance": 0.08876675228437514,
+    "gini": 0.5681070091883486
+   },
+   "glm_reduced": {
+    "poisson_deviance": 0.08874738729257244,
+    "gini": 0.5692077612236526
+   },
+   "gbm": {
+    "poisson_deviance": 0.08878088003699858,
+    "gini": 0.5698919620511347
+   },
+   "bootstrap_glm_gini": {
+    "gini": 0.5672038473543849,
+    "ci_low": 0.5265502650180917,
+    "ci_high": 0.6022627528138956
+   },
+   "bootstrap_gbm_minus_glm": {
+    "diff": 0.0036292745977711816,
+    "ci_low": -0.0070710039748636405,
+    "ci_high": 0.012358060699614542,
+    "share_positive": 0.77
+   }
+  },
+  "one_way": {
+   "area": [
+    {
+     "area": "1 big-city centre",
+     "exposure": 6205.134212,
+     "claims": 182,
+     "expected": 181.99999999999972,
+     "observed_freq": 0.029330550118969772,
+     "expected_freq": 0.029330550118969727
+    },
+    {
+     "area": "2 suburbs, middle-sized cities",
+     "exposure": 10095.019173,
+     "claims": 166,
+     "expected": 166.0,
+     "observed_freq": 0.016443752820597044,
+     "expected_freq": 0.016443752820597044
+    },
+    {
+     "area": "3 lesser towns",
+     "exposure": 11674.312283,
+     "claims": 122,
+     "expected": 122.00000000000013,
+     "observed_freq": 0.010450294376453765,
+     "expected_freq": 0.010450294376453775
+    },
+    {
+     "area": "4 small towns, countryside",
+     "exposure": 32619.80814,
+     "claims": 195,
+     "expected": 195.00000000000006,
+     "observed_freq": 0.005977962812138109,
+     "expected_freq": 0.005977962812138111
+    },
+    {
+     "area": "5 north and Gotland",
+     "exposure": 4622.764415,
+     "claims": 28,
+     "expected": 28.000000000000043,
+     "observed_freq": 0.006056981815717295,
+     "expected_freq": 0.006056981815717305
+    }
+   ],
+   "owner_age": [
+    {
+     "owner_age": "16-25",
+     "exposure": 5637.164371000001,
+     "claims": 195,
+     "expected": 195.00000000000017,
+     "observed_freq": 0.034591859872520996,
+     "expected_freq": 0.03459185987252103
+    },
+    {
+     "owner_age": "26-30",
+     "exposure": 5567.791770000001,
+     "claims": 156,
+     "expected": 155.99999999999955,
+     "observed_freq": 0.028018289196903638,
+     "expected_freq": 0.028018289196903554
+    },
+    {
+     "owner_age": "31-40",
+     "exposure": 8140.188987999999,
+     "claims": 81,
+     "expected": 81.00000000000011,
+     "observed_freq": 0.00995062892512785,
+     "expected_freq": 0.009950628925127864
+    },
+    {
+     "owner_age": "41-50",
+     "exposure": 25535.668443,
+     "claims": 152,
+     "expected": 152.00000000000017,
+     "observed_freq": 0.005952458238533686,
+     "expected_freq": 0.005952458238533693
+    },
+    {
+     "owner_age": "51-60",
+     "exposure": 16206.671192,
+     "claims": 92,
+     "expected": 91.99999999999997,
+     "observed_freq": 0.005676674679832672,
+     "expected_freq": 0.005676674679832671
+    },
+    {
+     "owner_age": "61+",
+     "exposure": 4129.553459000001,
+     "claims": 17,
+     "expected": 16.99999999999997,
+     "observed_freq": 0.004116667859802126,
+     "expected_freq": 0.004116667859802119
+    }
+   ],
+   "vehicle_age": [
+    {
+     "vehicle_age": "0-1",
+     "exposure": 4955.394528,
+     "claims": 125,
+     "expected": 125.00000000000003,
+     "observed_freq": 0.025225034917744495,
+     "expected_freq": 0.025225034917744502
+    },
+    {
+     "vehicle_age": "11-15",
+     "exposure": 16830.926101,
+     "claims": 143,
+     "expected": 143.00000000000009,
+     "observed_freq": 0.008496264503918398,
+     "expected_freq": 0.008496264503918403
+    },
+    {
+     "vehicle_age": "16-20",
+     "exposure": 14887.679347,
+     "claims": 57,
+     "expected": 57.000000000000114,
+     "observed_freq": 0.00382866924195852,
+     "expected_freq": 0.0038286692419585277
+    },
+    {
+     "vehicle_age": "2-3",
+     "exposure": 6945.726001,
+     "claims": 105,
+     "expected": 104.99999999999989,
+     "observed_freq": 0.01511721020738261,
+     "expected_freq": 0.015117210207382594
+    },
+    {
+     "vehicle_age": "21+",
+     "exposure": 5949.268444,
+     "claims": 21,
+     "expected": 20.999999999999996,
+     "observed_freq": 0.003529845761318616,
+     "expected_freq": 0.0035298457613186156
+    },
+    {
+     "vehicle_age": "4-5",
+     "exposure": 5325.947935,
+     "claims": 83,
+     "expected": 83.00000000000003,
+     "observed_freq": 0.015584080245050312,
+     "expected_freq": 0.015584080245050317
+    },
+    {
+     "vehicle_age": "6-10",
+     "exposure": 10322.095867,
+     "claims": 159,
+     "expected": 158.9999999999998,
+     "observed_freq": 0.01540384840915177,
+     "expected_freq": 0.01540384840915175
+    }
+   ],
+   "bonus": [
+    {
+     "bonus": "BM1",
+     "exposure": 12641.501297,
+     "claims": 134,
+     "expected": 133.9999999999999,
+     "observed_freq": 0.010600006822907973,
+     "expected_freq": 0.010600006822907964
+    },
+    {
+     "bonus": "BM2",
+     "exposure": 7235.263021,
+     "claims": 71,
+     "expected": 71.00000000000004,
+     "observed_freq": 0.009813050305693925,
+     "expected_freq": 0.00981305030569393
+    },
+    {
+     "bonus": "BM3",
+     "exposure": 5149.923282,
+     "claims": 57,
+     "expected": 56.99999999999996,
+     "observed_freq": 0.011068126043591033,
+     "expected_freq": 0.011068126043591024
+    },
+    {
+     "bonus": "BM4",
+     "exposure": 4463.841135,
+     "claims": 64,
+     "expected": 63.99999999999991,
+     "observed_freq": 0.014337427803644272,
+     "expected_freq": 0.014337427803644252
+    },
+    {
+     "bonus": "BM5",
+     "exposure": 3770.657529,
+     "claims": 45,
+     "expected": 45.00000000000002,
+     "observed_freq": 0.011934258058152064,
+     "expected_freq": 0.01193425805815207
+    },
+    {
+     "bonus": "BM6",
+     "exposure": 4060.180796,
+     "claims": 41,
+     "expected": 41.00000000000006,
+     "observed_freq": 0.010098072489873428,
+     "expected_freq": 0.010098072489873442
+    },
+    {
+     "bonus": "BM7",
+     "exposure": 27895.671163,
+     "claims": 281,
+     "expected": 281.00000000000006,
+     "observed_freq": 0.01007324750704368,
+     "expected_freq": 0.010073247507043682
+    }
+   ]
+  }
+ },
+ "singapore": {
+  "data": {
+   "policies": 7483,
+   "policy_years": 3890.101984894,
+   "claims": 523.0,
+   "frequency": 0.1344437760323271,
+   "credibility_z": 0.6952439431455635,
+   "share_private_car": 0.5134304423359615
+  },
+  "lr_tests": [
+   {
+    "term": "ncd",
+    "lr_stat": 31.990025896573115,
+    "df": 5,
+    "p_value": 5.968340668137044e-06
+   },
+   {
+    "term": "driver_age",
+    "lr_stat": 0.6748019505535012,
+    "df": 3,
+    "p_value": 0.8791141639543608
+   },
+   {
+    "term": "vehicle_age",
+    "lr_stat": 57.17787096002394,
+    "df": 3,
+    "p_value": 2.3547386557629243e-12
+   }
+  ],
+  "relativities": [
+   {
+    "factor": "ncd",
+    "level": "0",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "ncd",
+    "level": "10",
+    "relativity": 0.7368114533896113,
+    "low": 0.5765881196355568,
+    "high": 0.9415579325312073
+   },
+   {
+    "factor": "ncd",
+    "level": "20",
+    "relativity": 0.6461915520374366,
+    "low": 0.5012822211059701,
+    "high": 0.8329908868566853
+   },
+   {
+    "factor": "ncd",
+    "level": "30",
+    "relativity": 0.6980623115159231,
+    "low": 0.4769258502433221,
+    "high": 1.0217332327663586
+   },
+   {
+    "factor": "ncd",
+    "level": "40",
+    "relativity": 0.4758801269537985,
+    "low": 0.2954587204269659,
+    "high": 0.7664755838050892
+   },
+   {
+    "factor": "ncd",
+    "level": "50",
+    "relativity": 0.5046601303684314,
+    "low": 0.3816548532879495,
+    "high": 0.6673093371914512
+   },
+   {
+    "factor": "driver_age",
+    "level": "up to 35",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "driver_age",
+    "level": "36-45",
+    "relativity": 0.9611192919851668,
+    "low": 0.7432655123232307,
+    "high": 1.2428267935353208
+   },
+   {
+    "factor": "driver_age",
+    "level": "46+",
+    "relativity": 0.9655602690356547,
+    "low": 0.6972916810051156,
+    "high": 1.3370396615033848
+   },
+   {
+    "factor": "driver_age",
+    "level": "n/a (commercial)",
+    "relativity": 0.8753919882108471,
+    "low": 0.6358910866796269,
+    "high": 1.2050980884558629
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "0",
+    "relativity": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "1-2",
+    "relativity": 1.3538476909361448,
+    "low": 1.0769333634598732,
+    "high": 1.701965629855264
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "11+",
+    "relativity": 0.34351141186508716,
+    "low": 0.22019896401110117,
+    "high": 0.5358794062064554
+   },
+   {
+    "factor": "vehicle_age",
+    "level": "3-10",
+    "relativity": 0.9548250296801654,
+    "low": 0.666433981088229,
+    "high": 1.3680137315552494
+   }
+  ],
+  "cv": {
+   "homogeneous": {
+    "poisson_deviance": 0.6988108221804269,
+    "gini": 0.0
+   },
+   "glm": {
+    "poisson_deviance": 0.6789538692569455,
+    "gini": 0.22843714687635872
+   },
+   "bootstrap_glm_gini": {
+    "gini": 0.23832695188090935,
+    "ci_low": 0.19465477185654223,
+    "ci_high": 0.289719605936796
+   }
+  },
+  "one_way": {
+   "ncd": [
+    {
+     "ncd": "0",
+     "exposure": 1058.938398404,
+     "claims": 195.0,
+     "expected": 195.0000000000323,
+     "observed_freq": 0.18414668907454684,
+     "expected_freq": 0.18414668907457732
+    },
+    {
+     "ncd": "10",
+     "exposure": 746.427789153,
+     "claims": 98.0,
+     "expected": 98.00000000000514,
+     "observed_freq": 0.1312920036259694,
+     "expected_freq": 0.1312920036259763
+    },
+    {
+     "ncd": "20",
+     "exposure": 941.788500982,
+     "claims": 97.0,
+     "expected": 97.00000000000354,
+     "observed_freq": 0.10299552383455352,
+     "expected_freq": 0.10299552383455726
+    },
+    {
+     "ncd": "30",
+     "exposure": 210.217659141,
+     "claims": 32.0,
+     "expected": 32.00000000004285,
+     "observed_freq": 0.1522231773047027,
+     "expected_freq": 0.15222317730490653
+    },
+    {
+     "ncd": "40",
+     "exposure": 181.030800814,
+     "claims": 19.0,
+     "expected": 19.00000000000306,
+     "observed_freq": 0.1049545155551819,
+     "expected_freq": 0.1049545155551988
+    },
+    {
+     "ncd": "50",
+     "exposure": 751.6988364,
+     "claims": 82.0,
+     "expected": 82.00000000000156,
+     "observed_freq": 0.10908624043201991,
+     "expected_freq": 0.10908624043202199
+    }
+   ],
+   "vehicle_age": [
+    {
+     "vehicle_age": "0",
+     "exposure": 1548.58247776,
+     "claims": 223.0,
+     "expected": 223.00000000004223,
+     "observed_freq": 0.14400266256568134,
+     "expected_freq": 0.1440026625657086
+    },
+    {
+     "vehicle_age": "1-2",
+     "exposure": 706.72279263,
+     "claims": 142.0,
+     "expected": 142.00000000004022,
+     "observed_freq": 0.20092743785941988,
+     "expected_freq": 0.20092743785947678
+    },
+    {
+     "vehicle_age": "11+",
+     "exposure": 719.314168344,
+     "claims": 36.0,
+     "expected": 36.00000000000079,
+     "observed_freq": 0.05004767260858902,
+     "expected_freq": 0.05004767260859012
+    },
+    {
+     "vehicle_age": "3-10",
+     "exposure": 915.48254616,
+     "claims": 122.0,
+     "expected": 122.00000000000523,
+     "observed_freq": 0.1332630540164093,
+     "expected_freq": 0.13326305401641503
+    }
+   ]
+  }
+ }
+}

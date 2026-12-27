@@ -31,6 +31,7 @@ insurer, not measured results.
 | Sensor data to rating variables, credibility of a driver's score | Ready for car OBD / smartphone at 1 Hz | Vendor data feed; **motorcycle** thresholds |
 | Tariff card (JSON) and Streamlit quote explanation | Ready | Integration into its rating engine |
 | Benchmark on real claims (freMTPL2) | Done | Not needed |
+| Regional benchmarks: real motorcycle claims (Sweden) and Singapore | Done ([notebook 11](../notebooks/11_closer_to_indonesia.ipynb)) | Not needed |
 
 ## 3. Limitations and how the roadmap resolves them
 
@@ -39,7 +40,7 @@ A study is only as useful as its limits are clear. Each limit below has an owner
 | Limitation | Why it matters | Resolved in |
 |---|---|---|
 | Claims are **synthetic and Canadian** (So, Boucher & Valdez, 2021) | Relative effects transfer more safely than levels; Indonesian claim costs and traffic differ | Phase 1 (own claims), phase 4 (refit) |
-| **No motorcycles** in the data | Motorcycles are most Indonesian vehicles; harsh-event thresholds for cars do not apply | Phase 2 (thresholds), phase 3 (pilot data) |
+| **No motorcycles** in the telematics data | Motorcycles are most Indonesian vehicles; car thresholds do not apply. Real Swedish motorcycle claims show location and vehicle age matter, the bonus class does not | Phase 2 (thresholds), phase 3 (pilot data) |
 | Telematics and claims from the **same period** | A production tariff can only use past driving | Phase 3: score months 1-6, claims after |
 | Event rates depend on **traffic and device** (Quito: 26-36 vs 3.7 harsh brakes per 1,000 km) | Relativities from one market mis-price another | Phase 2: calibrate on local trips |
 | **OJK band** is one published example | Real bands differ by category and *wilayah* | Phase 0: load the insurer's bands |
@@ -90,7 +91,8 @@ half of the weight on local data after one year.
 
 ### Phase 4 · Refit, sign-off and OJK product process · 3-4 months
 - **Work:** refit the champion GLM with banded telematics factors on local claims, credibility-weighted with the
-  study's relativities; dislocation and capping plan; validation checklist; appointed-actuary sign-off; product
+  study's relativities (or a Bayesian GLM with the study as prior, as Gunawan, Faizal & Susyanto (2024) did to adapt
+  an Indonesian insurer's pricing model to a new distribution channel); dislocation and capping plan; validation checklist; appointed-actuary sign-off; product
   documentation for OJK (POJK 23/2023 on insurance products and marketing channels).
 
 ### Phase 5 · Launch and monitoring · ongoing
@@ -127,6 +129,7 @@ insurer's data; the others are candidates for the phase 4 challenger.
 - Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
 - Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.).
+- Gunawan, Faizal, & Susyanto (2024). Adapting the insurance pricing model for distribution channel expansion using the Bayesian GLM. *Operations Research and Decisions*, 34(4).
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
 - Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
 - Plotly (2026). What's new in scikit-learn 1.10: categorical random forests, lasso GLMs, and more. plotly.com/blog/scikit-learn-1-10.

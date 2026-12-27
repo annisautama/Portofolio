@@ -66,6 +66,15 @@ counts are capped at 4 and exposure at one year. 38 % of policies share their ex
 policy (largest group: 22), so cross-validation folds keep each profile together. The data has no telematics; it is
 used to test the GLM, the challenger and the evaluation design on real claims.
 
+### 2.4 Regional benchmarks
+
+Indonesian motor claims data is not public; published Indonesian studies use confidential company data (e.g.
+Gunawan, Faizal & Susyanto, 2024). Two real public portfolios from CASdatasets, pinned to one commit and checked by
+SHA-256, cover the two gaps closest to Indonesia. Swedish motorcycle insurance (Wasa, 1994-1998; Ohlsson & Johansson,
+2010) records partial casco cover (theft, fire and similar perils) for 62,436 policies with 693 claims after removing
+2,074 records without exposure and 43 with an owner age below 16. Singapore motor insurance (1993; Frees & Valdez,
+2008) records 7,483 policies with 523 claims and a No Claims Discount (NCD).
+
 ## 3. Methodology
 
 ### 3.1 From sensor signals to rating variables
@@ -308,6 +317,26 @@ for 95 % of policies: the remaining factors carry almost no gender proxy.
 
 ![**Figure 11.** Left: discrimination and miscalibration components of the Poisson deviance. Right: champion premium relative to the discrimination-free premium.](../reports/figures/18_literature_methods.png)
 
+### 4.9 Regional benchmarks
+
+| Portfolio | Factor | Relativity (95 % CI) |
+|---|---|---|
+| Swedish motorcycles | Big-city centre vs small towns | 4.34 (3.53-5.34) |
+| | Owner 16-25 vs 41-50 | 5.77 (4.57-7.29) |
+| | Vehicle age 0-1 vs 6-10 years | 2.38 (1.87-3.03) |
+| | Bonus class (LR test) | p = 0.20 |
+| Singapore | NCD 50 % vs 0 % | 0.50 (0.38-0.67) |
+| | Driver age (LR test) | p = 0.88 |
+
+Table: **Table 7.** Poisson GLM relativities on the regional portfolios.
+
+On motorcycles the GLM reaches an out-of-fold Gini of 0.57 (95 % CI 0.53-0.60; five folds repeated three times);
+dropping bonus class and gender leaves it unchanged, and LightGBM on the same factors adds 0.004 (CI −0.007 to 0.012).
+The Singapore GLM reaches 0.23 (CI 0.19-0.29). Location and vehicle age drive motorcycle partial-casco claims, while
+the bonus class, which reflects past driving, does not; in Singapore the NCD carries the information of driver age.
+
+![**Figure 12.** Observed and fitted claim frequency: Swedish motorcycles by area, owner age and vehicle age; Singapore by No Claims Discount.](../reports/figures/19_regional_benchmarks.png)
+
 
 ## 5. Discussion
 
@@ -327,6 +356,11 @@ selection), reducing claims through coaching, and underwriting actions such as r
 changes the challenger's lead, while on the synthetic portfolio it quadruples it. The gap is therefore a property of
 SMOTE generation, which justifies the cluster-grouped design. The same pipeline is calibrated on real claims, and the
 challenger again points to missing structure in a GLM without interactions.
+
+**Motorcycles need location as much as behaviour.** On real motorcycle claims, location and vehicle age dominate and
+the bonus class is not significant, because partial casco covers perils that do not depend on driving. For Indonesian
+motorcycle cover, where theft is a main peril, telematics should add location and parking data, and harsh events
+mainly for damage cover. With about 700 claims a small GLM is sufficient, the same scale as a 5,000-policy pilot.
 
 **Relativities do not transfer between markets.** Event rates depend on traffic and device. A local pilot must
 calibrate thresholds and refit relativities on local claims before pricing.
@@ -354,12 +388,15 @@ after about four months, a filed telematics tariff after 17-23 months.
 - Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
 - Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package), data set freMTPL2freq.
 - Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
+- Frees, E. W., & Valdez, E. A. (2008). Hierarchical insurance claims modeling. *Journal of the American Statistical Association*, 103, 1457-1469.
 - Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Gunawan, Faizal, & Susyanto (2024). Adapting the insurance pricing model for distribution channel expansion using the Bayesian GLM. *Operations Research and Decisions*, 34(4).
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.). Casualty Actuarial Society.
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
 - Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
 - Marcillo, P. et al. (2024). POLIDriving: A public-access driving dataset for road traffic safety analysis. *Applied Sciences*, 14(14), 6300.
 - Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
+- Ohlsson, E., & Johansson, B. (2010). *Non-Life Insurance Pricing with Generalized Linear Models*. Springer.
 - Otoritas Jasa Keuangan (2017). SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
 - So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic dataset generation of driver telematics. *Risks*, 9(4), 58.
 - Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.

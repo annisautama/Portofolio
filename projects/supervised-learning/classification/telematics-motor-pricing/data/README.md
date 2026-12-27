@@ -1,6 +1,6 @@
 # Data
 
-Three public datasets are used. Neither is redistributed in this repository; download both with:
+Five public datasets are used. Neither is redistributed in this repository; download both with:
 
 ```bash
 python scripts/download_data.py
@@ -35,7 +35,21 @@ challenger and the validation design on real claims.
 - Source: OpenML data id 41214 (licence CC0), MD5 checked by scikit-learn on download
 - Saved to `data/raw/fremtpl2/freMTPL2freq.parquet` (git-ignored); run with `python -m src.benchmark`
 
-## 4. Indonesian public data (phase 0 of the roadmap)
+## 4. Regional benchmarks: motorcycles and Southeast Asia
+
+Two real portfolios from CASdatasets (Dutang & Charpentier), pinned to commit `a609b07` and checked by SHA-256
+(`src/settings.py`), downloaded by `python -m src.regional` to `data/raw/regional/` (git-ignored):
+
+| File | Content | Size |
+|---|---|---|
+| `swmotorcycle.rda` | Swedish motorcycle insurance, Wasa 1994-1998, partial casco (Ohlsson & Johansson, 2010) | 64,548 records, 697 claims |
+| `sgautonb.rda` | Singapore motor insurance 1993, with No Claims Discount (Frees & Valdez, 2008) | 7,483 policies, 523 claims |
+
+Indonesian studies on motor claims (IJACSA 2021, 13,635 policies; Rustam & Ariantari, 2018; Gunawan, Faizal &
+Susyanto, 2024; university theses) use confidential company data that is not published, so they are cited as related
+work, not used as data. Kaggle motor datasets were not used: most have no exposure, which a frequency tariff needs.
+
+## 5. Indonesian public data (phase 0 of the roadmap)
 
 The next version replaces the example OJK band and the market context with official Indonesian tables. They are
 not downloaded automatically: the BPS website blocks scripted downloads and its API needs a personal key. Export

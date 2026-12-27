@@ -28,6 +28,7 @@ captures almost all of it, and under OJK bands the value comes from **who you in
 | Implementation pack | Rating factor table, one-way A/E, dislocation and off-balance |
 | Indonesia business case | OJK band pricing, cross-subsidy, adverse selection, coaching, pilot plan |
 | External benchmark | Same pipeline on 678,013 real French motor policies (freMTPL2): calibrated GLM, stable validation |
+| Closer to Indonesia | Real motorcycle claims (Sweden) and a Southeast Asian portfolio (Singapore): location ×4.3 for motorcycle theft cover, NCD ×0.50 |
 | Delivery | Python package, 9 notebooks, Streamlit tariff card in Rupiah, 23 tests, CI, Docker |
 
 ## 4. Key results
