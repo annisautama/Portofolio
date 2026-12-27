@@ -50,6 +50,18 @@ Indonesian studies on motor claims (IJACSA 2021, 13,635 policies; Rustam & Arian
 Susyanto, 2024; university theses) use confidential company data that is not published, so they are cited as related
 work, not used as data. Kaggle motor datasets were not used: most have no exposure, which a frequency tariff needs.
 
+## Licences and use
+
+No raw data is stored in this repository; every file is downloaded from its publisher and checked by checksum.
+Only results computed by this project (model outputs, summary tables and figures) are committed.
+
+| Dataset | Published by | Terms | What this repository keeps |
+|---|---|---|---|
+| Telematics portfolio | So, Boucher & Valdez (2021), authors' page; article open access in *Risks* | Public research dataset, cited | Model results only |
+| POLIDriving trips | Marcillo et al. (2024), GitHub; article open access in *Applied Sciences* | Public-access dataset, cited | Per-driver summary rates and one speed plot |
+| freMTPL2freq | OpenML id 41214, from CASdatasets | CC0 on OpenML | Model results only |
+| Swedish motorcycles, Singapore motor | CASdatasets R package | GPL (>= 2) | Model results only |
+
 ## Generated files
 
 The scripts write machine-readable results to `reports/metrics/` (read by the notebooks, the slides and the app) and

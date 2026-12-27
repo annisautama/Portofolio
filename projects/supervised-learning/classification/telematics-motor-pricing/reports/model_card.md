@@ -45,7 +45,7 @@ claims (freMTPL2freq, 678,013 French motor policies; notebook 09).
 ## Validation checklist
 
 Checks follow the structure of CAS Monograph 5 (Goldburd et al., 2020, *Generalized Linear Models for Insurance
-Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method details: [technical report](../docs/technical_report.md).
+Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method details: notebooks 05-10.
 
 | # | Check | Result | Status | Evidence |
 |---|---|---|:---:|---|

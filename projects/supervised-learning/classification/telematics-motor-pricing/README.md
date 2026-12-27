@@ -18,9 +18,24 @@ is worth to an Indonesian insurer, in Rupiah.
 | Deliverable | For | What it is |
 |---|---|---|
 | 📊 [Business briefing (PDF, 14 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
-| 📄 [Technical report (PDF, 13 pages)](docs/technical_report.pdf) | Pricing actuaries, model validators | The paper: data, model, formulas, validation, limitations |
+| 🧪 [Notebooks 01-11](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
+
+## How I approached the problem
+
+1. **Business problem.** Inside OJK bands, safe drivers subsidise risky ones and an insurer cannot see who is who.
+2. **A question an insurer can act on.** Does driving data rank claim risk better, and can it go into a tariff an
+   actuary and OJK accept?
+3. **Data that can answer it, and its limits.** No public Indonesian claims exist, so each result uses the data that
+   can support it, and the Indonesian numbers are marked as scenarios ([evidence map](#what-is-real-and-what-is-a-scenario)).
+4. **A model chosen for the decision, not for the leaderboard.** A Poisson GLM, because a filed tariff must be
+   explainable factor by factor; machine learning is the challenger that checks what the GLM misses.
+5. **Validation designed around the data's weakness.** The portfolio was generated with SMOTE, so a random split leaks
+   near-copies into the test set; every model is scored on cluster-grouped folds and rechecked on real claims.
+6. **Value under the real constraint.** The band limits the price to ±3.8 %, so the value is measured where it can
+   arise: selection, prevention, underwriting.
+7. **A next step that needs no leap of faith.** A 4-month diagnostic on the insurer's own data, before any device.
 
 ## Traditional rating vs data-driven pricing
 
@@ -128,6 +143,14 @@ No number in this project is presented as an Indonesian estimate. Each result re
 What transfers between markets is the **method** and the **direction** of the effects; the **levels** must be refitted
 on local claims. That is why the first step for an insurer is a diagnostic on its own data.
 
+Other limits to keep in mind:
+
+- Driving and claims are observed in the same period; a production tariff must score past driving and predict later
+  claims.
+- A pilot of 5,000 policies brings about 250-500 claims: enough for a small GLM blended with these results
+  (credibility), not for a fully local model.
+- The coaching and switching effects are assumptions, to be measured with a randomised pilot.
+
 ## Try it: the tariff card
 
 <p align="center"><img src="reports/figures/20_tariff_card_app.png" width="90%"></p>
@@ -157,8 +180,6 @@ Rupiah, a coaching what-if, and why the price is what it is, factor by factor.
 | Ohlsson & Johansson (2010) · Frees & Valdez (2008) | Real motorcycle and Singapore claims |
 | Goldburd et al. (2020), CAS Monograph 5 | Tariff validation and implementation checklist |
 | Gunawan, Faizal & Susyanto (2024), *Oper. Res. Decis.* | Indonesian motor pricing context |
-
-Full references: [technical report](docs/technical_report.md#references).
 
 ## How the study is built
 
@@ -197,7 +218,7 @@ Then open the notebooks (`jupyter notebook`), the tariff card app (`streamlit ru
 
 ```text
 telematics-motor-pricing/
-├── docs/          technical_report.pdf (.md) · adoption_roadmap.md
+├── docs/          adoption_roadmap.md
 ├── reports/       slides.pdf (.pptx) · model_card.md · rating_factor_table.csv · figures/ · metrics/ (script outputs)
 ├── notebooks/     01-08 the tariff · 09-11 checks on real claims
 ├── src/           the pipeline: data, sensor, models, metrics, actuarial, tariff, pricing_id, train,
@@ -209,17 +230,28 @@ telematics-motor-pricing/
 └── data/README.md sources, licences and checksums (raw data is downloaded, not stored)
 ```
 
-## How to cite
+## References
 
-```bibtex
-@techreport{berliana2026telematics,
-  author      = {Annisa Utama Berliana},
-  title       = {Telematics Motor Insurance Pricing under Regulated Tariff Bands: A Claim-Frequency Study with an Indonesian Business Case},
-  year        = {2026},
-  type        = {Technical report},
-  url         = {https://github.com/annisautama/Portofolio/tree/main/projects/supervised-learning/classification/telematics-motor-pricing}
-}
-```
+- Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
+- Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package).
+- Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
+- Frees, E. W., & Valdez, E. A. (2008). Hierarchical insurance claims modeling. *Journal of the American Statistical Association*, 103, 1457-1469.
+- Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.). Casualty Actuarial Society.
+- Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
+- Gunawan, Faizal, & Susyanto (2024). Adapting the insurance pricing model for distribution channel expansion using the Bayesian GLM. *Operations Research and Decisions*, 34(4).
+- Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
+- Marcillo, P. et al. (2024). POLIDriving: A public-access driving dataset for road traffic safety analysis. *Applied Sciences*, 14(14), 6300.
+- Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
+- Ohlsson, E., & Johansson, B. (2010). *Non-Life Insurance Pricing with Generalized Linear Models*. Springer.
+- Otoritas Jasa Keuangan (2017). SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
+- Plotly (2026). What's new in scikit-learn 1.10. https://plotly.com/blog/scikit-learn-1-10/
+- So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic dataset generation of driver telematics. *Risks*, 9(4), 58.
+- Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.
+- Wüthrich, M. V., & Merz, M. (2023). *Statistical Foundations of Actuarial Learning and its Applications*. Springer.
+
+Datasets are downloaded from their publishers and are not redistributed here; sources and licences are listed in
+[data/README.md](data/README.md). The text, code and figures in this project are my own work; published results are
+cited where they are used.
 
 ---
 
