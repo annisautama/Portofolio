@@ -1,0 +1,56 @@
+factor,level,relativity,ci_low,ci_high,exposure_share,note
+marital,Married (base),1.0,1.0,1.0,0.688,
+marital,Single,1.0494,0.9815,1.1219,0.312,
+car_use,Commercial,1.0638,0.9168,1.2344,0.0275,
+car_use,Commute (base),1.0,1.0,1.0,0.5271,
+car_use,Farmer,0.6714,0.4355,1.0351,0.0106,
+car_use,Private,1.0105,0.9369,1.0897,0.4348,
+region,Rural,0.8789,0.8098,0.9539,0.2111,
+region,Urban (base),1.0,1.0,1.0,0.7889,
+age_band,16-25,1.271,1.1057,1.461,0.0403,
+age_band,26-35,0.9269,0.8471,1.0142,0.1701,
+age_band,36-50 (base),1.0,1.0,1.0,0.3116,
+age_band,51-65,1.1296,1.037,1.2304,0.301,
+age_band,66+,1.1446,1.0022,1.3071,0.1769,
+car age (per year),per unit,0.9472,0.9394,0.9552,1.0,
+years without claims (per year),per unit,0.9952,0.9921,0.9985,1.0,
+"harsh brakes per 1,000 km",0,0.4333,0.3956,0.4747,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",1,0.6544,0.6248,0.6853,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",2,0.8044,0.7856,0.8237,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",4,1.0264,1.0235,1.0293,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",8,1.3418,1.2995,1.3855,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",16,1.7791,1.6709,1.8943,,relative to portfolio median 3.7
+"harsh brakes per 1,000 km",32,2.3771,2.1632,2.6122,,relative to portfolio median 3.7
+"harsh accelerations per 1,000 km",0,0.9073,0.8842,0.931,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",1,1.038,1.0278,1.0484,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",2,1.1105,1.08,1.1417,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",4,1.2025,1.1451,1.2627,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",8,1.3125,1.2212,1.4106,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",16,1.4392,1.3068,1.585,,relative to portfolio median 0.6
+"harsh accelerations per 1,000 km",32,1.582,1.4009,1.7866,,relative to portfolio median 0.6
+km driven per year,"1,000",0.2518,0.2268,0.2795,,"relative to portfolio median 5,581.7"
+km driven per year,"2,500",0.5249,0.4999,0.5512,,"relative to portfolio median 5,581.7"
+km driven per year,"5,000",0.9155,0.9094,0.9216,,"relative to portfolio median 5,581.7"
+km driven per year,"10,000",1.5968,1.5411,1.6544,,"relative to portfolio median 5,581.7"
+km driven per year,"20,000",2.7852,2.5771,3.0102,,"relative to portfolio median 5,581.7"
+km driven per year,"30,000",3.8567,3.4815,4.2722,,"relative to portfolio median 5,581.7"
+share of days driven,0%,0.6975,0.6428,0.7568,,relative to portfolio median 49%
+share of days driven,25%,0.8381,0.8052,0.8723,,relative to portfolio median 49%
+share of days driven,50%,1.0071,1.0055,1.0087,,relative to portfolio median 49%
+share of days driven,75%,1.2101,1.159,1.2636,,relative to portfolio median 49%
+share of days driven,100%,1.4541,1.3359,1.5828,,relative to portfolio median 49%
+share of km in morning rush,0%,1.1936,1.1506,1.2381,,relative to portfolio median 8%
+share of km in morning rush,10%,0.9514,0.9416,0.9612,,relative to portfolio median 8%
+share of km in morning rush,20%,0.7583,0.7161,0.803,,relative to portfolio median 8%
+share of km in morning rush,30%,0.6044,0.5446,0.6708,,relative to portfolio median 8%
+share of km in morning rush,50%,0.384,0.315,0.4681,,relative to portfolio median 8%
+share of km in evening rush,0%,0.9166,0.8547,0.9829,,relative to portfolio median 13%
+share of km in evening rush,10%,0.9802,0.9646,0.996,,relative to portfolio median 13%
+share of km in evening rush,20%,1.0482,1.0094,1.0885,,relative to portfolio median 13%
+share of km in evening rush,30%,1.1209,1.0228,1.2284,,relative to portfolio median 13%
+share of km in evening rush,50%,1.2819,1.0504,1.5645,,relative to portfolio median 13%
+share of km at the weekend,0%,1.9078,1.6901,2.1536,,relative to portfolio median 25%
+share of km at the weekend,10%,1.4696,1.3672,1.5797,,relative to portfolio median 25%
+share of km at the weekend,20%,1.1321,1.106,1.1587,,relative to portfolio median 25%
+share of km at the weekend,30%,0.872,0.8499,0.8947,,relative to portfolio median 25%
+share of km at the weekend,50%,0.5175,0.4573,0.5855,,relative to portfolio median 25%

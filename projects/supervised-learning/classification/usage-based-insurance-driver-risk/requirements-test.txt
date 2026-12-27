@@ -1,0 +1,6 @@
+# What the test suite needs on top of requirements-app.txt (used by CI)
+scipy>=1.11
+scikit-learn>=1.6
+statsmodels>=0.14
+lightgbm>=4.0
+pytest>=8.0

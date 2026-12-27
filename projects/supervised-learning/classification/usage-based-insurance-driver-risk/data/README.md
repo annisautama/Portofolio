@@ -1,27 +1,32 @@
 # Data
 
-This project uses **POLIDriving** (Marcillo, Arciniegas-Ayala, Valdivieso Caraguay, Sánchez-Gordon &
-Hernández-Álvarez, *POLIDriving: A Public-Access Driving Dataset for Road Traffic Safety Analysis*,
-Applied Sciences 14(14):6300, 2024), published at https://github.com/laboratorioAI/polidriving_dataset.
-
-The raw files are not redistributed in this repository. Download the exact files used (pinned to commit
-`b8037b4`) with:
+Two public datasets are used. Neither is redistributed in this repository; download both with:
 
 ```bash
 python scripts/download_data.py
 ```
 
-They are saved to `data/raw/polidriving/` (git-ignored).
-
-## Part 2: synthetic telematics insurance portfolio
+## 1. Policies and claims (the tariff)
 
 So, B., Boucher, J.-P., & Valdez, E. A. (2021). *Synthetic Dataset Generation of Driver Telematics*. Risks, 9(4), 58.
-100,000 policies with claim counts and amounts, 10 traditional rating factors and 39 telematics variables, generated
-from a real Canadian usage-based insurance portfolio (SMOTE + feed-forward neural network).
+100,000 policies with exposure, claim counts and amounts, 10 traditional rating factors and 39 telematics variables,
+generated from a real Canadian usage-based insurance portfolio (SMOTE + feed-forward neural network).
 
 - Source: `https://www2.math.uconn.edu/~valdez/telematics_syn-032021.csv` (authors' page)
 - SHA-256: `558a9f7a5d1833a153dcc5f3c32218a4882ead6f3ecaca3338b3cbf4b13610c4` (checked on download)
 - Saved to `data/raw/telematics/telematics_syn-032021.csv` (git-ignored)
 
-`python scripts/download_data.py` downloads both datasets. `python -m src.claims.train` writes the out-of-fold
-predictions to `data/processed/claims_oof_predictions.parquet` (git-ignored), which notebooks 13-18 read.
+## 2. Raw sensor trips (from signals to rating variables)
+
+POLIDriving (Marcillo, Arciniegas-Ayala, Valdivieso Caraguay, Sánchez-Gordon & Hernández-Álvarez, *POLIDriving: A
+Public-Access Driving Dataset for Road Traffic Safety Analysis*, Applied Sciences 14(14):6300, 2024), published at
+https://github.com/laboratorioAI/polidriving_dataset. Second-by-second OBD-II and GPS data from real drivers in Quito.
+Six trips from four real drivers are used, pinned to commit `b8037b4`; the dataset's synthetic driver is left out.
+
+- Saved to `data/raw/polidriving/` (git-ignored)
+
+## Generated files
+
+`python -m src.train` writes the out-of-fold predictions for every policy to `data/processed/oof_predictions.parquet`
+(git-ignored), which notebooks 01-08 read, and the driver rating variables to
+`reports/sensor_driver_rating_variables.csv`.

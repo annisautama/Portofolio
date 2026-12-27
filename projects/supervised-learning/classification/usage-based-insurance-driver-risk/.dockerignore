@@ -1,7 +1,7 @@
 notebooks/
 data/
 reports/
+!reports/sensor_driver_rating_variables.csv
 tests/
 .venv/
 __pycache__/
-catboost_info/

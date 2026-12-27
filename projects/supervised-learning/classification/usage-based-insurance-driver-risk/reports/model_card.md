@@ -1,141 +1,72 @@
-# Model Card: Telematics Claims Frequency and Tariff Card (Part 2)
+# Model Card: Telematics Motor Tariff (Champion GLM) and Challenger
 
 ## Model details
 
 | Item | Value |
 |---|---|
-| Task | Expected claim count per policy-year (Poisson, exposure offset); severity (gamma); pure premium = frequency × severity |
-| Final frequency model | LightGBM, Poisson objective, `init_score` = log(exposure) + intercept, early stopping, balance factor on validation; **no gender** |
-| Transparent tariff | Poisson GLM (statsmodels) with traditional + usage + near-miss factors, exported as `models/telematics_tariff_card.json` |
-| Severity | LightGBM gamma objective, weighted by claim count |
-| Artifacts | `models/claims_frequency.joblib` (GLM coefficients, final LightGBM, severity model; 643 KB) |
+| Task | Expected claim count per policy-year (frequency) and mean claim cost (severity) for private motor insurance |
+| **Champion (filed tariff)** | Poisson GLM, log link, log(exposure) offset. Factors: marital status, car use, area, age band, car age, declared km, years without claims, measured km, share of days driven, rush-hour and weekend shares, harsh braking and harsh acceleration per 1,000 km. **No gender, no credit score** |
+| Severity | Gamma GLM, log link, weighted by claim count, same classical factors |
+| Challenger | LightGBM, Poisson objective, `init_score` = log(exposure) + intercept, early stopping, balance factor on validation; same information as the champion |
+| Artifacts | `models/telematics_tariff_card.json` (champion coefficients + portfolio rate distribution), `models/pricing_models.joblib` (champion, challenger, benchmark GLMs, severity models), `reports/rating_factor_table.csv` |
 | Author | Annisa Utama Berliana |
 
 ## Intended use
 
-- **In scope:** risk ranking and segmentation, underwriting review, telematics pilot design, coaching target selection,
-  pricing research within OJK tariff bands, and the actuarial demonstration of the value of telematics.
-- **Out of scope:** pricing real Indonesian policies before re-fitting on local claims; any decision on individuals
-  without actuarial and compliance review.
+- **In scope:** demonstrating a telematics tariff method to a pricing actuary; risk segmentation, renewal review,
+  coaching target selection and pilot design for an Indonesian motor insurer; pricing research inside OJK tariff bands.
+- **Out of scope:** pricing real Indonesian policies before the tariff is refitted on local claims; any automated
+  decision about an individual without actuarial and compliance review.
 
 ## Training data
 
-So, Boucher & Valdez (2021): 100,000 synthetic policies, 86,024 policy-years, 4,494 claims. The portfolio is synthetic
-(SMOTE + neural network) and based on a Canadian book. Claimants cluster in feature space, so evaluation is
-**5-fold cross-validation grouped by 1,000 K-Means clusters**.
+So, Boucher & Valdez (2021): 100,000 synthetic policies, 86,024 policy-years, 4,494 claims, generated from a Canadian
+usage-based insurance portfolio. Claimants cluster in feature space (SMOTE), so all evaluation is **5-fold
+cross-validation grouped by 1,000 K-Means clusters**. Rating variables built from raw data (POLIDriving, four Quito
+drivers) are used to demonstrate the data pipeline only, not to fit the tariff.
 
 ## Evaluation (out-of-fold, all 100,000 policies)
 
 | Model | Poisson deviance | Gini |
 |---|---:|---:|
-| GLM, traditional factors | 0.3122 | 0.265 |
-| GLM, + telematics (tariff card) | 0.2712 | 0.558 |
-| **LightGBM, + telematics, no gender (final)** | **0.2633** | **0.584** |
+| GLM, traditional factors (benchmark) | 0.3122 | 0.265 |
+| GLM, traditional + telematics (with gender and credit score) | 0.2712 | 0.558 |
+| **Champion GLM (no gender, no credit score)** | **0.2735** | **0.546** |
+| Challenger LightGBM (same information) | 0.2673 | 0.569 |
 
-- Gini gain from telematics: +0.293 (cluster bootstrap 95 % CI 0.263 to 0.323).
-- Decile calibration: observed / expected between 0.89 and 1.11. Riskiest / safest decile frequency: ×53.
-- Severity gamma deviance: null 1.398, GLM 1.308, LightGBM 1.265. Pure premium Gini 0.432 → 0.626.
+- Telematics vs traditional, same GLM: +0.293 Gini (cluster bootstrap 95 % CI 0.263 to 0.323).
+- Cost of dropping gender and credit score: −0.011 (CI −0.016 to −0.007). Challenger over champion: +0.022 (CI 0.011 to 0.033).
+- Calibration: observed / expected 0.87 to 1.22 per decile; riskiest / safest decile frequency ×60.
+- One-way A/E: exact on categorical factors; 0.86-1.22 across harsh-braking bands and 0.79-1.11 across mileage bands
+  (the log-linear form is too rigid; banding is the next step).
+- Severity: gamma deviance 1.398 (null) → 1.349 (champion severity GLM). Pure premium Gini 0.43 (traditional) → 0.56.
 
 ## Fairness and governance
 
-- Gender is excluded: it is not significant (LR test p = 0.63 traditional, 0.40 telematics) and removing it costs nothing.
-- Credit score is not generally available in Indonesia. The Indonesia-feasible model loses 0.013 Gini without it.
-- Telematics is personal data under **UU No. 27/2022 (PDP)**: explicit consent, purpose limitation and the right to
-  withdraw are needed. Location-derived variables (territory) need a review for indirect discrimination.
+- **Gender** is excluded: not significant (LR test p = 0.63 traditional, 0.40 telematics) and removing it costs nothing.
+- **Credit score** is excluded: generally not available to Indonesian motor insurers.
+- **Area** (urban / rural) stays as a classical factor; the finer territory code is used only by the challenger. Review
+  location-based factors for indirect discrimination.
+- Telematics data is personal data under **UU No. 27/2022 (PDP)**: explicit consent, purpose limitation, data
+  minimisation and the right to withdraw.
+- Every factor is a published relativity with a confidence interval, so the tariff can be reviewed by a pricing
+  committee and the regulator.
 
 ## Limitations
 
-- Synthetic and Canadian: relative effects transfer more safely than levels. Motorcycles, Indonesian traffic and repair
-  costs are not represented.
-- Telematics and claims are from the same period. A production tariff must use prior-period driving.
-- Likelihood-ratio p-values are optimistic under the SMOTE structure. Model comparisons use the cluster bootstrap.
+- Synthetic and Canadian claims: relative effects transfer more safely than levels. Motorcycles, Indonesian traffic and
+  repair costs are not represented.
+- Harsh-event rates depend on traffic and device: Quito drivers record 26-36 harsh brakes per 1,000 km vs a portfolio
+  median of 3.7. Thresholds or relativities must be recalibrated on local data.
+- Telematics and claims are from the same period; a production tariff must use prior-period driving.
+- A driver's event rate needs about 15,000 km to be known within ±25 % at typical rates; blend with the portfolio rate
+  until then.
 - The OJK band (3.82-4.20 %) is one published example; verify the category and *wilayah* before use.
 
 ## Maintenance
 
-- `pytest` (23 tests, 10 for Part 2): metrics, GLM recovery of a known effect, the tariff card equals the GLM,
-  balance property, OJK band bounds, adverse selection.
-- Re-run the study with `python -m src.claims.train` (about 4 minutes).
-
----
-
-# Model Card: UBI Driver Risk Classifier (Part 1)
-
-## Model details
-
-| Item | Value |
-|---|---|
-| Type | Multiclass classifier (4 ordinal risk levels), scored per second, aggregated per trip |
-| Algorithm | CatBoost, `auto_class_weights="Balanced"`, tuned with `RandomizedSearchCV` (15 candidates × 4 trip folds, log-loss) |
-| Pipeline | Median imputation → standard scaling → CatBoost |
-| Inputs | 14 raw signals: speed, rpm, acceleration, throttle position, engine temperature, engine load, heart rate, weather code, visibility, precipitation, accidents at location, road design speed, accident time context, hour of day |
-| Outputs | P(Low, Medium, High, Very High) per second; trip UBI score = 100 · E[risk level] / 3; tier |
-| Calibration | None (tested and rejected, see below) |
-| Artifact | `models/final_model.joblib` (scikit-learn 1.9.1, CatBoost 1.2.10) |
-| Author | Annisa Utama Berliana |
-
-## Intended use
-
-- **In scope:** ranking trips and drivers by relative risk, tiering for safety coaching, portfolio monitoring, research.
-- **Out of scope:** setting or changing insurance premiums, claim decisions, any automated decision about an
-  individual without human review.
-
-## Training data
-
-POLIDriving (Marcillo et al., 2024), Quito, Ecuador; 1 Hz data from an OBD-II scanner, GPS, a heart-rate monitor,
-weather and road context.
-
-- 4 labeled trips (33,319 seconds) after quarantining `furious_2`, an exact duplicate of `yolanda_1`.
-- Class mix: Low 66 %, Medium 26 %, High 6 %, Very High 1.5 %.
-- Labels: 1,980 expert-verified seeds propagated semi-supervised to all seconds. They are a proxy of accident risk,
-  not claims.
-- 97 % of Very High seconds and 72 % of High seconds come from one synthetic driver (`furious_1`).
-
-## Evaluation
-
-Leave-one-trip-out, out-of-fold. Every number is for a trip the model did not train on.
-
-| Metric | All seconds | Expert-verified seconds |
-|---|---:|---:|
-| Macro F1 | 0.479 | 0.403 |
-| Weighted F1 | 0.806 | 0.404 |
-| Balanced accuracy | 0.482 | 0.467 |
-| Multiclass ROC-AUC (OvR) | 0.917 | 0.811 |
-| Elevated-risk ROC-AUC | 0.925 | 0.922 |
-| Log-loss | 0.522 | 1.347 |
-| Trip ranking (Spearman, 4 trips) | 1.00 | – |
-
-Per class (all seconds): Low F1 0.91, Medium 0.70, High 0.30, Very High 0.004 (recall 0.2 %).
-
-**Calibration test** (nested, calibrator fitted on the other trips): log-loss uncalibrated 0.522, isotonic 0.814,
-sigmoid 0.759. Calibration does not transfer with 3 fitting trips.
-
-**Cost-sensitive decisions** (cost matrix in `src/config.py`): under-estimated elevated-risk seconds fall from
-79 % to 54 %, while seconds flagged High+ rise from 4.3 % to 12.5 %.
-
-## Explainability
-
-SHAP (CatBoost `ShapValues`): heart rate is the strongest driver of elevated-risk predictions, followed by visibility,
-precipitation and speed. Harsh braking and acceleration contribute little, which matches how the labels were
-generated. SHAP describes the model, not causes of accidents.
-
-## Ethical considerations
-
-- **Health data:** heart rate is special-category personal data in many jurisdictions. It requires explicit consent and
-  should be limited to real-time safety use.
-- **Fairness:** weather, road and time-of-day features are outside the driver's control. Any pricing use needs a
-  fairness review and a behaviour-only model.
-- **Geography and sample:** one city, few vehicles, 3 real drivers. Results may not generalise.
-
-## Limitations
-
-- 4 independent trips: confidence intervals on every metric are wide.
-- Very High cannot be identified for new drivers.
-- Predicted trip scores are compressed toward the middle compared with label-based scores.
-- The final model is trained on all 4 trips; in-sample scores (for example in the app) look better than out-of-fold scores.
-
-## Maintenance
-
-- `pytest` (13 of the 23 tests): causality of features, cost-sensitive decisions, prediction contract.
+- `pytest` (20 tests): metrics, GLM recovery of a known effect, tariff card equals the GLM, balance property, champion
+  has no gender or credit score, rating table, off-balance and capped dislocation, harsh-event detection, credibility.
 - CI: `.github/workflows/ubi-driver-risk-tests.yml`.
-- Re-train with `python -m src.train`. Re-validate whenever new drivers or outcome labels arrive.
+- Re-run the study with `python -m src.train` (about 4 minutes). Refit and repeat the one-way and dislocation checks
+  whenever new claims or a new device / app arrive.

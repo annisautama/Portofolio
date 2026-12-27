@@ -1,0 +1,5 @@
+driver,trips,hours,km,harsh_brakes,harsh_accels,brakes_per_1000km,brakes_per_1000km_ci_low,brakes_per_1000km_ci_high,accels_per_1000km,brake_08miles,accel_08miles,pct_drive_rush_am,pct_drive_rush_pm,pct_drive_wkend,km_for_credibility_25pct,brake_08miles_portfolio_percentile,accel_08miles_portfolio_percentile,pct_drive_rush_am_portfolio_percentile,pct_drive_rush_pm_portfolio_percentile,pct_drive_wkend_portfolio_percentile
+alonso,3,6.8561,311.5222,8,0,25.6804,11.087,50.6005,0.0,41.3285,0.0,0.0,0.4232,0.0,2393.4875,0.978,0.2773,0.013,0.998,0.0023
+andres,1,2.7792,55.6842,2,0,35.9169,4.3497,129.744,0.0,57.8026,0.0,0.0,0.2551,0.0,1711.3304,0.9889,0.2773,0.013,0.9388,0.0023
+pablo,1,2.3081,51.5278,0,0,0.0,0.0,71.5901,0.0,0.0,0.0,0.0,0.0,0.0,inf,0.0213,0.2773,0.013,0.0026,0.0023
+yolanda,1,1.3722,108.9092,3,0,27.5459,5.6806,80.5008,0.0,44.3308,0.0,0.0,0.0,0.0,2231.3891,0.9811,0.2773,0.013,0.0026,0.0023
