@@ -19,7 +19,7 @@ is worth to an Indonesian insurer, in Rupiah.
 | Deliverable | For | What it is |
 |---|---|---|
 | 📊 [Business briefing (PDF, 14 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
-| 🧪 [Notebooks 01-11](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
+| 🧪 [Notebooks 01-12](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
 
@@ -65,6 +65,9 @@ deployable**.
 - Same Poisson GLM, Gini of claim frequency **0.27 → 0.55** once driving data is added (+0.28, 95 % CI 0.25 to 0.31).
 - **How much** people drive brings most of the gain; **how** they drive (harsh braking, near misses) adds a further
   significant step.
+- Kilometres driven are only known at the end of the period, so the full gain needs a **pay-per-km** premium. With
+  information known when the policy starts (declared kilometres, driving style from earlier months), the Gini rises
+  0.22 → 0.29 ([leakage checks](#overfitting-and-leakage-checks)).
 - Machine learning on the same data gains only **+0.02**. The data adds 13 times more than the algorithm.
 
 ### 2 · A tariff an actuary can read line by line
@@ -73,7 +76,7 @@ deployable**.
 
 | Driving factor | Effect on expected claims |
 |---|---|
-| Harsh braking per 1,000 km | doubling → **×1.35** |
+| Harsh braking per 1,000 km | doubling → **×1.35** (×1.21-1.28 if a crash itself recorded one or two brakes) |
 | Harsh acceleration per 1,000 km | doubling → ×1.10 |
 | Kilometres driven | doubling → ×1.74 (less than proportional: kilometres are exposure, not only risk) |
 | Share of days the car is used | 75 % vs 49 % → ×1.21 |
@@ -146,11 +149,33 @@ on local claims. That is why the first step for an insurer is a diagnostic on it
 
 Other limits to keep in mind:
 
-- Driving and claims are observed in the same period; a production tariff must score past driving and predict later
-  claims.
+- Driving and claims are observed in the same period. The checks above bound the effect; a pilot must still score
+  earlier months and predict later claims.
 - A pilot of 5,000 policies brings about 250-500 claims: enough for a small GLM blended with these results
   (credibility), not for a fully local model.
 - The coaching and switching effects are assumptions, to be measured with a randomised pilot.
+
+## Overfitting and leakage checks
+
+<p align="center"><img src="reports/figures/21_leakage_checks.png" width="90%"></p>
+
+| Risk | Test | Result |
+|---|---|---|
+| **Overfitting** | Fit on all data vs out of fold; claims per parameter | Champion Gini 0.551 vs **0.546**; 225 claims per parameter. No overfitting |
+| **Leakage through synthetic neighbours** (data generated with SMOTE) | Keep 1,000 → 250 → 50 clusters together in cross-validation | Gini 0.546 → 0.545 → **0.543**. Negligible; a random split would inflate machine learning to 0.66 |
+| **Leakage through timing: the crash itself** | Remove one or two harsh brakes per claim | Braking effect ×1.35 → ×1.28 → **×1.21**, still clearly above 1; Gini 0.546 → 0.536 |
+| **Leakage through timing: kilometres** | Refit with information known when the policy starts | Gini **0.29** upfront vs 0.55 with measured kilometres |
+
+**Design consequence.** Each product uses only the information it is entitled to:
+
+| Product | Rating variables | Gini |
+|---|---|---|
+| Annual premium paid upfront | Classical factors, declared km, driving style from earlier months | 0.29 |
+| Pay-per-km, settled monthly | The champion: plus kilometres and days actually driven | 0.55 |
+
+Other safeguards: category levels, early stopping and the balance correction come from training folds only; no target
+encoding; the GLM formulas follow the literature and were fixed before testing. Details in
+[notebook 12](notebooks/12_overfitting_and_leakage_checks.ipynb).
 
 ## Try it: the tariff card
 
@@ -197,13 +222,14 @@ Rupiah, a coaching what-if, and why the price is what it is, factor by factor.
 | [07 · Tariff implementation](notebooks/07_tariff_implementation.ipynb) | What happens at renewal: one-way fit, dislocation, off-balance? |
 | [08 · Indonesia business case](notebooks/08_indonesia_business_case.ipynb) | What is it worth under OJK bands, in Rupiah? |
 
-**Part B · Does it hold?** (real claims)
+**Part B · Does it hold?** (real claims, and checks for overfitting and leakage)
 
 | Notebook | Question |
 |---|---|
 | [09 · Benchmark on real claims](notebooks/09_benchmark_on_real_claims.ipynb) | Does the pipeline work on 678,013 real policies (freMTPL2)? |
 | [10 · Methods from the literature](notebooks/10_methods_from_the_literature.ipynb) | Is the gain ranking or calibration? Is the tariff fair without gender? |
 | [11 · Closer to Indonesia](notebooks/11_closer_to_indonesia.ipynb) | What drives real motorcycle claims, and claims in Southeast Asia? |
+| [12 · Overfitting and leakage checks](notebooks/12_overfitting_and_leakage_checks.ipynb) | Does the tariff memorise, and does it use anything it could not know in time? |
 
 ## Reproduce
 
@@ -211,7 +237,7 @@ Rupiah, a coaching what-if, and why the price is what it is, factor by factor.
 git clone https://github.com/annisautama/Portofolio.git
 cd Portofolio/projects/supervised-learning/classification/telematics-motor-pricing
 pip install -r requirements.txt
-python scripts/reproduce.py      # downloads and verifies the data, reruns every result (about 12 minutes)
+python scripts/reproduce.py      # downloads and verifies the data, reruns every result (about 20 minutes)
 ```
 
 Then open the notebooks (`jupyter notebook`), the tariff card app (`streamlit run app/app.py`), or run the tests
@@ -222,13 +248,13 @@ Then open the notebooks (`jupyter notebook`), the tariff card app (`streamlit ru
 telematics-motor-pricing/
 ├── docs/          adoption_roadmap.md
 ├── reports/       slides.pdf (.pptx) · model_card.md · rating_factor_table.csv · figures/ · metrics/ (script outputs)
-├── notebooks/     01-08 the tariff · 09-11 checks on real claims
+├── notebooks/     01-08 the tariff · 09-11 checks on real claims · 12 overfitting and leakage
 ├── src/           the pipeline: data, sensor, models, metrics, actuarial, tariff, pricing_id, train,
-│                  benchmark, diagnostics, regional
+│                  benchmark, diagnostics, regional, leakage
 ├── scripts/       reproduce.py · download_data.py · make_roadmap.py
 ├── models/        telematics_tariff_card.json (used by the app) · pricing_models.joblib
 ├── app/           Streamlit tariff card
-├── tests/         28 tests
+├── tests/         31 tests
 └── data/README.md sources, licences and checksums (raw data is downloaded, not stored)
 ```
 

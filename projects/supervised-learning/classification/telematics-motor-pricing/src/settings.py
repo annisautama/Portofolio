@@ -186,3 +186,9 @@ REGIONAL_SHA256 = {
     "sgautonb": "5fd69f20036b8f7706877ff73dd5093235410c3fe5eb750d75047eb779facba3",
 }
 REGIONAL_METRICS_PATH = METRICS_DIR / "regional_benchmarks.json"
+
+# ------------------------------------------------------------------ leakage and overfitting checks
+LEAKAGE_METRICS_PATH = METRICS_DIR / "leakage_checks.json"
+# Coarser clusters put more distance between training and test policies.
+LEAKAGE_CLUSTER_COUNTS = [1000, 250, 50]
+LEAKAGE_CRASH_EVENTS = [1, 2]  # harsh brakes per claim that a crash itself may have recorded

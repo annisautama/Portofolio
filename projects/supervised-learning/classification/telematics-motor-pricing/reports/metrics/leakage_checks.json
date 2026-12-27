@@ -1,0 +1,69 @@
+{
+  "overfitting": {
+    "classical": {
+      "parameters": 13,
+      "claims_per_parameter": 345.6923076923077,
+      "in_sample_gini": 0.23525885931836754,
+      "out_of_fold_gini": 0.222493389910816,
+      "in_sample_deviance": 0.31465083132247507,
+      "out_of_fold_deviance": 0.31570558843769764
+    },
+    "champion": {
+      "parameters": 20,
+      "claims_per_parameter": 224.7,
+      "in_sample_gini": 0.5509228132289897,
+      "out_of_fold_gini": 0.5457551494890807,
+      "in_sample_deviance": 0.272358729034757,
+      "out_of_fold_deviance": 0.2736016429254757
+    }
+  },
+  "grouping": [
+    {
+      "clusters": 1000,
+      "glm_gini": 0.5457551494890807,
+      "glm_deviance": 0.2736016429254757,
+      "gbm_gini": 0.5681396680734611
+    },
+    {
+      "clusters": 250,
+      "glm_gini": 0.5448292227910072,
+      "glm_deviance": 0.2736900228798559,
+      "gbm_gini": 0.5711004726450049
+    },
+    {
+      "clusters": 50,
+      "glm_gini": 0.5429750640146114,
+      "glm_deviance": 0.2744876224167928,
+      "gbm_gini": 0.5673381239023955
+    }
+  ],
+  "crash_events": [
+    {
+      "events_removed": 0,
+      "gini": 0.5457551494890807,
+      "braking_per_doubling": 1.346990869039957,
+      "ci_low": 1.3039932109768435,
+      "ci_high": 1.3914063248211488
+    },
+    {
+      "events_removed": 1,
+      "gini": 0.540571507655237,
+      "braking_per_doubling": 1.2804973256837535,
+      "ci_low": 1.2395678953852798,
+      "ci_high": 1.3227782093965939
+    },
+    {
+      "events_removed": 2,
+      "gini": 0.5362816855670637,
+      "braking_per_doubling": 1.2122712149455082,
+      "ci_low": 1.1734824481663568,
+      "ci_high": 1.252342121419717
+    }
+  ],
+  "information_timing": {
+    "classical": 0.222493389910816,
+    "prior_information": 0.2896004035202136,
+    "measured_usage": 0.5457551494890807,
+    "prior_information_formula": "C(marital) + C(car_use) + C(region) + age_band + car_age + log_annual_miles_drive + years_noclaims + pct_drive_rush_am + pct_drive_rush_pm + pct_drive_wkend + log_brake_08miles + log_accel_08miles"
+  }
+}

@@ -45,14 +45,14 @@ claims (freMTPL2freq, 678,013 French motor policies; notebook 09).
 ## Validation checklist
 
 Checks follow the structure of CAS Monograph 5 (Goldburd et al., 2020, *Generalized Linear Models for Insurance
-Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method details: notebooks 05-10.
+Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method details: notebooks 05-12.
 
 | # | Check | Result | Status | Evidence |
 |---|---|---|:---:|---|
 | 1 | Data quality and exposure | 86,024 policy-years; 408 claims without amount excluded from severity; extreme rates log-transformed | ✅ | Notebook 01 |
-| 2 | Hold-out design reflects how data was generated | 5-fold CV grouped by 1,000 clusters; nearest-neighbour AUC 0.84 → 0.63 | ✅ | Notebook 01, 06 |
-| 3 | Factor significance and stability | Every relativity with a 95 % CI; gender not significant (LR p = 0.63 / 0.40) and removed | ✅ | Rating factor table, notebook 05 |
-| 4 | Lift over the current tariff | Gini 0.27 → 0.55 out-of-fold, +0.28 (CI 0.25-0.31) | ✅ | Notebook 04 |
+| 2 | Hold-out design, overfitting and leakage | 5-fold CV grouped by 1,000 clusters (nearest-neighbour AUC 0.84 → 0.63); Gini unchanged with 250 and 50 clusters (0.545, 0.543); fitted vs out-of-fold Gini 0.551 vs 0.546 | ✅ | Notebooks 01, 06, 12 |
+| 3 | Factor significance and stability | Every relativity with a 95 % CI; gender not significant (LR p = 0.63 / 0.40) and removed; harsh braking ×1.21-1.35 after removing up to two crash-recorded brakes per claim | ✅ | Rating factor table, notebooks 05, 12 |
+| 4 | Lift over the current tariff | Gini 0.27 → 0.55 out-of-fold, +0.28 (CI 0.25-0.31), with kilometres measured in the period (pay-per-km); 0.22 → 0.29 with information known upfront | ✅ | Notebooks 04, 12 |
 | 5 | Calibration by decile | Observed / expected 0.87-1.22 in every decile | ✅ | Notebook 06 |
 | 6 | Double lift against the current tariff | Champion tracks observed frequency (0.07-3.01 vs observed 0.08-2.67); current tariff flat | ✅ | Notebook 06 |
 | 7 | One-way actual vs expected by factor | 1.00 on all categorical factors; 0.86-1.22 on harsh braking, 0.79-1.11 on mileage | ⚠️ | Notebook 07: band or spline these factors in the next version |

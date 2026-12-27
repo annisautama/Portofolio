@@ -1,4 +1,4 @@
-"""Reproduce every result of the study in one command (about 12 minutes).
+"""Reproduce every result of the study in one command (about 20 minutes).
 
 Usage (from the project root):  python scripts/reproduce.py
 Steps: download and verify the data, fit and validate the tariff, the real-claims benchmark
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src import benchmark, diagnostics, regional, train  # noqa: E402
+from src import benchmark, diagnostics, leakage, regional, train  # noqa: E402
 
 STEPS = [
     (
@@ -24,6 +24,7 @@ STEPS = [
     ("benchmark on real claims (freMTPL2)", benchmark.run),
     ("score decomposition, discrimination-free pricing", diagnostics.run),
     ("regional benchmarks: motorcycles, Singapore", regional.run),
+    ("overfitting and leakage checks", leakage.run),
     (
         "roadmap chart and pilot credibility",
         lambda: runpy.run_path(str(ROOT / "scripts" / "make_roadmap.py"), run_name="__main__"),
