@@ -35,6 +35,19 @@ challenger and the validation design on real claims.
 - Source: OpenML data id 41214 (licence CC0), MD5 checked by scikit-learn on download
 - Saved to `data/raw/fremtpl2/freMTPL2freq.parquet` (git-ignored); run with `python -m src.benchmark`
 
+## 4. Indonesian public data (phase 0 of the roadmap)
+
+The next version replaces the example OJK band and the market context with official Indonesian tables. They are
+not downloaded automatically: the BPS website blocks scripted downloads and its API needs a personal key. Export
+each table as CSV and save it under `data/raw/indonesia/`:
+
+| Table | Publisher | Use |
+|---|---|---|
+| Number of motor vehicles by province and type (*Jumlah Kendaraan Bermotor Menurut Provinsi dan Jenis Kendaraan*) | BPS | Exposure by *wilayah*; share of motorcycles |
+| Road accidents, deaths, injuries and material loss (*Jumlah Kecelakaan, Korban Mati, Luka Berat, Luka Ringan, dan Kerugian Materi*) | BPS, from Korlantas Polri | Accident frequency per vehicle by province: does the OJK *wilayah* split follow risk? |
+| Insurance statistics, motor line premium and claims (*Statistik Perasuransian*) | OJK | Claims ratio of the motor line over time |
+| Tariff bands by vehicle category and *wilayah* (SEOJK 6/SEOJK.05/2017, Lampiran IV) | OJK | Real bands in place of the example band |
+
 ## Generated files
 
 `python -m src.train` writes the out-of-fold predictions for every policy to `data/processed/oof_predictions.parquet`

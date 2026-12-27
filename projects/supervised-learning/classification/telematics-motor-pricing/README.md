@@ -6,11 +6,12 @@
 ![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Challenger-02569B?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Tariff_Card-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-20_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Pytest-25_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
 📄 [Technical report (PDF)](docs/technical_report.pdf) · [Markdown](docs/technical_report.md) ·
 📊 [Slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint](reports/executive_summary_deck.pptx) · 📝 [Executive summary](reports/executive_summary.md) ·
-✅ [Model card and validation checklist](reports/model_card.md) · 📋 [Rating factor table](reports/rating_factor_table.csv)
+✅ [Model card and validation checklist](reports/model_card.md) · 📋 [Rating factor table](reports/rating_factor_table.csv) ·
+🗺️ [Adoption roadmap](docs/adoption_roadmap.md)
 
 ---
 
@@ -198,8 +199,20 @@ standard public benchmark of actuarial learning (678,013 real French motor polic
   and a grouped split (+0.061 vs +0.057); on the synthetic portfolio it shrank from +0.125 to +0.031.
 * **The challenger's message is the same:** +0.057 Gini (CI 0.053 to 0.062) over a GLM without interactions; the next
   GLM version needs better structure for continuous factors, as the one-way A/E in section 7 also shows.
+* **Independent cross-check:** Plotly's test of scikit-learn 1.10 on the same data (75/25 split) reports a test
+  Poisson deviance of 0.5745 for a random forest and 0.5900 for the best lasso GLM; here LightGBM reaches 0.5731 and
+  the GLM 0.5936 out-of-fold.
 
 <p align="center"><img src="reports/figures/16_benchmark_real_claims.png" width="90%"></p>
+
+### 6.2 Two methods from the literature · [notebook 10](notebooks/10_methods_from_the_literature.ipynb)
+
+| Method | Question | Result |
+|---|---|---|
+| Score decomposition (Fissler, Lorentzen & Mayer, 2023) | Is the new tariff better at ranking, or only better calibrated? | Discrimination **0.012 → 0.051** (×4.3); miscalibration stays at 0.001-0.002 for every model, on synthetic and real claims |
+| Discrimination-free pricing (Lindholm, Richman, Tsanakas & Wüthrich, 2022) | Does removing gender hide it in other factors? | No: the champion is within **0.7 %** of the discrimination-free premium for 95 % of policies (at most 2.4 %) |
+
+<p align="center"><img src="reports/figures/18_literature_methods.png" width="90%"></p>
 
 The full **13-point validation checklist** (CAS Monograph 5 structure), with status and evidence for each check, is
 in the [model card](reports/model_card.md#validation-checklist): 9 passed (including the external benchmark), 3 passed with an action (one-way fit,
@@ -250,17 +263,30 @@ thresholds calibrated on local traffic, randomised coaching, then the champion G
 in Rupiah, a coaching what-if, and each factor's multiplier against the portfolio's typical policy. Driving behaviour can
 be entered by hand or taken from a POLIDriving driver measured in notebook 02.
 
-## 9. Limitations
+## 9. Limitations and adoption roadmap · [roadmap](docs/adoption_roadmap.md)
 
-- The claims portfolio is **synthetic** (SMOTE + neural network) and **Canadian**. Relative effects transfer more safely
-  than levels; Indonesian traffic, motorcycles and claim costs differ. The real-claims benchmark (freMTPL2) checks the
-  method, not the value of telematics, because it has no driving data.
-- Telematics and claims are observed in the **same period**. A production tariff must use the previous period's driving.
-- The raw-data step uses **four drivers** in Quito: it demonstrates the method and the calibration problem, not a
-  driver-level risk estimate.
-- The OJK band is **one published example**; real bands depend on vehicle category and *wilayah*. The coaching and
-  switching effects are **scenarios**, not causal estimates.
-- Likelihood-ratio p-values are optimistic under the SMOTE structure, so model comparisons use the cluster bootstrap.
+Every limitation of the study comes from one gap: **no Indonesian claims and no Indonesian driving data.** The
+roadmap closes it in phases, and the insurer gets value before any telematics device is installed.
+
+| Limitation | Resolved in |
+|---|---|
+| Claims are **synthetic** (SMOTE + neural network) and **Canadian**; levels do not transfer | Phase 1 on the insurer's own claims; phase 4 refit |
+| **No motorcycles**, although they are most Indonesian vehicles | Phases 2-3: local thresholds and pilot data |
+| Telematics and claims from the **same period** | Phase 3: score early months, predict later claims |
+| Event rates depend on traffic and device (Quito 26-36 vs 3.7 harsh brakes per 1,000 km) | Phase 2: calibrate on local trips |
+| OJK band is **one example**; coaching and switching effects are **scenarios** | Phase 0: real bands; phase 3: randomised coaching |
+| A pilot has **few claims** (5,000 policies ≈ 250-500 claims, credibility Z ≈ 0.5-0.7) | Phase 4: credibility-weighted refit |
+
+| Phase | Duration | Outcome |
+|---|---|---|
+| 0 · Discovery and data audit | 4-6 weeks | Data quality report, data protection impact assessment (UU No. 27/2022) |
+| 1 · Pricing diagnostic on the insurer's own data | 8-10 weeks | GLM of the current tariff, cross-subsidy within bands, renewal review list: **first value at about month 4** |
+| 2 · Pilot set-up | 2-3 months | Vendor, consent flow, event thresholds for cars and motorcycles |
+| 3 · Telematics pilot with randomised coaching | 6-12 months | Local evidence that scores rank claims; measured coaching effect |
+| 4 · Refit, sign-off, OJK product process | 3-4 months | Filed telematics tariff, **17-23 months from start** |
+| 5 · Launch and monitoring | ongoing | Quarterly A/E and calibration, annual refit |
+
+<p align="center"><img src="reports/figures/17_adoption_roadmap.png" width="90%"></p>
 
 ## 10. Reproducing the study
 
@@ -276,7 +302,9 @@ python scripts/download_data.py
 |---|---|
 | Run the whole study (cross-validation, models, tariff, metrics; about 4 minutes) | `python -m src.train` |
 | External benchmark on real claims (about 5 minutes) | `python -m src.benchmark` |
-| Explore the notebooks (after the study and the benchmark) | `jupyter notebook`, then 01 → 09 |
+| Score decomposition and discrimination-free pricing | `python -m src.diagnostics` |
+| Roadmap chart and pilot credibility table | `python scripts/make_roadmap.py` |
+| Explore the notebooks (after the steps above) | `jupyter notebook`, then 01 → 10 |
 | Launch the tariff card | `streamlit run app/app.py` |
 | Run tests | `pytest` |
 | Docker | `docker compose up --build` → http://localhost:8501 |
@@ -289,8 +317,10 @@ telematics-motor-pricing/
 ├── requirements.txt · requirements-app.txt · requirements-test.txt · setup.py
 ├── Dockerfile · docker-compose.yml
 ├── docs/technical_report.pdf/.md  # paper-style report: methodology, formulas, results, discussion
+├── docs/adoption_roadmap.md       # what an insurer adds, phases, durations, team, pilot credibility
 ├── data/README.md                 # sources, checksums, download instructions (raw data not redistributed)
 ├── scripts/download_data.py       # claims portfolio (SHA-256 checked), raw POLIDriving trips, freMTPL2 benchmark
+├── scripts/make_roadmap.py        # roadmap chart and pilot credibility table
 ├── notebooks/
 │   ├── 01_business_problem_and_data
 │   ├── 02_from_sensor_data_to_rating_variables
@@ -300,7 +330,8 @@ telematics-motor-pricing/
 │   ├── 06_challenger_and_validation
 │   ├── 07_tariff_implementation
 │   ├── 08_indonesia_business_case
-│   └── 09_benchmark_on_real_claims
+│   ├── 09_benchmark_on_real_claims
+│   └── 10_methods_from_the_literature
 ├── src/
 │   ├── settings.py      # paths, sources, rating-factor groups, GLM formulas, OJK band, market context
 │   ├── data.py          # download + checksum, quality flags, cluster-grouped folds
@@ -313,7 +344,8 @@ telematics-motor-pricing/
 │   ├── pricing_id.py    # OJK band, cross-subsidy, adverse selection, Rupiah impact
 │   ├── style.py         # plot style
 │   ├── train.py         # the whole study: python -m src.train
-│   └── benchmark.py     # same pipeline on real claims (freMTPL2): python -m src.benchmark
+│   ├── benchmark.py     # same pipeline on real claims (freMTPL2): python -m src.benchmark
+│   └── diagnostics.py   # score decomposition, discrimination-free pricing: python -m src.diagnostics
 ├── models/
 │   ├── pricing_models.joblib          # champion, challenger, benchmark GLMs, severity models
 │   └── telematics_tariff_card.json    # champion tariff used by the app
@@ -321,22 +353,25 @@ telematics-motor-pricing/
 │   ├── executive_summary.md · executive_summary_deck.pptx / .pdf · model_card.md
 │   ├── rating_factor_table.csv · sensor_driver_rating_variables.csv
 │   ├── pricing_metrics.json · pricing_cv_folds.csv · benchmark_fremtpl2.json
-│   └── figures/                       # 16 figures
+│   └── figures/                       # 18 figures
 ├── app/app.py           # Streamlit tariff card
-└── tests/               # 23 pytest tests
+└── tests/               # 25 pytest tests
 ```
 
 ## References
 
 - Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
 - Duval, F., Boucher, J.-P., & Pigeon, M. (2024). Telematics combined actuarial neural networks for cross-sectional and longitudinal claim count data. *ASTIN Bulletin*, 54, 239-262.
-- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
 - Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package), data set freMTPL2freq.
+- Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
+- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.).
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
+- Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
 - Marcillo, P. et al. (2024). POLIDriving: A Public-Access Driving Dataset for Road Traffic Safety Analysis. *Applied Sciences*, 14(14), 6300.
 - Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
 - Otoritas Jasa Keuangan. SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
+- Plotly (2026). What's new in scikit-learn 1.10: categorical random forests, lasso GLMs, and more. https://plotly.com/blog/scikit-learn-1-10/
 - So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic Dataset Generation of Driver Telematics. *Risks*, 9(4), 58.
 - Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.
 - Wüthrich, M. V., & Merz, M. (2023). *Statistical Foundations of Actuarial Learning and its Applications*. Springer.

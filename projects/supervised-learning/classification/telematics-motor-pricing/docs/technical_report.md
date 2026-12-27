@@ -292,6 +292,22 @@ the GLM under-prices the profiles that interactions would separate.
 
 ![**Figure 10.** Left: the challenger's Gini lead under random and grouped splits, synthetic portfolio against real claims. Right: decile calibration on real claims.](../reports/figures/16_benchmark_real_claims.png)
 
+### 4.8 Score decomposition and discrimination-free pricing
+
+Following Fissler, Lorentzen & Mayer (2023), the out-of-fold Poisson deviance $S$ of each model is decomposed as
+$S = \mathrm{MCB} - \mathrm{DSC} + \mathrm{UNC}$, where the recalibrated forecast is an exposure-weighted isotonic
+regression of observed frequency on the prediction. Telematics raises discrimination from 0.0119 (traditional GLM) to
+0.0512 (champion) and 0.0571 (challenger), while miscalibration stays between 0.0013 and 0.0017. On freMTPL2 the GLM
+and LightGBM reach a discrimination of 0.0321 and 0.0523 with miscalibration below 0.001. The gains are therefore gains
+in ranking, not in calibration.
+
+Following Lindholm, Richman, Tsanakas & Wüthrich (2022), the discrimination-free price with respect to gender $D$ is
+$h^*(x) = \sum_d \mu(x, d)\, P(D = d)$, rebalanced to the portfolio claims. With telematics in the model gender is not
+significant ($p = 0.25$), and the champion (gender removed) differs from $h^*$ by at most 2.4 % and by less than 0.7 %
+for 95 % of policies: the remaining factors carry almost no gender proxy.
+
+![**Figure 11.** Left: discrimination and miscalibration components of the Poisson deviance. Right: champion premium relative to the discrimination-free premium.](../reports/figures/18_literature_methods.png)
+
 
 ## 5. Discussion
 
@@ -329,15 +345,19 @@ calibrate thresholds and refit relativities on local claims before pricing.
 
 A 6-12 month smartphone telematics pilot with 2,000-5,000 consenting policies in one *wilayah* (UU No. 27/2022 on
 personal data protection), event thresholds calibrated on local traffic, randomised coaching with a control group,
-and a refit of the champion GLM with banded telematics factors on local claims.
+and a refit of the champion GLM with banded telematics factors on local claims. The phases, durations, team and
+pilot credibility are set out in the [adoption roadmap](adoption_roadmap.md): first value from the insurer's own data
+after about four months, a filed telematics tariff after 17-23 months.
 
 ## References
 
 - Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
-- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
 - Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package), data set freMTPL2freq.
+- Fissler, T., Lorentzen, C., & Mayer, M. (2023). Model comparison and calibration assessment: user guide for consistent scoring functions in machine learning and actuarial practice. arXiv:2202.12780.
+- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.). Casualty Actuarial Society.
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
+- Lindholm, M., Richman, R., Tsanakas, A., & Wüthrich, M. V. (2022). Discrimination-free insurance pricing. *ASTIN Bulletin*, 52(1), 55-89.
 - Marcillo, P. et al. (2024). POLIDriving: A public-access driving dataset for road traffic safety analysis. *Applied Sciences*, 14(14), 6300.
 - Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
 - Otoritas Jasa Keuangan (2017). SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.

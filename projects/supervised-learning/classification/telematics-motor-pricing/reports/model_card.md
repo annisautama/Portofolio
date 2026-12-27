@@ -60,7 +60,7 @@ Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method 
 | 9 | Severity and pure premium | Gamma deviance 1.398 → 1.349; pure-premium Gini 0.43 → 0.56 | ✅ | Notebook 06 |
 | 10 | External benchmark on real claims | freMTPL2 (678,013 real policies): GLM Gini 0.29, calibration 0.92-1.04; challenger lead +0.057 under grouped and +0.061 under random split | ✅ | Notebook 09 |
 | 11 | Customer dislocation and off-balance | 93 % of premiums move > 10 %; with a ±25 % cap 83 % are capped, off-balance ×1.61 | ⚠️ | Notebook 07: phase in over several renewals |
-| 12 | Regulatory and fairness review | Gender and credit score excluded; region kept as a classical factor | ⚠️ | Review location factors and UU PDP consent before filing |
+| 12 | Regulatory and fairness review | Gender and credit score excluded; champion within 0.7 % of the discrimination-free premium for 95 % of policies (notebook 10); region kept as a classical factor | ⚠️ | Review location factors and UU PDP consent before filing |
 | 13 | Transfer to the target market | Quito event rates 26-36 vs portfolio median 3.7 harsh brakes per 1,000 km | ❌ | Notebook 02: recalibrate thresholds and refit on local claims |
 
 ## Fairness and governance
