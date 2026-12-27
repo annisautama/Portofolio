@@ -23,7 +23,8 @@
 So, Boucher & Valdez (2021): 100,000 synthetic policies, 86,024 policy-years, 4,494 claims, generated from a Canadian
 usage-based insurance portfolio. Claimants cluster in feature space (SMOTE), so all evaluation is **5-fold
 cross-validation grouped by 1,000 K-Means clusters**. Rating variables built from raw data (POLIDriving, four Quito
-drivers) are used to demonstrate the data pipeline only, not to fit the tariff.
+drivers) are used to demonstrate the data pipeline only, not to fit the tariff. The pipeline is benchmarked on real
+claims (freMTPL2freq, 678,013 French motor policies; notebook 09).
 
 ## Evaluation (out-of-fold, all 100,000 policies)
 
@@ -57,9 +58,10 @@ Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method 
 | 7 | One-way actual vs expected by factor | 1.00 on all categorical factors; 0.86-1.22 on harsh braking, 0.79-1.11 on mileage | ⚠️ | Notebook 07: band or spline these factors in the next version |
 | 8 | Challenger model | LightGBM +0.022 Gini (CI 0.011-0.033); GLM retained for transparency | ✅ | Notebook 06 |
 | 9 | Severity and pure premium | Gamma deviance 1.398 → 1.349; pure-premium Gini 0.43 → 0.56 | ✅ | Notebook 06 |
-| 10 | Customer dislocation and off-balance | 93 % of premiums move > 10 %; with a ±25 % cap 83 % are capped, off-balance ×1.61 | ⚠️ | Notebook 07: phase in over several renewals |
-| 11 | Regulatory and fairness review | Gender and credit score excluded; region kept as a classical factor | ⚠️ | Review location factors and UU PDP consent before filing |
-| 12 | Transfer to the target market | Quito event rates 26-36 vs portfolio median 3.7 harsh brakes per 1,000 km | ❌ | Notebook 02: recalibrate thresholds and refit on local claims |
+| 10 | External benchmark on real claims | freMTPL2 (678,013 real policies): GLM Gini 0.29, calibration 0.92-1.04; challenger lead +0.057 under grouped and +0.061 under random split | ✅ | Notebook 09 |
+| 11 | Customer dislocation and off-balance | 93 % of premiums move > 10 %; with a ±25 % cap 83 % are capped, off-balance ×1.61 | ⚠️ | Notebook 07: phase in over several renewals |
+| 12 | Regulatory and fairness review | Gender and credit score excluded; region kept as a classical factor | ⚠️ | Review location factors and UU PDP consent before filing |
+| 13 | Transfer to the target market | Quito event rates 26-36 vs portfolio median 3.7 harsh brakes per 1,000 km | ❌ | Notebook 02: recalibrate thresholds and refit on local claims |
 
 ## Fairness and governance
 
@@ -85,8 +87,9 @@ Rating*). ✅ passed · ⚠️ passed with an action · ❌ not yet met. Method 
 
 ## Maintenance
 
-- `pytest` (20 tests): metrics, GLM recovery of a known effect, tariff card equals the GLM, balance property, champion
-  has no gender or credit score, rating table, off-balance and capped dislocation, harsh-event detection, credibility.
+- `pytest` (23 tests): metrics, GLM recovery of a known effect, tariff card equals the GLM, balance property, champion
+  has no gender or credit score, rating table, off-balance and capped dislocation, harsh-event detection, credibility, the real-claims
+  benchmark pipeline (grouping, GLM recovery, balanced challenger).
 - CI: `.github/workflows/telematics-motor-pricing-tests.yml`.
 - Re-run the study with `python -m src.train` (about 4 minutes). Refit and repeat the one-way and dislocation checks
   whenever new claims or a new device / app arrive.

@@ -18,7 +18,9 @@ exact one-way fit on categorical factors but residual misfit on mileage and hars
 requires a phased introduction. Inside an example OJK band the premium can move only ±3.8 %, so the value of
 telematics for an Indonesian insurer comes mainly from risk selection, loss prevention and underwriting. Raw-data
 rates in Quito (26-36 harsh brakes per 1,000 km against a portfolio median of 3.7) show that event thresholds and
-relativities must be recalibrated locally.
+relativities must be recalibrated locally. On 678,013 real French motor policies (freMTPL2) the same pipeline gives a
+calibrated GLM (Gini 0.29) and a challenger lead (+0.057) that does not depend on the split design, which confirms that
+the large random-split gap on the synthetic portfolio is a SMOTE artefact.
 
 ---
 
@@ -54,6 +56,15 @@ heavy-tailed counts and distances enter the models as $\log(1 + x)$.
 POLIDriving (Marcillo et al., 2024) provides 1 Hz OBD-II speed and GPS data from real drivers in Quito. Six trips from
 four drivers (pinned to commit `b8037b4`) are used; the dataset's synthetic driver is excluded. These trips are used
 only to demonstrate how rating variables are built, not to fit the tariff.
+
+### 2.3 Real-claims benchmark
+
+freMTPL2freq (CASdatasets; Noll, Salzmann & Wüthrich, 2018) contains 678,013 real French motor third-party liability
+policies with 358,360 policy-years and 36,056 claims (frequency 10.1 %), rated on classical factors only: area, vehicle
+power, age and brand, fuel, driver age, bonus-malus, population density and region. Following common practice, claim
+counts are capped at 4 and exposure at one year. 38 % of policies share their exact rating profile with another
+policy (largest group: 22), so cross-validation folds keep each profile together. The data has no telematics; it is
+used to test the GLM, the challenger and the evaluation design on real claims.
 
 ## 3. Methodology
 
@@ -263,6 +274,24 @@ Three of four drivers sit at the 98th-99th percentile of the portfolio. At a typ
 
 ![**Figure 9.** Harsh-brake rates of the Quito drivers against the portfolio distribution, same event definition.](../reports/figures/03_sensor_vs_portfolio.png)
 
+### 4.7 External benchmark on real claims
+
+| Model | Poisson deviance | Deviance explained | Gini, grouped | Gini, random |
+|---|---:|---:|---:|---:|
+| Homogeneous | 0.6249 | 0 % | 0 | 0 |
+| Poisson GLM | 0.5936 | 5.0 % | 0.293 | 0.293 |
+| LightGBM | 0.5731 | 8.3 % | 0.350 | 0.354 |
+
+Table: **Table 6.** Out-of-fold results on real claims, five folds grouped by rating profile (deviance) and the Gini under both split designs.
+
+The GLM is calibrated in every decile (observed over expected 0.92-1.04) and the riskiest decile has 6.6 times the
+frequency of the safest. LightGBM leads by 0.057 Gini (95 % CI 0.053-0.062; 200 group-bootstrap resamples), and the
+lead is almost identical under a random split (0.061). On the synthetic portfolio the same comparison gave 0.125 and
+0.031. The double lift shows that where the two models disagree most, LightGBM is closer to the observed frequency;
+the GLM under-prices the profiles that interactions would separate.
+
+![**Figure 10.** Left: the challenger's Gini lead under random and grouped splits, synthetic portfolio against real claims. Right: decile calibration on real claims.](../reports/figures/16_benchmark_real_claims.png)
+
 
 ## 5. Discussion
 
@@ -278,12 +307,18 @@ Verbelen et al. (2018), and credit score, which Indonesian motor insurers genera
 (claims ratio of the riskiest quintile 114 % → 110 %). The larger effects come from keeping good risks (adverse
 selection), reducing claims through coaching, and underwriting actions such as renewal review of the riskiest decile.
 
+**The evaluation design was necessary, and the method holds on real claims.** On freMTPL2 the split design hardly
+changes the challenger's lead, while on the synthetic portfolio it quadruples it. The gap is therefore a property of
+SMOTE generation, which justifies the cluster-grouped design. The same pipeline is calibrated on real claims, and the
+challenger again points to missing structure in a GLM without interactions.
+
 **Relativities do not transfer between markets.** Event rates depend on traffic and device. A local pilot must
 calibrate thresholds and refit relativities on local claims before pricing.
 
 ## 6. Limitations
 
-- The claims data is synthetic and Canadian; relative effects transfer more safely than levels.
+- The claims data is synthetic and Canadian; relative effects transfer more safely than levels. The real-claims
+  benchmark has no telematics, so it validates the method, not the telematics effects.
 - Telematics and claims are observed in the same period; a production tariff must use prior-period driving.
 - The raw-data analysis covers four drivers and demonstrates the method only.
 - The OJK band is one example; real bands depend on vehicle category and region.
@@ -300,9 +335,11 @@ and a refit of the champion GLM with banded telematics factors on local claims.
 
 - Boucher, J.-P., Côté, S., & Guillen, M. (2017). Exposure as duration and distance in telematics motor insurance using generalized additive models. *Risks*, 5(4), 54.
 - Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Dutang, C., & Charpentier, A. (2024). *CASdatasets: Insurance datasets* (R package), data set freMTPL2freq.
 - Goldburd, M., Khare, A., Tevet, D., & Guller, D. (2020). *Generalized Linear Models for Insurance Rating* (CAS Monograph 5, 2nd ed.). Casualty Actuarial Society.
 - Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
 - Marcillo, P. et al. (2024). POLIDriving: A public-access driving dataset for road traffic safety analysis. *Applied Sciences*, 14(14), 6300.
+- Noll, A., Salzmann, R., & Wüthrich, M. V. (2018). Case study: French motor third-party liability claims. SSRN 3164764.
 - Otoritas Jasa Keuangan (2017). SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
 - So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic dataset generation of driver telematics. *Risks*, 9(4), 58.
 - Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.

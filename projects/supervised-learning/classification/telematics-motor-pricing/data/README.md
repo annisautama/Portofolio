@@ -1,6 +1,6 @@
 # Data
 
-Two public datasets are used. Neither is redistributed in this repository; download both with:
+Three public datasets are used. Neither is redistributed in this repository; download both with:
 
 ```bash
 python scripts/download_data.py
@@ -25,8 +25,20 @@ Six trips from four real drivers are used, pinned to commit `b8037b4`; the datas
 
 - Saved to `data/raw/polidriving/` (git-ignored)
 
+## 3. Real-claims benchmark (external validation)
+
+freMTPL2freq: French motor third-party liability portfolio, 678,013 policies with exposure and claim counts, from the
+R package CASdatasets (Dutang & Charpentier). It is the standard public benchmark of actuarial machine learning
+(Noll, Salzmann & Wüthrich, 2018; Wüthrich & Merz, 2023). It has no telematics; it tests the GLM tariff, the
+challenger and the validation design on real claims.
+
+- Source: OpenML data id 41214 (licence CC0), MD5 checked by scikit-learn on download
+- Saved to `data/raw/fremtpl2/freMTPL2freq.parquet` (git-ignored); run with `python -m src.benchmark`
+
 ## Generated files
 
 `python -m src.train` writes the out-of-fold predictions for every policy to `data/processed/oof_predictions.parquet`
 (git-ignored), which notebooks 01-08 read, and the driver rating variables to
-`reports/sensor_driver_rating_variables.csv`.
+`reports/sensor_driver_rating_variables.csv`. `python -m src.benchmark` writes
+`data/processed/benchmark_oof_predictions.parquet` (git-ignored) and `reports/benchmark_fremtpl2.json`, which
+notebook 09 reads.

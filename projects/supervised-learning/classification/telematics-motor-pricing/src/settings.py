@@ -105,3 +105,13 @@ SENSOR_TRIPS = {
 # within one second.
 HARSH_KMH_PER_S = 8 * MILES_TO_KM
 RUSH_AM_HOURS, RUSH_PM_HOURS = (7, 8), (16, 17)       # 07:00-09:00 and 16:00-18:00
+
+# ----------------------------------------------------------------------------- external benchmark on real claims
+# freMTPL2freq: French motor third-party liability portfolio (CASdatasets, Dutang & Charpentier), the standard public
+# benchmark of actuarial machine learning (e.g. Noll, Salzmann & Wüthrich, 2018; Wüthrich & Merz, 2023).
+# Downloaded from OpenML (data id 41214); scikit-learn verifies the file's MD5 checksum on download.
+BENCH_OPENML_ID = 41214
+BENCH_DIR = PROJECT_ROOT / "data" / "raw" / "fremtpl2"
+BENCH_PATH = BENCH_DIR / "freMTPL2freq.parquet"
+BENCH_METRICS_PATH = REPORTS_DIR / "benchmark_fremtpl2.json"
+BENCH_OOF_PATH = PROCESSED_DIR / "benchmark_oof_predictions.parquet"

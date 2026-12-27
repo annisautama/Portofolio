@@ -27,7 +27,8 @@ captures almost all of it, and under OJK bands the value comes from **who you in
 | Challenger | LightGBM Poisson on the same information, used to find what the GLM misses |
 | Implementation pack | Rating factor table, one-way A/E, dislocation and off-balance |
 | Indonesia business case | OJK band pricing, cross-subsidy, adverse selection, coaching, pilot plan |
-| Delivery | Python package, 8 notebooks, Streamlit tariff card in Rupiah, 20 tests, CI, Docker |
+| External benchmark | Same pipeline on 678,013 real French motor policies (freMTPL2): calibrated GLM, stable validation |
+| Delivery | Python package, 9 notebooks, Streamlit tariff card in Rupiah, 23 tests, CI, Docker |
 
 ## 4. Key results
 
@@ -51,7 +52,10 @@ captures almost all of it, and under OJK bands the value comes from **who you in
    cluster-bootstrap confidence intervals.
 3. **Published findings replicated:** gender becomes unnecessary (Verbelen et al., 2018), near-miss events price risk
    (Guillen et al., 2021), classical + telematics is the strongest combination (Gao, Wang & Wüthrich, 2021).
-4. **Weaknesses stated:** the one-way review shows the mileage and braking effects need banding in the next version.
+4. **Tested on real claims:** the same pipeline on 678,013 real French motor policies (freMTPL2, the standard public
+   benchmark) gives a calibrated GLM (observed / expected 0.92-1.04 per decile) and confirms that the random-split gap
+   above is an artefact of synthetic data.
+5. **Weaknesses stated:** the one-way review shows the mileage and braking effects need banding in the next version.
 
 ## 6. Risks and governance
 
