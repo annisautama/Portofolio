@@ -1,8 +1,11 @@
-"""Download the datasets: the policy and claims portfolio (checksum verified), the raw POLIDriving trips and the
-freMTPL2 real-claims benchmark (MD5 verified by scikit-learn) and the regional benchmarks (SHA-256 verified).
+"""Download the datasets: the policy and claims portfolio (checksum verified), the raw POLIDriving
+trips and the
+freMTPL2 real-claims benchmark (MD5 verified by scikit-learn) and the regional benchmarks (SHA-256
+verified).
 
 Usage (from the project root):  python scripts/download_data.py
 """
+
 import sys
 from pathlib import Path
 

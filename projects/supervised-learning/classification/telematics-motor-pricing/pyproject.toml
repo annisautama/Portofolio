@@ -1,0 +1,16 @@
+# Code style: PEP 8, checked and formatted with ruff (pip install ruff; ruff check . && ruff format --check .).
+# Line length 99, the upper limit PEP 8 allows for a team that agrees on it.
+[tool.ruff]
+line-length = 99
+target-version = "py310"
+
+[tool.ruff.lint]
+# pycodestyle errors and warnings, pyflakes, import order, PEP 8 naming
+select = ["E", "W", "F", "I", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# In a notebook, imports belong to the cell where they are first needed.
+"notebooks/*" = ["E402"]
