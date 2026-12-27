@@ -470,5 +470,3 @@ working out what it is worth to an Indonesian insurer under OJK tariff bands.
 
 Read the concepts above, then open a case study to see them applied with real numbers, executed notebooks and an
 executive summary.
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

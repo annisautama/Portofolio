@@ -340,5 +340,3 @@ the maintenance team: **which machines should be inspected before they fail?**
 
 Explore the case studies above, or start with the
 [Predictive Maintenance executive summary](classification/predictive-maintenance-classification/reports/executive_summary.md).
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

@@ -193,5 +193,3 @@ monitoring; 20 M Uber / Lyft trips to measure representativeness. Only zone-leve
 
 See also: [Dimensionality Reduction](../dimensionality_reduction/) · [Unsupervised Learning overview](../) ·
 [Supervised Learning](../../supervised-learning/)
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

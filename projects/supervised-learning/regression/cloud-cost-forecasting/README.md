@@ -639,10 +639,6 @@ Potential production improvements:
 
 ---
 
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)
-
----
-
 ## 📄 License
 
 MIT License

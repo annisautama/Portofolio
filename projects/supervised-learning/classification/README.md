@@ -333,5 +333,3 @@ The checklist the project was built against.
 
 Start with the project's executive summary deck, then follow the notebooks in order to see each decision being
 made with evidence.
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

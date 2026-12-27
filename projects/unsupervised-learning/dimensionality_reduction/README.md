@@ -182,5 +182,3 @@ structure and downstream accuracy, and can the latent space expose sensor drift?
 
 See also: [Clustering](../clustering/) · [Unsupervised Learning overview](../) ·
 [Supervised Learning](../../supervised-learning/)
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

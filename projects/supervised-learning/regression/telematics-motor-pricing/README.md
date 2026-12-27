@@ -280,7 +280,3 @@ telematics-motor-pricing/
 Datasets are downloaded from their publishers and are not redistributed here; sources and licences are listed in
 [data/README.md](data/README.md). The text, code and figures in this project are my own work; published results are
 cited where they are used.
-
----
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)

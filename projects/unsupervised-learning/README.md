@@ -311,5 +311,3 @@ dimensionality reduction and drift; see the [dimensionality reduction overview](
 Start with the [Urban Mobility executive summary](clustering/urban-mobility-geospatial-clustering/reports/executive_summary.md)
 or the [SensorLens executive summary](dimensionality_reduction/sensorlens/reports/executive_summary.md), and see the
 [supervised learning overview](../supervised-learning/) for the other half of the portfolio.
-
-Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)
