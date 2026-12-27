@@ -19,8 +19,18 @@
 ## The question
 
 Indonesian motor insurers price inside **OJK tariff bands** with a few factors (vehicle category, sum insured,
-region). None of them describes **how the vehicle is driven**. This study measures what telematics adds, builds a
-**Poisson GLM tariff** an actuary can file, and shows where the value lies when the price can only move inside a band.
+region). Today's tariff has no factor for **how the vehicle is driven**. This study adds those factors from telematics,
+measures what they add, builds a **Poisson GLM tariff** an actuary can file, and shows where the value lies when the
+price can only move inside a band.
+
+| Factor group | In the champion tariff |
+|---|---|
+| **Driving behaviour** (pay-how-you-drive) | Harsh braking and harsh acceleration per 1,000 km |
+| **Driving usage** (pay-as-you-drive) | Kilometres driven, share of days the car is used, share of driving in morning and evening rush hour and at weekends |
+| Classical factors | Driver age, marital status, car use, region, car age, declared annual kilometres, years without a claim |
+
+Gender and credit score are left out: gender adds nothing once driving is known, and credit scores are not available
+to Indonesian motor insurers.
 
 ## The answer in five findings
 
