@@ -58,7 +58,7 @@ blended with the study's relativities as the prior: $\hat\beta = Z \hat\beta_{lo
 | 5,000 policies | 250 claims, Z = 0.48 | 500 claims, Z = 0.68 |
 | 10,000 policies | 500 claims, Z = 0.68 | 1,000 claims, Z = 0.96 |
 
-Source: [`reports/pilot_credibility.csv`](../reports/pilot_credibility.csv). A 5,000-policy pilot already puts about
+Source: [`reports/metrics/pilot_credibility.csv`](../reports/metrics/pilot_credibility.csv). A 5,000-policy pilot already puts about
 half of the weight on local data after one year.
 
 ## 4. Phases
@@ -66,7 +66,8 @@ half of the weight on local data after one year.
 ### Phase 0 · Discovery and data audit · 4-6 weeks
 - **Insurer provides:** 3-5 years of motor policies (exposure, vehicle category, *wilayah*, sum insured, deductible,
   channel) and claims (date, count, amount, cover); current tariff and OJK bands.
-- **Work:** data quality report (the study's checks: exposure, claims without amount, outliers, duplicate profiles),
+- **Work:** load the insurer's real OJK bands and public market data (BPS vehicles and accidents by province,
+  OJK insurance statistics); data quality report (the study's checks: exposure, claims without amount, outliers, duplicate profiles),
   data protection impact assessment, scope.
 - **Gate:** is the data sufficient for a GLM by vehicle category?
 

@@ -1,6 +1,7 @@
 # Data
 
-Five public datasets are used. Neither is redistributed in this repository; download both with:
+Five public datasets are used. None is redistributed in this repository; `python scripts/reproduce.py` downloads
+and verifies them all, or download only with:
 
 ```bash
 python scripts/download_data.py
@@ -49,23 +50,7 @@ Indonesian studies on motor claims (IJACSA 2021, 13,635 policies; Rustam & Arian
 Susyanto, 2024; university theses) use confidential company data that is not published, so they are cited as related
 work, not used as data. Kaggle motor datasets were not used: most have no exposure, which a frequency tariff needs.
 
-## 5. Indonesian public data (phase 0 of the roadmap)
-
-The next version replaces the example OJK band and the market context with official Indonesian tables. They are
-not downloaded automatically: the BPS website blocks scripted downloads and its API needs a personal key. Export
-each table as CSV and save it under `data/raw/indonesia/`:
-
-| Table | Publisher | Use |
-|---|---|---|
-| Number of motor vehicles by province and type (*Jumlah Kendaraan Bermotor Menurut Provinsi dan Jenis Kendaraan*) | BPS | Exposure by *wilayah*; share of motorcycles |
-| Road accidents, deaths, injuries and material loss (*Jumlah Kecelakaan, Korban Mati, Luka Berat, Luka Ringan, dan Kerugian Materi*) | BPS, from Korlantas Polri | Accident frequency per vehicle by province: does the OJK *wilayah* split follow risk? |
-| Insurance statistics, motor line premium and claims (*Statistik Perasuransian*) | OJK | Claims ratio of the motor line over time |
-| Tariff bands by vehicle category and *wilayah* (SEOJK 6/SEOJK.05/2017, Lampiran IV) | OJK | Real bands in place of the example band |
-
 ## Generated files
 
-`python -m src.train` writes the out-of-fold predictions for every policy to `data/processed/oof_predictions.parquet`
-(git-ignored), which notebooks 01-08 read, and the driver rating variables to
-`reports/sensor_driver_rating_variables.csv`. `python -m src.benchmark` writes
-`data/processed/benchmark_oof_predictions.parquet` (git-ignored) and `reports/benchmark_fremtpl2.json`, which
-notebook 09 reads.
+The scripts write machine-readable results to `reports/metrics/` (read by the notebooks, the slides and the app) and
+out-of-fold predictions to `data/processed/` (git-ignored).

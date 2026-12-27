@@ -1,7 +1,7 @@
 notebooks/
 data/
 reports/
-!reports/sensor_driver_rating_variables.csv
+!reports/metrics/sensor_driver_rating_variables.csv
 tests/
 .venv/
 __pycache__/

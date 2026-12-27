@@ -61,5 +61,5 @@ def gantt(path: Path) -> None:
 if __name__ == "__main__":
     gantt(S.FIGURES_DIR / "17_adoption_roadmap.png")
     t = pilot_credibility()
-    t.to_csv(S.REPORTS_DIR / "pilot_credibility.csv", index=False)
+    t.to_csv(S.METRICS_DIR / "pilot_credibility.csv", index=False)
     print(t.round(2).to_string(index=False))

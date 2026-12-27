@@ -405,4 +405,4 @@ after about four months, a filed telematics tariff after 17-23 months.
 ---
 
 *Code and reproducible results:* [README](../README.md) · [Model card](../reports/model_card.md) ·
-[Metrics](../reports/pricing_metrics.json) · [Rating factor table](../reports/rating_factor_table.csv)
+[Metrics](../reports/metrics/pricing_metrics.json) · [Rating factor table](../reports/rating_factor_table.csv)

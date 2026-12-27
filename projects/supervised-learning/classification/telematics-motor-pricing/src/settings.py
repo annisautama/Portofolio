@@ -5,10 +5,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = PROJECT_ROOT / "models"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 FIGURES_DIR = REPORTS_DIR / "figures"
+METRICS_DIR = REPORTS_DIR / "metrics"          # machine-readable results written by the scripts
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 OOF_PATH = PROCESSED_DIR / "oof_predictions.parquet"
 RATING_TABLE_PATH = REPORTS_DIR / "rating_factor_table.csv"
-DRIVER_VARIABLES_PATH = REPORTS_DIR / "sensor_driver_rating_variables.csv"
+DRIVER_VARIABLES_PATH = METRICS_DIR / "sensor_driver_rating_variables.csv"
 RANDOM_STATE = 42
 
 # ----------------------------------------------------------------------------- policy and claims portfolio
@@ -20,7 +21,7 @@ RAW_PATH = PROJECT_ROOT / "data" / "raw" / "telematics" / "telematics_syn-032021
 
 FREQ_MODEL_PATH = MODELS_DIR / "pricing_models.joblib"
 TARIFF_CARD_PATH = MODELS_DIR / "telematics_tariff_card.json"
-METRICS_PATH = REPORTS_DIR / "pricing_metrics.json"
+METRICS_PATH = METRICS_DIR / "pricing_metrics.json"
 
 TEST_SIZE = 0.20         # share of policies held out in the random-split comparison
 VALID_SIZE = 0.20        # share of the training policies used for early stopping and the balance correction
@@ -113,9 +114,9 @@ RUSH_AM_HOURS, RUSH_PM_HOURS = (7, 8), (16, 17)       # 07:00-09:00 and 16:00-18
 BENCH_OPENML_ID = 41214
 BENCH_DIR = PROJECT_ROOT / "data" / "raw" / "fremtpl2"
 BENCH_PATH = BENCH_DIR / "freMTPL2freq.parquet"
-BENCH_METRICS_PATH = REPORTS_DIR / "benchmark_fremtpl2.json"
+BENCH_METRICS_PATH = METRICS_DIR / "benchmark_fremtpl2.json"
 BENCH_OOF_PATH = PROCESSED_DIR / "benchmark_oof_predictions.parquet"
-LITERATURE_METRICS_PATH = REPORTS_DIR / "literature_methods.json"
+LITERATURE_METRICS_PATH = METRICS_DIR / "literature_methods.json"
 
 # ----------------------------------------------------------------------------- regional benchmarks (closer to Indonesia)
 # Real policy-level data from CASdatasets (Dutang & Charpentier), pinned to one commit and checked by SHA-256:
@@ -129,4 +130,4 @@ CAS_URL = "https://raw.githubusercontent.com/dutangc/CASdatasets/{commit}/data/{
 REGIONAL_DIR = PROJECT_ROOT / "data" / "raw" / "regional"
 REGIONAL_SHA256 = {"swmotorcycle": "9f3bc75279e9dd6fac607d03e7fb052197142614067b996be1052c17a1f54d2d",
                    "sgautonb": "5fd69f20036b8f7706877ff73dd5093235410c3fe5eb750d75047eb779facba3"}
-REGIONAL_METRICS_PATH = REPORTS_DIR / "regional_benchmarks.json"
+REGIONAL_METRICS_PATH = METRICS_DIR / "regional_benchmarks.json"

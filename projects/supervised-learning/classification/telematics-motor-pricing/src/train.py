@@ -224,7 +224,7 @@ def run():
     res["relativities"] = MD.relativities(champ).round(4).reset_index(names="term").to_dict(orient="records")
     res["relativities_telematics_glm"] = MD.relativities(full["glm telematics"]).round(4).reset_index(
         names="term").to_dict(orient="records")
-    pf.to_csv(S.REPORTS_DIR / "pricing_cv_folds.csv", index=False)
+    pf.to_csv(S.METRICS_DIR / "pricing_cv_folds.csv", index=False)
     S.METRICS_PATH.write_text(json.dumps(res, indent=2, default=float))
     return res
 

@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir -r requirements-app.txt
 COPY src/ src/
 COPY app/ app/
 COPY models/telematics_tariff_card.json models/telematics_tariff_card.json
-COPY reports/sensor_driver_rating_variables.csv reports/sensor_driver_rating_variables.csv
+COPY reports/metrics/sensor_driver_rating_variables.csv reports/metrics/sensor_driver_rating_variables.csv
 
 EXPOSE 8501
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"

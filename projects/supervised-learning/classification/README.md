@@ -42,7 +42,7 @@ because the data and the decision were different.
 | **Decision layer** | Cost-optimal threshold (0.06) | Rating factor table, premium inside the OJK band, capped dislocation |
 | **Headline** | 61 of 68 failures caught (89.7 % recall), PR-AUC 0.905 | Gini **0.27 → 0.56** with telematics; riskiest decile ×60 the safest |
 | **Verdict** | Ready for a shadow-mode pilot | Method ready for a local pilot; refit on Indonesian claims before pricing |
-| **Deck** | [PDF](predictive-maintenance-classification/reports/executive_summary_deck.pdf) | [PDF](telematics-motor-pricing/reports/executive_summary_deck.pdf) |
+| **Deck** | [PDF](predictive-maintenance-classification/reports/executive_summary_deck.pdf) | [PDF](telematics-motor-pricing/reports/slides.pdf) |
 
 ---
 
