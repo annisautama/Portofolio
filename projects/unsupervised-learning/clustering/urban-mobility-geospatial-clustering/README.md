@@ -609,18 +609,6 @@ Therefore:
 
 ---
 
-## 👤 Author
-
-**Annisa Utama Berliana**
-
-Data Scientist / Machine Learning Enthusiast
-
-Focus areas:
-
-`Machine Learning` · `Geospatial Analytics` · `Unsupervised Learning` · `Data Products` · `Python`
-
----
-
 ## 📜 License
 
 This project is provided for educational and portfolio purposes.

@@ -418,8 +418,3 @@ Vergara, A., Vembu, S., Ayhan, T., Ryan, M. A., Homer, M. L., & Huerta, R. (2012
 compensation using classifier ensembles. *Sensors and Actuators B: Chemical*, 166-167, 320-329.
 
 Dataset licence: CC BY 4.0 (UCI).
-
-## Author
-
-**Annisa Utama Berliana**. Built as a machine learning portfolio project focused on high-dimensional representation
-learning and sensor intelligence.
