@@ -283,4 +283,4 @@ cited where they are used.
 
 ---
 
-**Annisa Utama Berliana** · `Actuarial Modelling` · `Machine Learning` · `Predictive Analytics` · `Explainable AI`
+Author: **Annisa Utama Berliana** · [GitHub](https://github.com/annisautama)
