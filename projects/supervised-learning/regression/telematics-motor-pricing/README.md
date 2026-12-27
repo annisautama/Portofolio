@@ -6,7 +6,6 @@
 ![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Challenger-02569B?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Tariff_Card-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-[![Code style: ruff](https://img.shields.io/badge/Code_style-PEP_8_%C2%B7_ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)](pyproject.toml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/annisautama/Portofolio/telematics-motor-pricing-tests.yml?branch=main&style=for-the-badge&logo=pytest&logoColor=white&label=Tests)](https://github.com/annisautama/Portofolio/actions/workflows/telematics-motor-pricing-tests.yml)
 
 ## The problem
@@ -241,8 +240,8 @@ python scripts/reproduce.py      # downloads and verifies the data, reruns every
 ```
 
 Then open the notebooks (`jupyter notebook`), the tariff card app (`streamlit run app/app.py`), or run the tests
-(`pytest`). The code follows PEP 8, checked with `ruff check . && ruff format --check .` (configuration in
-`pyproject.toml`; both checks also run in CI). On macOS, LightGBM needs OpenMP (`libomp`).
+(`pytest`). Lint and format checks: `ruff check . && ruff format --check .` (also run in CI). On macOS, LightGBM
+needs OpenMP (`libomp`).
 
 ```text
 telematics-motor-pricing/
