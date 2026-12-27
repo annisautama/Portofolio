@@ -28,17 +28,19 @@ What this costs the insurer:
 - **Claims cannot be prevented.** The insurer does not know who needs help to drive more safely.
 
 **The solution.** Add driving data (kilometres, time of day, harsh braking) so that Andi and Budi can be told apart. The
-model's ability to rank claim risk (Gini) rises from **0.27 to 0.55**.
+model's ability to rank drivers from safe to risky (Gini: 0 = random, 1 = perfect) rises from **0.27 to 0.55** when the
+kilometres actually driven are priced as they happen (**pay-per-km**). For a premium fixed upfront the gain is much
+smaller: **0.29**.
 
-**But not mainly through price.** Under the OJK tariff band the premium can move only about **±3.8 %**, so Andi and
-Budi still pay similar premiums. The project therefore puts the risk information to work elsewhere: **keeping the safe
+**But not mainly through price.** Under the OJK tariff band the premium can move on average **±3.8 %**, at most
+**±4.7 %**, so Andi and Budi still pay similar premiums. The project therefore puts the risk information to work elsewhere: **keeping the safe
 customers**, **coaching risky drivers**, and **renewal review and deductibles**.
 
 <p align="center"><img src="reports/figures/00_overview.png" width="100%"></p>
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 15 slides)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
+| 📊 [Business briefing (PDF, 11 slides + appendix)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
 | 🧪 [Notebooks 01-12](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
@@ -54,7 +56,7 @@ customers**, **coaching risky drivers**, and **renewal review and deductibles**.
    explainable factor by factor; machine learning is the challenger that checks what the GLM misses.
 5. **Validation designed around the data's weakness.** The portfolio was generated with SMOTE, so a random split leaks
    near-copies into the test set; every model is scored on cluster-grouped folds and rechecked on real claims.
-6. **Value under the real constraint.** The band limits the price to ±3.8 %, so the value is measured where it can
+6. **Value under the real constraint.** The band limits the price to ±4.7 % at most, so the value is measured where it can
    arise: selection, prevention, underwriting.
 7. **A next step that needs no leap of faith.** A 4-month diagnostic on the insurer's own data, before any device.
 
@@ -78,7 +80,7 @@ deployable**.
 
 ## What the data reveals
 
-### 1 · Driving data doubles risk ranking. The algorithm hardly matters.
+### 1 · Priced per km, driving data doubles risk ranking. The algorithm hardly matters.
 
 <p align="center"><img src="reports/figures/05_gini_by_data_layer.png" width="60%"></p>
 
@@ -116,7 +118,7 @@ deployable**.
   events at the same risk, so **thresholds and relativities must be set on Indonesian traffic**, not copied.
 - About 15,000 km of driving are needed to know a driver's rate within ±25 %: score new customers after 3-6 months.
 
-### 4 · It holds on 678,013 real policies
+### 4 · The method works on 678,013 real policies
 
 <p align="center"><img src="reports/figures/16_benchmark_real_claims.png" width="85%"></p>
 
@@ -147,7 +149,7 @@ deployable**.
 | **Prevent losses** | Coaching that cuts harsh events by 20 % in the riskiest fifth ≈ **Rp 23 billion** less claims per Rp 1 trillion of premium (scenario) |
 | **Underwrite** | Renewal review of the riskiest decile, deductibles, rewards outside the price, pay-per-km cover |
 
-The band lets the premium move only **±3.8 %**, so pricing alone barely changes the 4 % to 114 % spread in claims ratio.
+The band lets the premium move at most **±4.7 %** (±3.8 % on average for the safest and riskiest fifths), so pricing alone barely changes the 4 % to 114 % spread in claims ratio.
 
 ## What is real, and what is a scenario
 
