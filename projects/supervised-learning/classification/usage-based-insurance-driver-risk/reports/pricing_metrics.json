@@ -1,0 +1,412 @@
+{
+  "data": {
+    "policies": 100000,
+    "clusters": 1000,
+    "folds": 5,
+    "claim_frequency_per_year": 0.05224100223275282,
+    "policies_with_claim": 4272,
+    "claims": 4494,
+    "claims_without_amount": 408,
+    "event_rate_capped": 140
+  },
+  "evaluation_design": {
+    "random split": {
+      "knn5_auc": 0.8432137762554766,
+      "glm telematics": {
+        "poisson_deviance": 0.27405933115203235,
+        "gini": 0.5467738262240452,
+        "predicted_over_observed": 0.960808170463021
+      },
+      "gbm + behaviour (PHYD)": {
+        "poisson_deviance": 0.2389412733520315,
+        "gini": 0.6746208608664368,
+        "predicted_over_observed": 0.968041171529746
+      }
+    },
+    "cluster-grouped split": {
+      "knn5_auc": 0.6284267203103694,
+      "glm telematics": {
+        "poisson_deviance": 0.2669680750914357,
+        "gini": 0.5431660387858114,
+        "predicted_over_observed": 1.0656189974765873
+      },
+      "gbm + behaviour (PHYD)": {
+        "poisson_deviance": 0.25973394862393756,
+        "gini": 0.5759454587817998,
+        "predicted_over_observed": 1.0577507217227056
+      }
+    }
+  },
+  "frequency_cv": {
+    "glm traditional": {
+      "poisson_deviance_mean": 0.31222148870846345,
+      "poisson_deviance_std": 0.010873044746239994,
+      "gini_mean": 0.2654715910676768,
+      "gini_std": 0.023748021153589236,
+      "predicted_over_observed_mean": 1.004263769093034,
+      "predicted_over_observed_std": 0.07994235513685598,
+      "trees_median": null
+    },
+    "glm telematics": {
+      "poisson_deviance_mean": 0.27116730917584747,
+      "poisson_deviance_std": 0.010753216563837011,
+      "gini_mean": 0.5579993246765808,
+      "gini_std": 0.021650904817444135,
+      "predicted_over_observed_mean": 1.0022683756840733,
+      "predicted_over_observed_std": 0.04669547722849419,
+      "trees_median": null
+    },
+    "gbm traditional": {
+      "poisson_deviance_mean": 0.3140460826777267,
+      "poisson_deviance_std": 0.011822687449111653,
+      "gini_mean": 0.2536948850754599,
+      "gini_std": 0.03620623571324527,
+      "predicted_over_observed_mean": 1.003022749444305,
+      "predicted_over_observed_std": 0.11325146353829299,
+      "trees_median": 238
+    },
+    "gbm + usage (PAYD)": {
+      "poisson_deviance_mean": 0.275576535657991,
+      "poisson_deviance_std": 0.011593975272943076,
+      "gini_mean": 0.5407259335701401,
+      "gini_std": 0.01329160036563137,
+      "predicted_over_observed_mean": 1.0066927145565934,
+      "predicted_over_observed_std": 0.07641341784414353,
+      "trees_median": 428
+    },
+    "gbm + behaviour (PHYD)": {
+      "poisson_deviance_mean": 0.26385932298976067,
+      "poisson_deviance_std": 0.010436052259126192,
+      "gini_mean": 0.581303414727549,
+      "gini_std": 0.014144795425605799,
+      "predicted_over_observed_mean": 1.0165595686772828,
+      "predicted_over_observed_std": 0.05087650138213956,
+      "trees_median": 548
+    },
+    "gbm + behaviour, no gender": {
+      "poisson_deviance_mean": 0.26334148401771357,
+      "poisson_deviance_std": 0.010641309244013072,
+      "gini_mean": 0.5837790051824059,
+      "gini_std": 0.014203726875925322,
+      "predicted_over_observed_mean": 1.0184754749299691,
+      "predicted_over_observed_std": 0.048629292320026954,
+      "trees_median": 570
+    },
+    "gbm indonesia-feasible": {
+      "poisson_deviance_mean": 0.26724082634482926,
+      "poisson_deviance_std": 0.009693999231020637,
+      "gini_mean": 0.5687763012555906,
+      "gini_std": 0.012590571350066108,
+      "predicted_over_observed_mean": 1.0102281546192415,
+      "predicted_over_observed_std": 0.046629025809116285,
+      "trees_median": 511
+    },
+    "boosted glm": {
+      "poisson_deviance_mean": 0.2638654622376072,
+      "poisson_deviance_std": 0.010555050640509541,
+      "gini_mean": 0.5839059796795566,
+      "gini_std": 0.015533362475856089,
+      "predicted_over_observed_mean": 1.0228983317076648,
+      "predicted_over_observed_std": 0.06106112564366499,
+      "trees_median": 549
+    }
+  },
+  "final_frequency_model": "gbm + behaviour, no gender",
+  "frequency_bootstrap": {
+    "telematics glm vs traditional glm": {
+      "diff": 0.29274082980426835,
+      "ci_low": 0.2628408452412053,
+      "ci_high": 0.3232393369480939,
+      "share_positive": 1.0
+    },
+    "gbm + behaviour, no gender vs traditional glm": {
+      "diff": 0.3181099740636902,
+      "ci_low": 0.287505448457893,
+      "ci_high": 0.34413794985207646,
+      "share_positive": 1.0
+    },
+    "gbm + behaviour, no gender vs telematics glm": {
+      "diff": 0.025369144259421827,
+      "ci_low": 0.014223070869918916,
+      "ci_high": 0.0361680145209398,
+      "share_positive": 1.0
+    },
+    "gbm no gender vs gbm with gender": {
+      "diff": 0.002347077990794255,
+      "ci_low": -0.00013205112829436092,
+      "ci_high": 0.004604591703449384,
+      "share_positive": 0.9633333333333334
+    },
+    "indonesia-feasible vs full": {
+      "diff": -0.012587739649690066,
+      "ci_low": -0.01776979427868891,
+      "ci_high": -0.007192711364611951,
+      "share_positive": 0.0
+    }
+  },
+  "severity_cv": {
+    "claims_policies": 3864,
+    "null": 1.3984968794399661,
+    "gamma glm traditional": 1.3083529399250464,
+    "gbm gamma all features": 1.2648412911744806
+  },
+  "pure_premium_cv": {
+    "severity_model": "sev_gbm",
+    "gini_traditional": 0.4320627951940231,
+    "gini_final": 0.6261608732208914,
+    "bootstrap_final_minus_traditional": {
+      "diff": 0.19409807802686835,
+      "ci_low": 0.14996605196827362,
+      "ci_high": 0.23645734770370117,
+      "share_positive": 1.0
+    }
+  },
+  "gender_lr_test": {
+    "traditional": {
+      "lr_stat": 0.22590185969602317,
+      "df": 1,
+      "p_value": 0.6345793294078437
+    },
+    "telematics": {
+      "lr_stat": 0.7226250837484258,
+      "df": 1,
+      "p_value": 0.3952841817754035
+    }
+  },
+  "indonesia": {
+    "ojk_band": [
+      0.0382,
+      0.042
+    ],
+    "sum_insured_idr": 200000000,
+    "claims_ratio": 0.39900779588944013,
+    "flat_lr_by_quintile": [
+      0.0486,
+      0.0913,
+      0.2031,
+      0.2744,
+      1.2378
+    ],
+    "within_band_lr_by_quintile": [
+      0.0506,
+      0.0931,
+      0.2031,
+      0.2693,
+      1.1925
+    ],
+    "within_band_premium_change": [
+      -0.0379,
+      -0.0189,
+      0.0001,
+      0.0191,
+      0.038
+    ],
+    "adverse_selection": [
+      {
+        "switch_rate": 0.1,
+        "policies_moved": 5149,
+        "telematics_lr": 0.0859,
+        "incumbent_lr_before": 0.399,
+        "incumbent_lr_after": 0.415
+      },
+      {
+        "switch_rate": 0.25,
+        "policies_moved": 12437,
+        "telematics_lr": 0.0658,
+        "incumbent_lr_before": 0.399,
+        "incumbent_lr_after": 0.4432
+      },
+      {
+        "switch_rate": 0.5,
+        "policies_moved": 24935,
+        "telematics_lr": 0.0965,
+        "incumbent_lr_before": 0.399,
+        "incumbent_lr_after": 0.4917
+      }
+    ],
+    "coaching_what_if": {
+      "10%": {
+        "portfolio_claim_reduction": 0.02445476078369646,
+        "rupiah_per_1T_premium": 9757640199.306242
+      },
+      "20%": {
+        "portfolio_claim_reduction": 0.05004868647856198,
+        "rupiah_per_1T_premium": 19969816078.972637
+      },
+      "30%": {
+        "portfolio_claim_reduction": 0.07697294829540191,
+        "rupiah_per_1T_premium": 30712806442.460155
+      }
+    }
+  },
+  "relativities": [
+    {
+      "term": "C(insured_sex)[T.Male]",
+      "coef": 0.0259,
+      "relativity": 1.0262,
+      "ci_low": 0.9667,
+      "ci_high": 1.0894,
+      "p_value": 0.3954
+    },
+    {
+      "term": "C(marital)[T.Single]",
+      "coef": 0.0,
+      "relativity": 1.0,
+      "ci_low": 0.9349,
+      "ci_high": 1.0696,
+      "p_value": 0.9998
+    },
+    {
+      "term": "C(car_use)[T.Commute]",
+      "coef": -0.04,
+      "relativity": 0.9608,
+      "ci_low": 0.8278,
+      "ci_high": 1.1153,
+      "p_value": 0.5993
+    },
+    {
+      "term": "C(car_use)[T.Farmer]",
+      "coef": -0.3576,
+      "relativity": 0.6993,
+      "ci_low": 0.444,
+      "ci_high": 1.1015,
+      "p_value": 0.1229
+    },
+    {
+      "term": "C(car_use)[T.Private]",
+      "coef": 0.0,
+      "relativity": 1.0,
+      "ci_low": 0.8524,
+      "ci_high": 1.1732,
+      "p_value": 0.9997
+    },
+    {
+      "term": "C(region)[T.Urban]",
+      "coef": 0.1333,
+      "relativity": 1.1426,
+      "ci_low": 1.0526,
+      "ci_high": 1.2403,
+      "p_value": 0.0014
+    },
+    {
+      "term": "age_band[T.16-25]",
+      "coef": 0.2838,
+      "relativity": 1.3281,
+      "ci_low": 1.1555,
+      "ci_high": 1.5265,
+      "p_value": 0.0001
+    },
+    {
+      "term": "age_band[T.26-35]",
+      "coef": -0.0647,
+      "relativity": 0.9374,
+      "ci_low": 0.8568,
+      "ci_high": 1.0255,
+      "p_value": 0.1585
+    },
+    {
+      "term": "age_band[T.51-65]",
+      "coef": 0.1646,
+      "relativity": 1.179,
+      "ci_low": 1.0823,
+      "ci_high": 1.2843,
+      "p_value": 0.0002
+    },
+    {
+      "term": "age_band[T.66+]",
+      "coef": 0.2221,
+      "relativity": 1.2487,
+      "ci_low": 1.092,
+      "ci_high": 1.4278,
+      "p_value": 0.0012
+    },
+    {
+      "term": "car_age",
+      "coef": -0.0588,
+      "relativity": 0.9429,
+      "ci_low": 0.935,
+      "ci_high": 0.9508,
+      "p_value": 0.0
+    },
+    {
+      "term": "credit_score",
+      "coef": -0.0025,
+      "relativity": 0.9975,
+      "ci_low": 0.9971,
+      "ci_high": 0.9978,
+      "p_value": 0.0
+    },
+    {
+      "term": "log_annual_miles_drive",
+      "coef": 0.0558,
+      "relativity": 1.0574,
+      "ci_low": 0.9705,
+      "ci_high": 1.152,
+      "p_value": 0.2019
+    },
+    {
+      "term": "years_noclaims",
+      "coef": -0.0029,
+      "relativity": 0.9971,
+      "ci_low": 0.9939,
+      "ci_high": 1.0004,
+      "p_value": 0.082
+    },
+    {
+      "term": "log_total_miles_driven",
+      "coef": 0.7279,
+      "relativity": 2.0707,
+      "ci_low": 1.9487,
+      "ci_high": 2.2004,
+      "p_value": 0.0
+    },
+    {
+      "term": "annual_pct_driven",
+      "coef": 0.9096,
+      "relativity": 2.4832,
+      "ci_low": 2.1003,
+      "ci_high": 2.936,
+      "p_value": 0.0
+    },
+    {
+      "term": "pct_drive_rush_am",
+      "coef": -2.0826,
+      "relativity": 0.1246,
+      "ci_low": 0.0778,
+      "ci_high": 0.1996,
+      "p_value": 0.0
+    },
+    {
+      "term": "pct_drive_rush_pm",
+      "coef": 0.7697,
+      "relativity": 2.1592,
+      "ci_low": 1.2616,
+      "ci_high": 3.6954,
+      "p_value": 0.005
+    },
+    {
+      "term": "pct_drive_wkend",
+      "coef": -2.7438,
+      "relativity": 0.0643,
+      "ci_low": 0.0393,
+      "ci_high": 0.1052,
+      "p_value": 0.0
+    },
+    {
+      "term": "log_brake_08miles",
+      "coef": 0.4184,
+      "relativity": 1.5195,
+      "ci_low": 1.4499,
+      "ci_high": 1.5924,
+      "p_value": 0.0
+    },
+    {
+      "term": "log_accel_08miles",
+      "coef": 0.1256,
+      "relativity": 1.1338,
+      "ci_low": 1.0923,
+      "ci_high": 1.177,
+      "p_value": 0.0
+    }
+  ]
+}

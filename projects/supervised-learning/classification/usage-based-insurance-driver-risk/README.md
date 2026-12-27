@@ -1,21 +1,196 @@
-# Usage-Based Insurance Driver Risk
+# Usage-Based Insurance: From Driving Behaviour to Claims-Based Pricing
 
-### Telematics-Based Driver Risk Classification for Usage-Based Insurance
+### Telematics risk models for motor insurance, evaluated like an actuary would and translated to Indonesia's OJK tariff rules
 
-An end-to-end supervised machine learning project that transforms
-driving behavior and contextual telematics data into driver risk
-classification for Usage-Based Insurance (UBI) decision support.
+An end-to-end machine learning project in two parts:
+
+* **Part 2 (claims-based pricing, the main study).** On **100,000 insurance policies with claims**, does telematics
+  predict claims better than the rating factors insurers already use? How much is it worth for an Indonesian motor insurer
+  whose prices are bound by OJK? It replicates three published actuarial studies.
+* **Part 1 (driving-risk scoring).** It scores every second of driving on the POLIDriving dataset into a trip risk tier.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Statsmodels](https://img.shields.io/badge/Statsmodels-Poisson_GLM-4051B5?style=for-the-badge)
+![LightGBM](https://img.shields.io/badge/LightGBM-Poisson_%7C_Gamma-02569B?style=for-the-badge)
 ![CatBoost](https://img.shields.io/badge/CatBoost-Gradient_Boosting-FFCC00?style=for-the-badge)
-![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-Machine_Learning-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
 ![SHAP](https://img.shields.io/badge/SHAP-Explainable_AI-FF6B35?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-13_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Pytest-23_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
 ---
 
-## Key Results (leave-one-trip-out: every trip is scored by a model that never saw it)
+## ⚡ Key Results (Part 2: 100,000 policies, 5-fold cross-validation grouped by cluster)
+
+| Result | Value |
+|---|---:|
+| Risk-ranking power (Gini of claim frequency), traditional rating factors | **0.27** |
+| Same GLM + telematics (usage + near-miss events) | **0.56** (+0.29, 95 % CI 0.26 to 0.32) |
+| Machine learning on top of that (LightGBM, no gender) | **0.58** (+0.025 over the telematics GLM) |
+| Claim frequency, riskiest 10 % vs safest 10 % of drivers | **×53** |
+| Doubling harsh braking (≥ 13 km/h per second) | **×1.34** expected claims |
+| Gender needed? / credit score needed? | **No** (LR test p = 0.40) / almost not (−0.013 Gini without it) |
+| Pure premium (frequency × severity), Gini on claim amounts | 0.43 → **0.63** |
+| Indonesia: claims ratio of the riskiest 20 % under one flat tariff | **124 %** (safest 20 %: 5 %) |
+| Indonesia: coaching what-if, harsh events −20 % in the riskiest quintile | claims **−5.0 %** ≈ **Rp 20 billion** per Rp 1 trillion of premium |
+
+**The headline:** telematics **doubles** an insurer's ability to rank claim risk, and most of the gain comes from the data,
+not the algorithm. In Indonesia the OJK tariff band leaves only ±3.8 % of price room, so the value has to come from
+**risk selection, loss prevention and underwriting**. An insurer without telematics data becomes the one that keeps the
+risky drivers.
+
+📊 Executive presentation (Bahasa Indonesia): [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
+
+📄 Reports: [Ringkasan Eksekutif (Bahasa Indonesia)](reports/ringkasan_eksekutif.md) · [Executive Summary (English)](reports/executive_summary.md) · [Model Card](reports/model_card.md)
+
+---
+
+## 🇮🇩 For Indonesian Motor Insurers
+
+| Your question | What this project shows |
+|---|---|
+| *Is telematics worth it if OJK fixes our price band?* | Pricing alone moves premiums by at most ±3.8 % and barely changes the claims ratio of the riskiest drivers (124 % → 119 %). The value lies elsewhere. |
+| *What happens if a competitor uses it and we do not?* | If half of the safe drivers move to a telematics competitor, our claims ratio rises from 40 % to **49 %** (adverse selection). |
+| *Can we reduce claims rather than reprice them?* | Coaching the riskiest 20 % to cut harsh braking and acceleration by 20 % is worth about **Rp 20 billion per year per Rp 1 trillion** of motor premium (a scenario to be tested in a pilot). |
+| *We have no credit bureau score. Does it still work?* | Yes: without a credit score the model loses only 0.013 Gini. Telematics carries most of that information. |
+| *Can actuaries and OJK read the model?* | The production tariff is a **Poisson GLM tariff card**: every factor is a multiplicative relativity with a confidence interval. |
+| *How do we start?* | A 6-12 month **smartphone telematics pilot** with explicit consent under **UU PDP No. 27/2022**, randomised coaching, and a GLM refitted on local claims ([notebook 18](notebooks/18_indonesia_business_case.ipynb)). |
+
+<p align="center"><img src="reports/figures/22_cross_subsidy_quintiles.png" width="48%"> <img src="reports/figures/24_adverse_selection.png" width="48%"></p>
+
+The interactive **tariff card** in the Streamlit app takes a policy and a year of driving (in km), and returns expected
+claims, the risk percentile, the rate inside the OJK band and the annual premium in Rupiah. It also includes a coaching what-if.
+
+---
+
+# Part 2 · Claims-Based Telematics Pricing
+
+## Research question and the papers behind it
+
+> *Does telematics improve claim-frequency prediction beyond traditional rating factors, by how much, with which
+> model, and what is that worth under Indonesia's regulated tariffs?*
+
+| Paper | What it found | What this project does with it |
+|---|---|---|
+| **So, Boucher & Valdez (2021)**, *Risks* 9(4):58 | Released a synthetic portfolio of 100,000 policies generated from a real Canadian usage-based insurance portfolio | The dataset (downloaded from the authors' page, SHA-256 verified) |
+| **Verbelen, Antonio & Claeskens (2018)**, *JRSS Series C* 67(5) | Telematics improves claim-frequency models and makes gender unnecessary as a rating factor | Traditional vs telematics GLM; likelihood-ratio test for gender |
+| **Guillen, Nielsen & Pérez-Marín (2021)**, *Journal of Risk and Insurance* 88(3) | Near-miss events (harsh braking and acceleration) priced inside a Poisson model | Transparent near-miss tariff card |
+| **Gao, Wang & Wüthrich (2021)**, *Machine Learning* | Boosting Poisson regression with telematics; classical + telematics is the strongest | LightGBM Poisson and a GLM boosted by LightGBM |
+| **Duval, Boucher & Pigeon (2024)**, *ASTIN Bulletin* 54 | Combined actuarial neural networks (CANN) beat log-linear telematics models | The boosted-GLM design (trees learn only what the GLM misses) |
+
+## Dataset
+
+| Property | Value |
+|---|---:|
+| Policies / policy-years | 100,000 / 86,024 |
+| Claims / policies with a claim | 4,494 / 4,272 |
+| Claim frequency | 0.0522 per policy-year |
+| Traditional rating factors | 10 (age, gender, marital status, car age, car use, credit score, region, territory, declared mileage, years without claims) |
+| Usage (pay-as-you-drive) | 16 (measured mileage, share of days driven, day-of-week mix, rush hours, long trips) |
+| Behaviour (pay-how-you-drive) | 22 (harsh accelerations and brakes per 1,000 miles at 6-14 mph/s, turn intensity) |
+
+**Data quality:** 408 policies have a claim count but no amount (kept for frequency, excluded from severity).
+140 very-low-mileage policies hit a ceiling of 621 events per 1,000 miles; heavy tails are log-transformed.
+
+## The evaluation trap in synthetic insurance data
+
+The portfolio was generated with **SMOTE**, which interpolates new records between real ones. As a result, **72 % of
+claimants have another claimant as their nearest neighbour**, against a 4.3 % base rate. With a random split, a test
+claimant's synthetic "sibling" sits in the training set, and flexible models can recognise it.
+
+<p align="center"><img src="reports/figures/14_smote_neighbourhoods.png" width="80%"></p>
+
+**Design decision:** every result uses **5-fold cross-validation grouped by 1,000 feature-space clusters** (K-Means,
+no labels). A cluster is never split. A nearest-neighbour lookup then "predicts" claims with AUC 0.63 instead of 0.84.
+
+| Same test policies | Telematics GLM, Gini | LightGBM, Gini |
+|---|---:|---:|
+| Random split | 0.547 | 0.675 |
+| **Cluster-grouped split** | **0.543** | **0.576** |
+
+A random split would have made machine learning look far better than the GLM. Kept honest, the gap is small, and the GLM is
+almost unaffected by the artefact.
+
+## Models and results
+
+Frequency models use a **Poisson** loss with **log(exposure) as offset**. LightGBM models early-stop on a cluster-grouped
+validation split and are rescaled on it so that predicted claims equal observed claims (the actuarial *balance property*).
+
+| Model (out-of-fold, mean ± sd over 5 folds) | Poisson deviance ↓ | Gini ↑ | Predicted / observed |
+|---|---:|---:|---:|
+| Poisson GLM · traditional factors (actuarial baseline) | 0.3122 ± 0.0109 | 0.265 ± 0.024 | 1.00 |
+| LightGBM · traditional factors | 0.3140 ± 0.0118 | 0.254 ± 0.036 | 1.00 |
+| LightGBM · + usage (pay-as-you-drive) | 0.2756 ± 0.0116 | 0.541 ± 0.013 | 1.01 |
+| Poisson GLM · traditional + usage + near-miss (tariff card) | 0.2712 ± 0.0108 | 0.558 ± 0.022 | 1.00 |
+| LightGBM · + behaviour (pay-how-you-drive) | 0.2639 ± 0.0104 | 0.581 ± 0.014 | 1.02 |
+| **LightGBM · + behaviour, no gender** ✅ final | 0.2633 ± 0.0106 | 0.584 ± 0.014 | 1.02 |
+| LightGBM · Indonesia-feasible (no credit score) | 0.2672 ± 0.0097 | 0.569 ± 0.013 | 1.01 |
+| Boosted GLM (LightGBM on top of the telematics GLM) | 0.2639 ± 0.0106 | 0.584 ± 0.016 | 1.02 |
+
+<p align="center"><img src="reports/figures/16_gini_by_data_layer.png" width="48%"> <img src="reports/figures/17_lorenz_curves.png" width="40%"></p>
+
+**Findings**
+
+1. **The data beats the algorithm.** Telematics adds +0.29 Gini to the same GLM. Gradient boosting adds
+   +0.025 on top (cluster-bootstrap CI 0.014 to 0.036). Without telematics, LightGBM is not better than the GLM.
+2. **Usage (pay-as-you-drive) delivers most of the gain**; near-miss behaviour adds a significant further step.
+3. **Gender is not needed**, with or without telematics (p = 0.63 and 0.40; removing it from LightGBM changes Gini by
+   +0.002). The final model is the one without gender.
+4. **The model is calibrated** in every decile (observed / expected 0.89 to 1.11), and the riskiest decile has ×53 the
+   claim frequency of the safest.
+
+<p align="center"><img src="reports/figures/19_calibration_deciles.png" width="48%"> <img src="reports/figures/20_double_lift.png" width="48%"></p>
+
+The double-lift chart shows the traditional tariff is flat where the telematics model sees a 0.1× to 3.2× range in observed frequency.
+
+## Near-miss tariff card (transparent GLM)
+
+| Telematics factor | Relativity | Read as |
+|---|---:|---|
+| Harsh braking ≥ 13 km/h/s, log(1 + per 1,000 miles) | 1.52 | doubling harsh braking → ×1.34 claims |
+| Harsh acceleration, log(1 + per 1,000 miles) | 1.13 | doubling → ×1.09 |
+| Measured mileage, log(1 + miles) | 2.07 | doubling mileage → ×1.66 (less than proportional) |
+| Share of days driven (0-1) | 2.48 | daily users vs occasional users |
+| Share of driving at weekends / morning rush | 0.06 / 0.12 | per 100 % share; these replace part of the mileage effect |
+
+<p align="center"><img src="reports/figures/18_harsh_braking_dose_response.png" width="60%"></p>
+
+## Severity and pure premium
+
+Claim **cost** is much harder to predict than claim **count**: gamma deviance improves from 1.40 (no model) to
+1.31 (gamma GLM) and 1.26 (LightGBM). The pure premium (frequency × severity) still ranks claim *amounts*
+far better than the traditional tariff: Gini 0.43 → 0.63 (CI of the difference 0.15 to 0.24).
+
+## Indonesia business case
+
+Assumptions are stated in [notebook 18](notebooks/18_indonesia_business_case.ipynb):
+* OJK band example 3.82-4.20 % (SEOJK 6/SEOJK.05/2017; verify per category and *wilayah*)
+* sum insured Rp 200 million
+* losses rescaled so a flat mid-band tariff gives the motor line's ≈ 40 % claims ratio (AAUI, Q3 2025 YTD)
+* only relative risk differences are taken from the synthetic Canadian portfolio
+
+| Quintile of telematics risk | 1 (safest) | 2 | 3 | 4 | 5 (riskiest) |
+|---|---:|---:|---:|---:|---:|
+| Claims ratio, flat tariff | 5 % | 9 % | 20 % | 27 % | 124 % |
+| Claims ratio, priced inside the OJK band | 5 % | 9 % | 20 % | 27 % | 119 % |
+| Premium change inside the band | -3.8 % | -1.9 % | +0.0 % | +1.9 % | +3.8 % |
+
+<p align="center"><img src="reports/figures/23_within_band_pricing.png" width="60%"></p>
+
+| Safe drivers switching to a telematics competitor | 10 % | 25 % | 50 % |
+|---|---:|---:|---:|
+| Claims ratio of the insurer **without** telematics (from 40 %) | 41.5 % | 44.3 % | 49.2 % |
+| Claims ratio of the telematics insurer's new book | 8.6 % | 6.6 % | 9.7 % |
+
+| Coaching what-if (riskiest 20 % cut harsh events by) | 10 % | 20 % | 30 % |
+|---|---:|---:|---:|
+| Portfolio claims | −2.4 % | −5.0 % | −7.7 % |
+| Claims saved per Rp 1 trillion of motor premium | Rp 10 billion | Rp 20 billion | Rp 31 billion |
+
+---
+
+# Part 1 · Second-by-Second Driving Risk (POLIDriving)
+
+## Part 1 results (leave-one-trip-out: every trip is scored by a model that never saw it)
 
 | Result | Value |
 |---|---:|
@@ -31,11 +206,6 @@ reliable at assigning the exact Very High class, for a reason we can show in the
 
 All numbers come from the executed notebooks and [`reports/final_metrics.json`](reports/final_metrics.json).
 
-📊 Executive presentation: [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
-
-📄 Business report: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
-
----
 
 ## Five decisions that shaped this project
 
@@ -48,6 +218,7 @@ All numbers come from the executed notebooks and [`reports/final_metrics.json`](
 | 5 | **Cost-aware decision rule** for safety use | Cuts under-estimated elevated-risk seconds from 79 % to 54 % |
 
 ---
+
 
 ## Business Problem
 
@@ -452,6 +623,9 @@ streamlit run app/app.py
 
 ---
 
+
+---
+
 ## Project Structure
 
 ```text
@@ -459,40 +633,38 @@ usage-based-insurance-driver-risk/
 ├── README.md
 ├── requirements.txt · requirements-app.txt · setup.py
 ├── Dockerfile · docker-compose.yml
-├── data/README.md                 # source + download instructions (raw data not redistributed)
-├── scripts/download_data.py       # fetches POLIDriving at a pinned commit
+├── data/README.md                 # both sources + download instructions (raw data not redistributed)
+├── scripts/download_data.py       # POLIDriving (pinned commit) + telematics portfolio (SHA-256 checked)
 ├── notebooks/
-│   ├── 01_data_ingestion
-│   ├── 02_data_quality
-│   ├── 03_eda_driver_behavior
-│   ├── 04_feature_engineering
-│   ├── 05_temporal_dataset
-│   ├── 06_baseline_models
-│   ├── 07_model_comparison
-│   ├── 08_hyperparameter_tuning
-│   ├── 09_probability_calibration
-│   ├── 10_threshold_risk_segmentation
-│   ├── 11_model_explainability
-│   └── 12_final_evaluation
+│   ├── 01-12                      # Part 1: ingestion ... final evaluation (POLIDriving)
+│   ├── 13_claims_data_and_quality
+│   ├── 14_actuarial_glm_baseline
+│   ├── 15_value_of_telematics
+│   ├── 16_near_miss_tariff
+│   ├── 17_ml_calibration_severity
+│   └── 18_indonesia_business_case
 ├── src/
-│   ├── config.py           # source pin, features, risk classes, cost matrix
-│   ├── data_loader.py      # download, trip assembly, duplicate detection, validation
-│   ├── features.py         # causal telematics features
-│   ├── preprocessing.py    # leave-one-trip-out splitter
-│   ├── models.py           # 8 model families
-│   ├── train.py            # comparison, tuning, calibration tests, final fit
-│   ├── evaluate.py         # multiclass, ordinal and trip-level metrics
-│   ├── risk.py             # cost-aware decisions and UBI tiers
-│   └── predict.py          # risk card API used by the app
+│   ├── config.py · data_loader.py · features.py · preprocessing.py · models.py
+│   ├── train.py · evaluate.py · risk.py · predict.py        # Part 1
+│   └── claims/                                               # Part 2
+│       ├── settings.py       # feature groups, GLM formulas, OJK band, market context
+│       ├── data.py           # download + checksum, quality flags, cluster-grouped folds
+│       ├── features.py       # log transforms, age bands, exposure offset
+│       ├── models.py         # Poisson / gamma GLMs, LightGBM with offset + balance, boosted GLM
+│       ├── metrics.py        # Poisson deviance, Lorenz / Gini, cluster bootstrap, calibration, double lift
+│       ├── tariff.py         # GLM exported as a JSON tariff card
+│       ├── pricing_id.py     # OJK band, cross-subsidy, adverse selection, Rupiah impact
+│       └── train.py          # the whole study: python -m src.claims.train
 ├── models/
-│   ├── tuned_catboost.joblib
-│   └── final_model.joblib
+│   ├── final_model.joblib · tuned_catboost.joblib           # Part 1
+│   ├── claims_frequency.joblib                              # Part 2 (GLMs, final LightGBM, severity)
+│   └── telematics_tariff_card.json                          # Part 2 tariff card used by the app
 ├── reports/
-│   ├── executive_summary.md · executive_summary_deck.pptx · executive_summary_deck.pdf
-│   ├── model_card.md · final_metrics.json · model_comparison.csv · ...
-│   └── figures/            # 13 figures
-├── app/app.py              # Streamlit risk card
-└── tests/                  # 13 pytest tests (causality, decisions, prediction contract)
+│   ├── ringkasan_eksekutif.md · executive_summary.md · executive_summary_deck.pptx / .pdf
+│   ├── model_card.md · final_metrics.json · pricing_metrics.json · pricing_cv_folds.csv
+│   └── figures/            # 24 figures
+├── app/app.py              # Streamlit: trip risk card + telematics tariff card
+└── tests/                  # 23 pytest tests
 ```
 
 ---
@@ -509,34 +681,45 @@ python scripts/download_data.py
 
 | Task | Command |
 |---|---|
-| Re-train headless | `python -m src.train` |
-| Explore the notebooks | `jupyter notebook` (run 01 → 12) |
+| Part 2 study (cross-validation, models, metrics; about 4 minutes) | `python -m src.claims.train` |
+| Part 1 re-train | `python -m src.train` |
+| Explore the notebooks | `jupyter notebook` (Part 1: 01 → 12, Part 2: 13 → 18 after the Part 2 study) |
 | Launch the app | `streamlit run app/app.py` |
 | Run tests | `pytest` |
 | Docker | `docker compose up --build` → http://localhost:8501 |
 
 > `models/final_model.joblib` was saved with scikit-learn 1.9.1 and CatBoost 1.2.10, which `requirements-app.txt`
-> pins. With other versions, re-train with `python -m src.train`.
+> pins. With other versions, re-train with `python -m src.train`. On macOS, LightGBM needs OpenMP (`libomp`).
 
 ---
 
 ## Limitations
 
-- **4 labeled trips, 3 real drivers.** Every conclusion is drawn from a very small number of independent units.
-- **The Very High class is 97 % synthetic.** Very High recall on unseen trips is near zero.
-- **Labels are semi-supervised proxies of accident risk**, not insurance claims or crashes.
-- **Probabilities are not calibrated for pricing.** Use them for ranking and tiering only.
-- **Heart rate and weather drive predictions**, which raises privacy and fairness questions for pricing.
-- Data from one city (Quito) and a handful of vehicles.
+**Part 2**
+- The portfolio is **synthetic** (SMOTE + neural network) and **Canadian**. Relative effects transfer more safely than
+  levels; Indonesian traffic, vehicle mix (motorcycles) and claim costs differ.
+- Telematics and claims are observed in the **same period**. A production tariff must use the previous period's driving.
+- The OJK band is **one published example**. The coaching and switching effects are **scenarios**, not causal estimates.
+- Likelihood-ratio p-values assume independent policies. The SMOTE structure makes them optimistic, which is why model
+  comparisons use the cluster bootstrap.
 
-This is a **proof-of-concept decision-support system**, not a pricing engine.
+**Part 1**
+- **4 labeled trips, 3 real drivers.** The Very High class is 97 % synthetic, and the labels are proxies of accident
+  risk, not claims.
+- Probabilities are not calibrated for pricing. Heart rate and weather drive predictions, which raises privacy and
+  fairness questions.
 
-### Next steps
+---
 
-1. Collect 30+ drivers with claims or incident outcomes and re-run the same leave-one-driver-out protocol.
-2. Re-test the behavioural features against outcome-based labels.
-3. Fit calibration on held-out drivers before any pricing use.
-4. Build a behaviour-only variant for premiums and keep context features for safety alerts.
+## References
+
+- So, B., Boucher, J.-P., & Valdez, E. A. (2021). Synthetic Dataset Generation of Driver Telematics. *Risks*, 9(4), 58.
+- Verbelen, R., Antonio, K., & Claeskens, G. (2018). Unravelling the predictive power of telematics data in car insurance pricing. *JRSS Series C*, 67(5), 1275-1304.
+- Guillen, M., Nielsen, J. P., & Pérez-Marín, A. M. (2021). Near-miss telematics in motor insurance. *Journal of Risk and Insurance*, 88(3), 569-589.
+- Gao, G., Wang, H., & Wüthrich, M. V. (2021). Boosting Poisson regression models with telematics car driving data. *Machine Learning*.
+- Duval, F., Boucher, J.-P., & Pigeon, M. (2024). Telematics combined actuarial neural networks for cross-sectional and longitudinal claim count data. *ASTIN Bulletin*, 54, 239-262.
+- Marcillo, P. et al. (2024). POLIDriving: A Public-Access Driving Dataset for Road Traffic Safety Analysis. *Applied Sciences*, 14(14), 6300.
+- Otoritas Jasa Keuangan. SEOJK 6/SEOJK.05/2017 on premium rates for property and motor vehicle insurance.
 
 ---
 
@@ -544,4 +727,4 @@ This is a **proof-of-concept decision-support system**, not a pricing engine.
 
 ### Annisa Utama Berliana
 
-`Machine Learning` · `Predictive Analytics` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`
+`Machine Learning` · `Predictive Analytics` · `Actuarial Modelling` · `Explainable AI` · `MLOps` · `Data-driven Decision Making` · `Agentic AI` · `AI Engineering` · `Deep Learning`

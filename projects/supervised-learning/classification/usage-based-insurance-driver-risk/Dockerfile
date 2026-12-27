@@ -8,6 +8,7 @@ COPY src/ src/
 COPY app/ app/
 COPY scripts/ scripts/
 COPY models/final_model.joblib models/final_model.joblib
+COPY models/telematics_tariff_card.json models/telematics_tariff_card.json
 # Optional: bake the sample trips into the image (needs network at build time)
 RUN python scripts/download_data.py || echo "dataset download skipped; use CSV upload in the app"
 

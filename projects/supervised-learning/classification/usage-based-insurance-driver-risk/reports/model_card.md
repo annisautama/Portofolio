@@ -1,4 +1,65 @@
-# Model Card: UBI Driver Risk Classifier
+# Model Card: Telematics Claims Frequency and Tariff Card (Part 2)
+
+## Model details
+
+| Item | Value |
+|---|---|
+| Task | Expected claim count per policy-year (Poisson, exposure offset); severity (gamma); pure premium = frequency × severity |
+| Final frequency model | LightGBM, Poisson objective, `init_score` = log(exposure) + intercept, early stopping, balance factor on validation; **no gender** |
+| Transparent tariff | Poisson GLM (statsmodels) with traditional + usage + near-miss factors, exported as `models/telematics_tariff_card.json` |
+| Severity | LightGBM gamma objective, weighted by claim count |
+| Artifacts | `models/claims_frequency.joblib` (GLM coefficients, final LightGBM, severity model; 643 KB) |
+| Author | Annisa Utama Berliana |
+
+## Intended use
+
+- **In scope:** risk ranking and segmentation, underwriting review, telematics pilot design, coaching target selection,
+  pricing research within OJK tariff bands, and the actuarial demonstration of the value of telematics.
+- **Out of scope:** pricing real Indonesian policies before re-fitting on local claims; any decision on individuals
+  without actuarial and compliance review.
+
+## Training data
+
+So, Boucher & Valdez (2021): 100,000 synthetic policies, 86,024 policy-years, 4,494 claims. The portfolio is synthetic
+(SMOTE + neural network) and based on a Canadian book. Claimants cluster in feature space, so evaluation is
+**5-fold cross-validation grouped by 1,000 K-Means clusters**.
+
+## Evaluation (out-of-fold, all 100,000 policies)
+
+| Model | Poisson deviance | Gini |
+|---|---:|---:|
+| GLM, traditional factors | 0.3122 | 0.265 |
+| GLM, + telematics (tariff card) | 0.2712 | 0.558 |
+| **LightGBM, + telematics, no gender (final)** | **0.2633** | **0.584** |
+
+- Gini gain from telematics: +0.293 (cluster bootstrap 95 % CI 0.263 to 0.323).
+- Decile calibration: observed / expected between 0.89 and 1.11. Riskiest / safest decile frequency: ×53.
+- Severity gamma deviance: null 1.398, GLM 1.308, LightGBM 1.265. Pure premium Gini 0.432 → 0.626.
+
+## Fairness and governance
+
+- Gender is excluded: it is not significant (LR test p = 0.63 traditional, 0.40 telematics) and removing it costs nothing.
+- Credit score is not generally available in Indonesia. The Indonesia-feasible model loses 0.013 Gini without it.
+- Telematics is personal data under **UU No. 27/2022 (PDP)**: explicit consent, purpose limitation and the right to
+  withdraw are needed. Location-derived variables (territory) need a review for indirect discrimination.
+
+## Limitations
+
+- Synthetic and Canadian: relative effects transfer more safely than levels. Motorcycles, Indonesian traffic and repair
+  costs are not represented.
+- Telematics and claims are from the same period. A production tariff must use prior-period driving.
+- Likelihood-ratio p-values are optimistic under the SMOTE structure. Model comparisons use the cluster bootstrap.
+- The OJK band (3.82-4.20 %) is one published example; verify the category and *wilayah* before use.
+
+## Maintenance
+
+- `pytest` (23 tests, 10 for Part 2): metrics, GLM recovery of a known effect, the tariff card equals the GLM,
+  balance property, OJK band bounds, adverse selection.
+- Re-run the study with `python -m src.claims.train` (about 4 minutes).
+
+---
+
+# Model Card: UBI Driver Risk Classifier (Part 1)
 
 ## Model details
 
@@ -75,6 +136,6 @@ generated. SHAP describes the model, not causes of accidents.
 
 ## Maintenance
 
-- `pytest` (13 tests): causality of features, cost-sensitive decisions, prediction contract.
+- `pytest` (13 of the 23 tests): causality of features, cost-sensitive decisions, prediction contract.
 - CI: `.github/workflows/ubi-driver-risk-tests.yml`.
 - Re-train with `python -m src.train`. Re-validate whenever new drivers or outcome labels arrive.
