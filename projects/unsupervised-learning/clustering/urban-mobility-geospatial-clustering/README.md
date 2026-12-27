@@ -592,23 +592,6 @@ Therefore:
 
 ---
 
-## 🎯 What This Project Demonstrates
-
-- Python, SQL-style aggregation logic and large-scale data processing (53 M trip records, 1.3 GB, aggregated in ~25 s)
-- data cleaning with auditable rules
-- feature engineering that separates behaviour from location
-- unsupervised learning: K-Means, Ward, Gaussian mixtures, DBSCAN, HDBSCAN, spatially constrained clustering
-- dimensionality reduction (PCA) for interpretation
-- cluster validation beyond one metric: bootstrap, temporal, sensitivity and spatial permutation tests
-- explainability of clusters with a surrogate decision tree
-- geospatial analytics and interactive visualization
-- monitoring and data-drift diagnosis
-- careful policy analysis without overclaiming causality
-- reproducible ML workflows (tests, CI, Docker)
-- communicating ML results to non-technical stakeholders (executive summary, model card, slide deck)
-
----
-
 ## 📜 License
 
 This project is provided for educational and portfolio purposes.
