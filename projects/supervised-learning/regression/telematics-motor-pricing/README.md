@@ -183,6 +183,15 @@ Other limits to keep in mind:
 `streamlit run app/app.py` quotes one policy: expected claims, risk percentile, rate inside the OJK band, premium in
 Rupiah, a coaching what-if, and why the price is what it is, factor by factor.
 
+### What the driver sees
+
+<p align="center"><img src="reports/figures/22_driver_app.png" width="70%"></p>
+
+The same tariff card, on the customer side: a phone-app prototype with a driving score, the week's harsh events, one
+coaching tip and the premium inside the OJK band. Because the band caps the price, safe driving is also rewarded
+outside it. [`app/driver_app.html`](app/driver_app.html) is one offline page that runs the GLM in the browser; open it
+directly or rebuild it with `python scripts/make_driver_app.py`. Street names, times and rewards are illustrative.
+
 ## What an insurer gets
 
 <p align="center"><img src="reports/figures/17_adoption_roadmap.png" width="90%"></p>
@@ -250,10 +259,10 @@ telematics-motor-pricing/
 ├── notebooks/     01-08 the tariff · 09-11 checks on real claims · 12 overfitting and leakage
 ├── src/           the pipeline: data, sensor, models, metrics, actuarial, tariff, pricing_id, train,
 │                  benchmark, diagnostics, regional, leakage
-├── scripts/       reproduce.py · download_data.py · make_roadmap.py
+├── scripts/       reproduce.py · download_data.py · make_roadmap.py · make_driver_app.py
 ├── models/        telematics_tariff_card.json (used by the app) · pricing_models.joblib
-├── app/           Streamlit tariff card
-├── tests/         31 tests
+├── app/           Streamlit tariff card · driver_app.html (phone-app prototype)
+├── tests/         32 tests
 └── data/README.md sources, licences and checksums (raw data is downloaded, not stored)
 ```
 

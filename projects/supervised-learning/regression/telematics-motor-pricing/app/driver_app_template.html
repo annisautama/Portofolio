@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver app prototype · Telematics Motor Pricing for Indonesia</title>
+<style>
+  :root {
+    --navy: #1B2F4E; --navy-2: #2C4A75; --ink: #1F2328; --ink-2: #5B6472; --line: #E4E7EB;
+    --bg: #F3F4F6; --card: #FFFFFF; --good: #1F8A5B; --good-bg: #E6F4EC; --bad: #B5502A;
+    --bad-bg: #FBECE5; --warn: #B7791F; --warn-bg: #FDF3E1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+         color: var(--ink); background: #E9ECF1; }
+  .stage { display: flex; gap: 48px; justify-content: center; align-items: flex-start; padding: 40px 24px; }
+
+  /* ---- control panel (desktop only) ---- */
+  .panel { width: 360px; padding-top: 24px; }
+  .panel h1 { font: 600 26px/1.2 Georgia, "Times New Roman", serif; color: var(--navy); margin: 0 0 10px; }
+  .panel p { color: var(--ink-2); margin: 0 0 18px; }
+  .panel label { display: block; font-weight: 600; font-size: 13px; margin: 18px 0 6px; }
+  .panel output { float: right; font-weight: 600; color: var(--navy); }
+  .panel input[type=range] { width: 100%; accent-color: var(--navy); }
+  .persona { display: flex; gap: 8px; }
+  .persona button { flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid var(--navy); background: #fff;
+                    color: var(--navy); font: 600 14px/1 inherit; cursor: pointer; }
+  .persona button.on { background: var(--navy); color: #fff; }
+  .note { font-size: 12px; color: var(--ink-2); border-top: 1px solid #CDD3DB; margin-top: 22px; padding-top: 12px; }
+
+  /* ---- phone ---- */
+  .phone { width: 390px; height: 820px; border-radius: 46px; background: #0E1116; padding: 12px;
+           box-shadow: 0 30px 60px rgba(15, 23, 42, .25); flex: none; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--bg);
+            display: flex; flex-direction: column; }
+  .status { height: 44px; flex: none; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 26px; font: 600 14px/1 inherit; color: #fff; background: var(--navy); }
+  .scroll { flex: 1; overflow-y: auto; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .hero { background: var(--navy); color: #fff; padding: 6px 20px 70px; }
+  .hello { font-size: 13px; opacity: .75; }
+  .name { font: 600 22px/1.2 inherit; }
+  .car { font-size: 12px; opacity: .7; margin-top: 2px; }
+  .ring-card { margin: -56px 16px 0; background: var(--card); border-radius: 22px; padding: 18px;
+               box-shadow: 0 6px 18px rgba(15, 23, 42, .08); display: flex; gap: 16px; align-items: center; }
+  .ring { position: relative; width: 112px; height: 112px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+               justify-content: center; }
+  .ring .num { font: 700 34px/1 inherit; }
+  .ring .of { font-size: 11px; color: var(--ink-2); }
+  .ring circle { transition: stroke-dashoffset .9s ease, stroke .4s; }
+  .verdict { font: 600 17px/1.25 inherit; }
+  .sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+  .pill { display: inline-block; font: 600 11px/1 inherit; padding: 5px 9px; border-radius: 99px; margin-top: 8px; }
+  .card { background: var(--card); border-radius: 18px; margin: 14px 16px 0; padding: 16px; }
+  .card h3 { margin: 0 0 10px; font: 600 15px/1.2 inherit; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .stats div { background: var(--bg); border-radius: 12px; padding: 10px 4px; }
+  .stats b { display: block; font: 700 20px/1.1 inherit; }
+  .stats span { font-size: 11px; color: var(--ink-2); }
+  .event { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .event:first-of-type { border-top: 0; }
+  .dot { width: 30px; height: 30px; border-radius: 10px; flex: none; display: flex; align-items: center;
+         justify-content: center; font-size: 15px; }
+  .event .t { font-weight: 600; }
+  .event .m { color: var(--ink-2); font-size: 12px; }
+  .more { font-size: 12px; color: var(--ink-2); padding-top: 6px; }
+  .tip { background: linear-gradient(135deg, #24406A, #1B2F4E); color: #fff; }
+  .tip h3 { color: #fff; }
+  .tip p { margin: 0 0 12px; font-size: 13.5px; opacity: .92; }
+  .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px; font: 600 14px/1 inherit; cursor: pointer;
+         background: #fff; color: var(--navy); }
+  .btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
+  .prem { font: 700 24px/1.1 inherit; }
+  .band { position: relative; height: 10px; border-radius: 99px; margin: 14px 0 6px;
+          background: linear-gradient(90deg, #CFE6DA, #E9ECF1 50%, #F2D5C7); }
+  .band i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%;
+            background: var(--navy); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+            transition: left .9s ease; }
+  .band-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); }
+  .reward { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: 13px; }
+  .reward .dot { background: var(--good-bg); }
+  .reward.locked { opacity: .45; }
+  .foot { font-size: 10.5px; color: var(--ink-2); padding: 14px 20px 24px; }
+  .tabs { height: 64px; flex: none; display: flex; justify-content: space-around; align-items: center;
+          background: #fff; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-2); }
+  .tabs div { text-align: center; }
+  .tabs .on { color: var(--navy); font-weight: 700; }
+  .tabs b { display: block; font-size: 18px; }
+
+  @media (max-width: 860px) {
+    .stage { padding: 0; display: block; }
+    .panel { width: auto; padding: 16px; }
+    .panel h1, .panel > p, .sliders, .note { display: none; }
+    .phone { width: 100%; height: auto; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+    .screen { border-radius: 0; min-height: 100vh; }
+    .status { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="panel">
+    <h1>What the driver sees</h1>
+    <p>A prototype of the customer side of the telematics tariff: the same Poisson GLM tariff card that prices the
+      policy turns into a driving score, coaching and rewards. Every number on the phone is computed live from the
+      model.</p>
+    <div class="persona">
+      <button id="p-andi" class="on" onclick="persona('andi')">Andi</button>
+      <button id="p-budi" onclick="persona('budi')">Budi</button>
+    </div>
+    <div class="sliders">
+      <label>Harsh brakes per 1,000 km <output id="o-brake"></output></label>
+      <input id="brake" type="range" min="0" max="60" step="0.5" oninput="manual()">
+      <label>Harsh accelerations per 1,000 km <output id="o-accel"></output></label>
+      <input id="accel" type="range" min="0" max="40" step="0.5" oninput="manual()">
+    </div>
+    <p class="note">Andi and Budi have the same car, area, age and kilometres (12,000 km a year); only harsh braking
+      and acceleration differ. A harsh event is a speed change of at least 13 km/h within one second. Street names,
+      times and rewards are illustrative. Model: the study's champion tariff, fitted on a synthetic Canadian
+      portfolio of 100,000 policies; Indonesian relativities need local data.</p>
+  </div>
+
+  <div class="phone"><div class="screen">
+    <div class="status"><span>07:58</span><span>●●● 5G</span></div>
+    <div class="scroll" id="scroll">
+      <div class="hero">
+        <div class="hello">Good morning,</div>
+        <div class="name" id="name">Andi</div>
+        <div class="car">MPV · B 1234 XYZ · comprehensive cover</div>
+      </div>
+
+      <div class="ring-card">
+        <div class="ring">
+          <svg width="112" height="112"><circle cx="56" cy="56" r="48" fill="none" stroke="#EEF0F3" stroke-width="11"/>
+            <circle id="arc" cx="56" cy="56" r="48" fill="none" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
+          <div class="val"><div class="num" id="score">0</div><div class="of">driving score</div></div>
+        </div>
+        <div>
+          <div class="verdict" id="verdict"></div>
+          <div class="sub" id="safer"></div>
+          <span class="pill" id="pill"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>This week</h3>
+        <div class="stats">
+          <div><b id="km">231</b><span>km driven</span></div>
+          <div><b id="nb">0</b><span>harsh brakes</span></div>
+          <div><b id="na">0</b><span>harsh accelerations</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="events"></div>
+
+      <div class="card tip">
+        <h3 id="tip-h"></h3>
+        <p id="tip-p"></p>
+        <button class="btn" id="tip-btn" onclick="coach()"></button>
+      </div>
+
+      <div class="card">
+        <h3>Your premium</h3>
+        <div class="prem" id="prem"></div>
+        <div class="sub" id="prem-sub"></div>
+        <div class="band"><i id="band-dot"></i></div>
+        <div class="band-l"><span>3.82 % · OJK lower bound</span><span>4.20 % · upper bound</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Rewards outside the price</h3>
+        <div class="sub" style="margin:-4px 0 8px">The OJK band limits how far the premium can move, so safe driving
+          is also rewarded in other ways.</div>
+        <div class="reward" id="r1"><div class="dot">🧽</div><div>Monthly car-wash voucher <span class="m">· score 80+</span></div></div>
+        <div class="reward" id="r2"><div class="dot">🛞</div><div>Free tyre and brake check <span class="m">· score 60+</span></div></div>
+        <div class="reward" id="r3"><div class="dot">🚨</div><div>Priority roadside assistance <span class="m">· score 40+</span></div></div>
+      </div>
+
+      <div class="foot">Prototype. Expected claims, score and premium come from the study's Poisson GLM tariff card
+        (synthetic Canadian portfolio, 100,000 policies) placed inside an example OJK band for a Rp 200 million car.
+        Not an Indonesian tariff. Rewards are illustrative.</div>
+    </div>
+    <div class="tabs">
+      <div class="on"><b>⌂</b>Home</div><div><b>⇄</b>Trips</div><div><b>★</b>Rewards</div><div><b>☺</b>Profile</div>
+    </div>
+  </div></div>
+</div>
+
+<script>
+const CARD = __CARD_JSON__;
+const BEHAVIOUR_Q = __BEHAVIOUR_QUANTILES__;
+const K = CARD.miles_to_km, SUM_INSURED = 200e6, KM_PER_WEEK = 12000 / 52;
+const BASE = { marital: "Married", car_use: "Private", region: "Urban", insured_age: 35, car_age: 4,
+  annual_miles_drive: 12000 / K, years_noclaims: 10, total_miles_driven: 12000 / K, annual_pct_driven: 0.7,
+  pct_drive_rush_am: 0.08, pct_drive_rush_pm: 0.13, pct_drive_wkend: 0.25 };
+const PERSONAS = { andi: { name: "Andi", brake: 0.5, accel: 0.5 }, budi: { name: "Budi", brake: 50, accel: 20 } };
+const AGE_BANDS = [[0, 25, "16-25"], [25, 35, "26-35"], [35, 50, "36-50"], [50, 65, "51-65"], [65, 120, "66+"]];  // src/features.py
+
+// ---- the tariff card, as in src/tariff.py ----
+function ageBand(a) { for (const [lo, hi, lab] of AGE_BANDS) if (a > lo && a <= hi) return lab; return "66+"; }
+function linpred(pol) {
+  const p = CARD.params; let s = p.Intercept;
+  for (const v of ["marital", "car_use", "region"]) s += p[`C(${v})[T.${pol[v]}]`] || 0;
+  s += p[`age_band[T.${ageBand(pol.insured_age)}]`] || 0;
+  const num = { car_age: pol.car_age, log_annual_miles_drive: Math.log1p(pol.annual_miles_drive),
+    years_noclaims: pol.years_noclaims, log_total_miles_driven: Math.log1p(pol.total_miles_driven),
+    annual_pct_driven: pol.annual_pct_driven, pct_drive_rush_am: pol.pct_drive_rush_am,
+    pct_drive_rush_pm: pol.pct_drive_rush_pm, pct_drive_wkend: pol.pct_drive_wkend,
+    log_brake_08miles: Math.log1p(pol.brake_08miles), log_accel_08miles: Math.log1p(pol.accel_08miles) };
+  for (const k in num) if (k in p) s += p[k] * num[k];
+  return s;
+}
+function interp(x, xs, ys) {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) if (x <= xs[i]) {
+    const t = (x - xs[i - 1]) / ((xs[i] - xs[i - 1]) || 1); return ys[i - 1] + t * (ys[i] - ys[i - 1]);
+  }
+  return ys[ys.length - 1];
+}
+const GRID = BEHAVIOUR_Q.map((_, i) => i / (BEHAVIOUR_Q.length - 1));
+function behaviour(brake, accel) {  // driving-style multiplier vs the portfolio's typical driver
+  const p = CARD.params, r = CARD.reference_policy;
+  const f = (b, a) => p.log_brake_08miles * Math.log1p(b) + p.log_accel_08miles * Math.log1p(a);
+  return Math.exp(f(brake * K, accel * K) - f(r.brake_08miles, r.accel_08miles));
+}
+function quote(brake, accel) {
+  const pol = { ...BASE, brake_08miles: brake * K, accel_08miles: accel * K };
+  const rate = Math.exp(linpred(pol));
+  const pct = interp(rate, CARD.portfolio_rate_quantiles, GRID);
+  const [lo, hi] = CARD.ojk_band, bandRate = lo + (hi - lo) * pct;
+  const mult = behaviour(brake, accel);
+  const score = Math.round(100 * (1 - interp(mult, BEHAVIOUR_Q, GRID)));
+  return { rate, pct, bandRate, premium: bandRate * SUM_INSURED, mult, score };
+}
+
+// ---- illustrative trip events ----
+const STREETS = ["Jl. Gatot Subroto", "Jl. Sudirman", "Tol Dalam Kota", "Jl. TB Simatupang", "Jl. MT Haryono",
+  "Jl. Rasuna Said", "Jl. Casablanca", "Jl. Daan Mogot"];
+const TIMES = ["07:42", "17:58", "08:05", "18:21", "07:19", "12:47", "17:36", "08:33", "19:02", "07:55", "18:44", "16:58"];
+function eventsHtml(nb, na) {
+  const n = nb + na;
+  if (n === 0) return `<h3>Harsh events</h3><div class="event"><div class="dot" style="background:var(--good-bg)">✓</div>
+    <div><div class="t">No harsh events this week</div><div class="m">Smooth braking on every trip</div></div></div>`;
+  // interleave brakes and accelerations in proportion, newest first
+  const kinds = [];
+  for (let b = 0, a = 0; b + a < n;) {
+    if (a >= na || (b < nb && b * na <= a * nb)) { kinds.push("B"); b++; } else { kinds.push("A"); a++; }
+  }
+  const rows = kinds.slice(0, 4).map((k, i) => {
+    const isB = k === "B";
+    return `<div class="event"><div class="dot" style="background:${isB ? "var(--bad-bg)" : "var(--warn-bg)"}">${isB ? "⏹" : "⏩"}</div>
+      <div><div class="t">${isB ? "Harsh brake" : "Harsh acceleration"} · ${TIMES[i]}</div>
+      <div class="m">${STREETS[i]} · ${isB ? "−" : "+"}${14 + ((i * 7) % 9)} km/h in 1 s</div></div></div>`;
+  });
+  return `<h3>Harsh events</h3>${rows.join("")}${n > 4 ? `<div class="more">+ ${n - 4} more this week</div>` : ""}`;
+}
+
+// ---- rendering ----
+const $ = (id) => document.getElementById(id);
+const rp = (x) => "Rp " + Math.round(x).toLocaleString("en-US");
+let state = { who: "andi", brake: 0.5, accel: 0.5, coached: false, before: null };
+let shownScore = 0;
+function animateScore(to) {
+  const from = shownScore, t0 = performance.now();
+  const step = (t) => { const f = Math.min(1, (t - t0) / 900); shownScore = Math.round(from + (to - from) * (1 - Math.pow(1 - f, 3)));
+    $("score").textContent = shownScore; if (f < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function render() {
+  const q = quote(state.brake, state.accel);
+  const nb = Math.round(state.brake * KM_PER_WEEK / 1000), na = Math.round(state.accel * KM_PER_WEEK / 1000);
+  $("name").textContent = PERSONAS[state.who].name;
+  $("o-brake").textContent = state.brake.toFixed(1); $("o-accel").textContent = state.accel.toFixed(1);
+  $("brake").value = state.brake; $("accel").value = state.accel;
+  const col = q.score >= 70 ? "var(--good)" : q.score >= 40 ? "var(--warn)" : "var(--bad)";
+  $("arc").style.stroke = col; $("arc").style.strokeDashoffset = 301.6 * (1 - q.score / 100);
+  animateScore(q.score);
+  $("verdict").textContent = q.score >= 70 ? "Smooth driver" : q.score >= 40 ? "Room to improve" : "Risky driving style";
+  $("safer").textContent = `Smoother than ${q.score}% of drivers`;
+  const effect = `Expected claims ×${q.mult.toFixed(2)} vs typical`;
+  $("pill").textContent = effect;
+  $("pill").style.background = q.mult >= 1 ? "var(--bad-bg)" : "var(--good-bg)";
+  $("pill").style.color = q.mult >= 1 ? "var(--bad)" : "var(--good)";
+  $("nb").textContent = nb; $("na").textContent = na;
+  $("events").innerHTML = eventsHtml(nb, na);
+  $("prem").textContent = rp(q.premium) + " / year";
+  const mid = (CARD.ojk_band[0] + CARD.ojk_band[1]) / 2 * SUM_INSURED;
+  $("prem-sub").textContent = `${(q.bandRate * 100).toFixed(2)}% of the sum insured · ${q.premium >= mid ? "+" : "−"}${rp(Math.abs(q.premium - mid))} vs mid-band`;
+  $("band-dot").style.left = (100 * (q.bandRate - CARD.ojk_band[0]) / (CARD.ojk_band[1] - CARD.ojk_band[0])) + "%";
+  [["r1", 80], ["r2", 60], ["r3", 40]].forEach(([id, t]) => $(id).classList.toggle("locked", q.score < t));
+  // coaching
+  const half = quote(state.brake / 2, state.accel / 2);
+  if (state.coached) {
+    const b = state.before;
+    $("tip-h").textContent = "Coaching applied";
+    const gain = q.score - b.score >= 5 ? ` Score ${b.score} → ${q.score}.` : "";
+    $("tip-p").textContent = `Harsh events halved: expected claims ${(100 * (1 - q.rate / b.rate)).toFixed(0)}% lower.${gain} The premium moves only ${rp(b.premium - q.premium)} because the OJK band caps the price, so the insurer shares the saving through rewards.`;
+    $("tip-btn").textContent = "Undo"; $("tip-btn").className = "btn ghost";
+  } else if (q.score >= 85) {
+    $("tip-h").textContent = "Keep it up";
+    $("tip-p").textContent = "Your braking is among the smoothest in the portfolio. All rewards are unlocked.";
+    $("tip-btn").textContent = "See your trips"; $("tip-btn").className = "btn ghost";
+  } else {
+    $("tip-h").textContent = "Your top tip: keep a 3-second gap";
+    const lift = half.score - q.score >= 5 ? ` and lift your score to ${half.score}` : "";
+    $("tip-p").textContent = `Most of your harsh brakes happen in rush hour. Halving harsh braking and acceleration would cut your expected claims by ${(100 * (1 - half.rate / q.rate)).toFixed(0)}%${lift}.`;
+    $("tip-btn").textContent = "Show me with coaching"; $("tip-btn").className = "btn";
+  }
+}
+function persona(who) {
+  state = { who, brake: PERSONAS[who].brake, accel: PERSONAS[who].accel, coached: false, before: null };
+  $("p-andi").classList.toggle("on", who === "andi"); $("p-budi").classList.toggle("on", who === "budi");
+  render();
+}
+function manual() { state.brake = +$("brake").value; state.accel = +$("accel").value; state.coached = false; render(); }
+function coach() {
+  if (state.coached) { state.brake *= 2; state.accel *= 2; state.coached = false; render(); return; }
+  if (quote(state.brake, state.accel).score >= 85) { $("events").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  state.before = quote(state.brake, state.accel);
+  state.brake /= 2; state.accel /= 2; state.coached = true; render();
+}
+persona(new URLSearchParams(location.search).get("driver") === "budi" ? "budi" : "andi");
+</script>
+</body>
+</html>

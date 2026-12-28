@@ -33,6 +33,10 @@ STEPS = [
         "overview figure",
         lambda: runpy.run_path(str(ROOT / "scripts" / "make_overview.py"), run_name="__main__"),
     ),
+    (
+        "driver-app prototype",
+        lambda: runpy.run_path(str(ROOT / "scripts" / "make_driver_app.py"), run_name="__main__"),
+    ),
 ]
 
 if __name__ == "__main__":
