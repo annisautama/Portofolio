@@ -1,0 +1,12 @@
+{
+  "trips_2024": 229264974,
+  "raw_trips_2024": 239470448,
+  "kept_pct": 95.7,
+  "uber_share_pct": 74.8,
+  "share_outside_manhattan_core_pct": 68.9,
+  "taxi_share_outside_manhattan_core_pct": 15.3,
+  "mean_wait_min": 4.63,
+  "wait_over_10_min_pct": 4.9,
+  "arrival_over_8_min_pct": 6.4,
+  "driver_share_of_fare_pct": 77.3
+}

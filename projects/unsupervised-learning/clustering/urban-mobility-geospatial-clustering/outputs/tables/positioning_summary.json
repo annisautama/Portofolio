@@ -1,0 +1,26 @@
+{
+  "min_gain_pct": 25,
+  "requests_per_dropoff": {
+    "Stay": 1.0,
+    "Busiest neighbour": 1.21,
+    "Score (forecast)": 1.54,
+    "Score, move only if +25%": 1.51,
+    "Oracle": 1.72
+  },
+  "long_eta_pct": {
+    "Stay": 9.23,
+    "Busiest neighbour": 10.03,
+    "Score (forecast)": 11.18,
+    "Score, move only if +25%": 10.85,
+    "Oracle": 11.36
+  },
+  "moves_pct": {
+    "Stay": 0.0,
+    "Busiest neighbour": 74.46,
+    "Score (forecast)": 87.6,
+    "Score, move only if +25%": 58.57,
+    "Oracle": 88.14
+  },
+  "gain_vs_stay_pct": 51.0,
+  "oracle_gain_captured_pct": 71
+}

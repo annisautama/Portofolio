@@ -1,0 +1,6 @@
+policy,moves_pct,requests_per_dropoff,long_eta_pct,gain_vs_stay_pct
+Stay,0.0,1.0,9.23,0.0
+Busiest neighbour,74.46,1.21,10.03,20.999999999999996
+Score (forecast),87.6,1.54,11.18,54.0
+"Score, move only if +25%",58.57,1.51,10.85,51.0
+Oracle,88.14,1.72,11.36,72.0

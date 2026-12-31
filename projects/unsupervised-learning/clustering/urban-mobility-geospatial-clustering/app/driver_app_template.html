@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where to wait? · Ride-hailing driver app prototype</title>
+<style>
+  :root { --ink: #1F2328; --ink-2: #5B6472; --line: #E4E7EB; --bg: #F3F4F6; --card: #fff; --brand: #0F5E4E;
+          --brand-2: #127A64; --good: #1F8A5B; --good-bg: #E6F4EC; --warn-bg: #FDF3E1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+         color: var(--ink); background: #E9ECF1; }
+  .stage { display: flex; gap: 48px; justify-content: center; align-items: flex-start; padding: 40px 24px; }
+  .panel { width: 360px; padding-top: 24px; }
+  .panel h1 { font: 600 26px/1.2 Georgia, "Times New Roman", serif; color: var(--brand); margin: 0 0 10px; }
+  .panel p { color: var(--ink-2); margin: 0 0 14px; }
+  .panel .kpi { display: flex; gap: 10px; margin: 16px 0; }
+  .panel .kpi div { flex: 1; background: #fff; border-radius: 12px; padding: 12px; }
+  .panel .kpi b { display: block; font-size: 22px; color: var(--brand); }
+  .panel .kpi span { font-size: 12px; color: var(--ink-2); }
+  .note { font-size: 12px; color: var(--ink-2); border-top: 1px solid #CDD3DB; margin-top: 18px; padding-top: 12px; }
+
+  .phone { width: 390px; height: 820px; border-radius: 46px; background: #0E1116; padding: 12px; flex: none;
+           box-shadow: 0 30px 60px rgba(15, 23, 42, .25); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--bg);
+            display: flex; flex-direction: column; }
+  .status { height: 44px; flex: none; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 26px; font: 600 14px/1 inherit; color: #fff; background: var(--brand); }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .top { background: var(--brand); color: #fff; padding: 4px 18px 14px; }
+  .top .t { font: 600 20px/1.2 inherit; }
+  .top .s { font-size: 12.5px; opacity: .8; }
+  .online { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: rgba(255,255,255,.15);
+            border-radius: 99px; padding: 4px 10px; margin-top: 8px; }
+  .online i { width: 8px; height: 8px; border-radius: 50%; background: #5EE0A9; }
+  .controls { background: #fff; padding: 10px 16px 12px; border-bottom: 1px solid var(--line); }
+  .seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 7px; border-radius: 8px; font: 600 13px/1 inherit;
+                color: var(--ink-2); cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .hour { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; }
+  .hour b { width: 46px; font-size: 16px; color: var(--brand); }
+  .hour input { flex: 1; accent-color: var(--brand); }
+  .mapwrap { position: relative; background: #DCE6EE; }
+  svg#map { display: block; width: 100%; height: 330px; }
+  svg#map path { stroke: #fff; stroke-width: .5; cursor: pointer; transition: fill .4s; vector-effect: non-scaling-stroke; }
+  svg#map path.off { fill: #E8ECEF; cursor: default; }
+  svg#map path.nb { stroke: #0E1116; stroke-width: 1; }
+  svg#map path.me { stroke: #0E1116; stroke-width: 2.4; }
+  svg#map path.go { stroke: var(--brand); stroke-width: 2.4; }
+  .legend { position: absolute; left: 10px; bottom: 8px; background: rgba(255,255,255,.92); border-radius: 8px;
+            padding: 6px 8px; font-size: 10.5px; color: var(--ink-2); }
+  .legend .bar { width: 130px; height: 8px; border-radius: 4px; margin: 4px 0 2px; }
+  .legend .ends { display: flex; justify-content: space-between; }
+  .zoom { position: absolute; right: 10px; top: 8px; display: flex; background: rgba(255,255,255,.95); border-radius: 9px;
+          padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .zoom button { border: 0; background: none; font: 600 11.5px/1 inherit; padding: 6px 9px; border-radius: 7px;
+                 color: var(--ink-2); cursor: pointer; }
+  .zoom button.on { background: var(--brand); color: #fff; }
+  .card { background: var(--card); border-radius: 18px; margin: 12px 14px 0; padding: 14px 16px; }
+  .card h3 { margin: 0 0 8px; font: 600 15px/1.2 inherit; }
+  .here { font-size: 12px; color: var(--ink-2); }
+  .here b { color: var(--ink); font-size: 15px; }
+  .rec { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 12px; border-radius: 14px; }
+  .rec.move { background: var(--good-bg); }
+  .rec.stay { background: var(--bg); }
+  .rec .ic { width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex; align-items: center;
+             justify-content: center; font-size: 20px; color: #fff; background: var(--brand); }
+  .rec.stay .ic { background: #8A94A3; }
+  .rec .big { font: 700 16px/1.25 inherit; }
+  .rec .sm { font-size: 12.5px; color: var(--ink-2); }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .cmp div { background: var(--bg); border-radius: 12px; padding: 9px 10px; }
+  .cmp b { display: block; font: 700 18px/1.1 inherit; }
+  .cmp span { font-size: 11px; color: var(--ink-2); }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px;
+         cursor: pointer; }
+  .row:first-of-type { border-top: 0; }
+  .row .sw { width: 12px; height: 28px; border-radius: 4px; flex: none; }
+  .row .nm { flex: 1; }
+  .row .nm small { display: block; color: var(--ink-2); font-size: 11.5px; }
+  .row .v { text-align: right; font-weight: 700; }
+  .row .v small { display: block; font-weight: 400; color: var(--ink-2); font-size: 11px; }
+  .foot { font-size: 10.5px; color: var(--ink-2); padding: 12px 18px 22px; }
+  .tabs { height: 60px; flex: none; display: flex; justify-content: space-around; align-items: center; background: #fff;
+          border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-2); }
+  .tabs div { text-align: center; }
+  .tabs .on { color: var(--brand); font-weight: 700; }
+  .tabs b { display: block; font-size: 17px; }
+  @media (max-width: 860px) {
+    .stage { padding: 0; display: block; }
+    .panel { display: none; }
+    .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+    .screen { border-radius: 0; }
+    .status { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="panel">
+    <h1>Where should a driver wait?</h1>
+    <p>A prototype of the driver side of a ride-hailing marketplace. After each drop-off it answers one question:
+      stay here, or move one zone over?</p>
+    <p>Each zone is coloured by its <b>forecast requests per freed driver</b>: requests from a day-ahead LightGBM
+      forecast, divided by the drop-offs (drivers who become free) in that zone and hour over the previous four weeks.
+      The app suggests the best neighbouring zone, and only when it is at least 25 % better.</p>
+    <div class="kpi">
+      <div><b id="k-gain"></b><span>more requests per free driver than staying, Nov-Dec 2024 backtest</span></div>
+      <div><b id="k-wape"></b><span>forecast error per zone and hour (WAPE)</span></div>
+    </div>
+    <p>Tap any zone on the map to drop off there. Change the hour and the day type to see the city change.</p>
+    <p class="note">Data: 229 million Uber and Lyft trips in New York City, 2024 (NYC TLC). Values are averages over the
+      test period (November-December 2024) by weekday or weekend and hour. The rule sees no idle drivers, traffic or surge
+      prices, and a real deployment would test it with a randomised experiment. Prototype for a portfolio, not affiliated
+      with any ride-hailing company.</p>
+  </div>
+
+  <div class="phone"><div class="screen">
+    <div class="status"><span id="clock">18:00</span><span>●●● 5G</span></div>
+    <div class="scroll" id="scroll">
+      <div class="top">
+        <div class="t">Where to wait</div>
+        <div class="s">New York City · ride-hailing demand vs free drivers</div>
+        <div class="online"><i></i>Online · waiting for a request</div>
+      </div>
+      <div class="controls">
+        <div class="seg"><button id="d0" class="on" onclick="setDay(0)">Weekday</button>
+          <button id="d1" onclick="setDay(1)">Weekend</button></div>
+        <div class="hour"><b id="hlab">18:00</b><input id="hour" type="range" min="0" max="23" step="1" value="18"
+          oninput="setHour(+this.value)"></div>
+      </div>
+      <div class="mapwrap">
+        <svg id="map" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="zoom"><button id="z-near" class="on" onclick="setView(1)">Near me</button><button id="z-city" onclick="setView(0)">City</button></div>
+        <div class="legend">Requests per free driver<div class="bar" id="lbar"></div>
+          <div class="ends"><span>0</span><span>1</span><span>2+</span></div></div>
+      </div>
+
+      <div class="card" id="you">
+        <div class="here">You dropped off in<br><b id="here-name"></b> <span id="here-b"></span></div>
+        <div class="rec" id="rec"><div class="ic" id="rec-ic">➜</div>
+          <div><div class="big" id="rec-big"></div><div class="sm" id="rec-sm"></div></div></div>
+        <div class="cmp">
+          <div><b id="c-here"></b><span>requests per free driver here</span></div>
+          <div><b id="c-go"></b><span id="c-go-l"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Most drivers needed right now</h3>
+        <div id="top"></div>
+      </div>
+      <div class="foot">Prototype. Forecast requests per freed driver from a day-ahead model of 2024 NYC Uber and Lyft
+        trips (NYC TLC), averaged over Nov-Dec 2024 by day type and hour. Driver pay is the 2024 average per trip
+        starting in the zone. Not affiliated with any ride-hailing company.</div>
+    </div>
+    <div class="tabs"><div class="on"><b>◎</b>Where to wait</div><div><b>≡</b>Trips</div><div><b>$</b>Earnings</div>
+      <div><b>☺</b>Account</div></div>
+  </div></div>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = (id) => document.getElementById(id);
+const STOPS = [[0, [255, 247, 236]], [0.5, [253, 212, 158]], [1, [252, 141, 89]], [1.5, [215, 48, 31]], [2, [127, 0, 0]]];
+function color(v) {
+  v = Math.max(0, Math.min(2, v));
+  for (let i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) {
+    const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], t = (v - a) / (b - a);
+    return `rgb(${ca.map((c, k) => Math.round(c + t * (cb[k] - c))).join(",")})`;
+  }
+  return "rgb(127,0,0)";
+}
+$("lbar").style.background = `linear-gradient(90deg, ${[0, .5, 1, 1.5, 2].map(color).join(",")})`;
+$("k-gain").textContent = "+" + Math.round(D.metrics.gain_pct) + " %";
+$("k-wape").textContent = D.metrics.wape.toFixed(1) + " %";
+
+// ---- projection and map ----
+let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+const rings = (z) => z.type === "Polygon" ? [z.coords] : z.coords;
+D.zones.forEach(z => rings(z).forEach(p => p.forEach(r => r.forEach(([x, y]) => {
+  minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }))));
+const K = Math.cos((minY + maxY) / 2 * Math.PI / 180), S = 1000 / ((maxX - minX) * K);
+const W = 1000, H = (maxY - minY) * S;
+const P = ([x, y]) => [(x - minX) * K * S, (maxY - y) * S];
+const svg = $("map"); svg.setAttribute("viewBox", `-10 -10 ${W + 20} ${H + 20}`);
+const NS = "http://www.w3.org/2000/svg", paths = {}, centre = {};
+D.zones.forEach(z => {
+  let d = "", best = 0;
+  rings(z).forEach(poly => {
+    poly.forEach(r => { d += "M" + r.map(c => P(c).map(v => v.toFixed(1)).join(",")).join("L") + "Z"; });
+    const pts = poly[0].map(P), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    if (pts.length > best) { best = pts.length; centre[z.id] = [cx, cy]; }
+  });
+  const el = document.createElementNS(NS, "path"); el.setAttribute("d", d);
+  if (!z.served) el.classList.add("off"); else el.addEventListener("click", () => setZone(z.id));
+  svg.appendChild(el); paths[z.id] = el;
+});
+const arrow = document.createElementNS(NS, "line");
+arrow.setAttribute("stroke", "#0E1116"); arrow.setAttribute("stroke-width", "3.5"); arrow.setAttribute("vector-effect", "non-scaling-stroke"); arrow.setAttribute("stroke-linecap", "round");
+arrow.setAttribute("marker-end", "url(#head)");
+svg.insertAdjacentHTML("afterbegin", '<defs><marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0E1116"/></marker></defs>');
+svg.appendChild(arrow);
+
+// ---- state ----
+let state = { day: 0, hour: 18, zone: 79, near: 1 };
+const FULL = [-10, -10, W + 20, H + 20];
+let view = FULL.slice(), anim = null;
+function target() {
+  if (!state.near) return FULL;
+  const [cx, cy] = centre[state.zone], w = 260, h = w * H / W * 0.75;
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+function zoomTo(t) {
+  const from = view.slice(), t0 = performance.now(); cancelAnimationFrame(anim);
+  const step = (now) => { const f = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - f, 3);
+    view = from.map((v, i) => v + e * (t[i] - v)); svg.setAttribute("viewBox", view.join(" "));
+    if (f < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+function setView(n) { state.near = n; $("z-near").classList.toggle("on", n === 1); $("z-city").classList.toggle("on", n === 0); zoomTo(target()); }
+const score = (z) => (D.table[z] || {})["s" + state.day]?.[state.hour] ?? null;
+const reqs = (z) => (D.table[z] || {})["r" + state.day]?.[state.hour] ?? 0;
+const nm = (z) => D.names[z]?.zone ?? "";
+function recommend(z) {
+  const own = score(z); let best = z, bs = own;
+  (D.neighbours[z] || []).forEach(n => { const s = score(n); if (s !== null && s > bs) { best = n; bs = s; } });
+  return bs >= (1 + D.min_gain) * own ? best : z;
+}
+function render() {
+  const hh = String(state.hour).padStart(2, "0") + ":00";
+  $("hlab").textContent = hh; $("clock").textContent = hh; $("hour").value = state.hour;
+  $("d0").classList.toggle("on", state.day === 0); $("d1").classList.toggle("on", state.day === 1);
+  const z = state.zone, go = recommend(z), nbs = new Set(D.neighbours[z] || []);
+  Object.entries(paths).forEach(([id, el]) => {
+    id = +id; const s = score(id);
+    if (!el.classList.contains("off")) el.style.fill = s === null ? "#E8ECEF" : color(s);
+    el.classList.toggle("me", id === z); el.classList.toggle("go", id === go && go !== z);
+    el.classList.toggle("nb", nbs.has(id) && id !== go);
+  });
+  [paths[go], paths[z]].forEach(el => el.parentNode.appendChild(el));   // draw outlines on top
+  if (go !== z) {
+    const [x1, y1] = centre[z], [x2, y2] = centre[go];
+    Object.entries({ x1, y1, x2: x1 + 0.85 * (x2 - x1), y2: y1 + 0.85 * (y2 - y1) }).forEach(([k, v]) => arrow.setAttribute(k, v));
+    arrow.style.display = ""; svg.appendChild(arrow);
+  } else arrow.style.display = "none";
+  // card
+  $("here-name").textContent = nm(z); $("here-b").textContent = "· " + (D.names[z]?.borough ?? "");
+  const sh = score(z), sg = score(go);
+  $("c-here").textContent = sh.toFixed(2);
+  if (go !== z) {
+    $("rec").className = "rec move"; $("rec-ic").textContent = "➜";
+    $("rec-big").textContent = `Move to ${nm(go)}`;
+    $("rec-sm").textContent = `Next zone over · ${Math.round(100 * (sg / sh - 1))} % more requests per free driver`;
+    $("c-go").textContent = sg.toFixed(2); $("c-go-l").textContent = `in ${nm(go)}`;
+  } else {
+    $("rec").className = "rec stay"; $("rec-ic").textContent = "●";
+    $("rec-big").textContent = "Stay here";
+    $("rec-sm").textContent = "No neighbouring zone is at least 25 % better at this hour";
+    let bn = null; (D.neighbours[z] || []).forEach(n => { if (score(n) !== null && (bn === null || score(n) > score(bn))) bn = n; });
+    $("c-go").textContent = bn ? score(bn).toFixed(2) : "–"; $("c-go-l").textContent = bn ? `best neighbour, ${nm(bn)}` : "no neighbour";
+  }
+  // top list: zones with at least 30 forecast requests in the hour
+  const top = Object.keys(D.table).map(Number).filter(id => reqs(id) >= 30).sort((a, b) => score(b) - score(a)).slice(0, 5);
+  $("top").innerHTML = top.map(id => `<div class="row" onclick="setZone(${id})"><div class="sw" style="background:${color(score(id))}"></div>
+    <div class="nm">${nm(id)}<small>${D.names[id].borough} · ~${Math.round(reqs(id))} requests this hour</small></div>
+    <div class="v">${score(id).toFixed(2)}<small>$${D.table[id].pay.toFixed(0)} avg pay/trip</small></div></div>`).join("");
+}
+function setDay(d) { state.day = d; render(); }
+function setHour(h) { state.hour = h; render(); }
+function setZone(z) { state.zone = z; render(); zoomTo(target()); }
+const q = new URLSearchParams(location.search);
+if (q.get("zone")) state.zone = +q.get("zone");
+if (q.get("hour")) state.hour = +q.get("hour");
+if (q.get("day")) state.day = +q.get("day");
+if (q.get("view") === "city") state.near = 0;
+render(); setView(state.near);
+</script>
+</body>
+</html>

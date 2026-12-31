@@ -56,6 +56,21 @@ candidate for the next review.
 | **Data monitoring** | 40 % of airport-catchment zones changed archetype each month in Q1 2025 (2024: 4 %), driven by a single vendor's 4–6× growth | Before acting on a change, split it by vendor and service; publish a monthly drift report |
 | **Policy evaluation** | Comparing like with like (core zones inside vs outside the congestion charging zone): pick-ups inside grew +11.0 % vs +6.4 % | No sign of a drop in taxi trips; archetypes give a fair comparison group for a full causal study |
 
+## 5b. Ride-hailing: where should a driver wait?
+
+Adding all 229 M Uber / Lyft trips of 2024 turns the segmentation into a marketplace tool:
+
+| Question | Result (test period Nov-Dec 2024 where relevant) |
+|---|---|
+| Where is ride-hail demand? | 69 % outside the Manhattan Core (taxis: 15 %); riders wait 4.6 min on average |
+| Where are drivers missing? | Residential zones at 4-7 h (1.7-2.1 requests per drop-off); airports and hubs late evening (17-19 % of Uber drivers > 8 min away around midnight) |
+| How many requests tomorrow, per zone and hour? | Day-ahead LightGBM: WAPE 14.5 % vs 22.0 % for the same hour last week (-34 %) |
+| Stay or move after a drop-off? | A one-zone move rule reaches +51 % requests per free driver vs staying, 71 % of an oracle's gain |
+
+The same method applies to ride-hailing and delivery in Indonesian cities, with motorbike taxis, rain and hexagon
+grids as the main adaptations. Next step: a randomised test in which half of the drivers see the suggestion,
+measuring idle time and earnings.
+
 ## 6. Risks and limits
 
 | Risk | Mitigation |
@@ -72,7 +87,8 @@ candidate for the next review.
 |---|---|---|
 | **1. Adopt (month 1)** | Archetype map and profiles in operations reporting | Dispatch and airport teams use the 5 × 24 demand table |
 | **2. Monitor (months 1–3)** | Monthly re-scoring + vendor split, drift report | Switch rates back inside the 2024 range, or explained |
-| **3. Extend (quarter 2)** | Add Uber / Lyft (FHVHV) and subway entries; re-test k = 6 | Archetypes valid for all ride-hail, not only taxis |
+| **3. Extend (quarter 2)** | Uber / Lyft added for the marketplace analysis (done); add subway entries; re-fit archetypes on all ride-hail; re-test k = 6 | Archetypes valid for all ride-hail, not only taxis |
+| **4. Pilot the driver rule** | Randomised test of the where-to-wait suggestion | Higher earnings per online hour for drivers who see it |
 
 ---
 

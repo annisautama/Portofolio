@@ -24,6 +24,8 @@ ANALYSIS_MONTHS = [f"2024-{m:02d}" for m in range(1, 13)]
 POLICY_MONTHS = ["2025-01", "2025-02", "2025-03"]
 # One month of high-volume for-hire (Uber / Lyft) trips, used only to measure how representative taxis are.
 FHVHV_MONTH = "2024-10"
+# Full 2024 of Uber / Lyft trips for the ride-hailing marketplace analysis (notebooks 08-10).
+RIDEHAIL_MONTHS = [f"2024-{m:02d}" for m in range(1, 13)]
 ALL_MONTHS = ANALYSIS_MONTHS + POLICY_MONTHS
 
 # Data-quality rules applied to every trip.

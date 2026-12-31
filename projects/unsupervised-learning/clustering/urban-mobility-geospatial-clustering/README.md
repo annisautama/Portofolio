@@ -1,14 +1,16 @@
 # 🚕 Urban Mobility Geospatial Clustering
 
-### Discovering Mobility Hubs and Travel Patterns from NYC Taxi Trips
+### Discovering Mobility Hubs and Travel Patterns from NYC Taxi Trips, and Telling Ride-Hailing Drivers Where to Wait
 
-An end-to-end unsupervised machine learning project that uses geospatial clustering to discover hidden urban mobility
-patterns across New York City.
+An end-to-end machine learning project on New York City's official trip records, in two parts:
 
-The project turns **39.7 million real taxi trips** (NYC TLC, 2024) into **five interpretable mobility archetypes** of
-taxi zones using spatial feature engineering, a comparison of partitioning and density-based clustering, multi-angle
-cluster validation and interactive geospatial visualisation, and then uses those archetypes for fleet, airport,
-monitoring and policy questions.
+1. **Segmentation (unsupervised).** **39.7 million taxi trips** (NYC TLC, 2024) become **five interpretable mobility
+   archetypes** of taxi zones, through spatial feature engineering, a comparison of partitioning and density-based
+   clustering, multi-angle validation and interactive maps.
+2. **Ride-hailing marketplace (forecasting and decisions).** **229 million Uber and Lyft trips** (2024) answer the
+   questions a ride-hailing company asks every day: where riders wait, where demand outruns free drivers, how many
+   requests each zone will get tomorrow hour by hour, and where a driver should wait after a drop-off. A phone-app
+   prototype shows the answer the way a driver would see it.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-Clustering-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
@@ -16,7 +18,8 @@ monitoring and policy questions.
 ![Folium](https://img.shields.io/badge/Folium-Interactive_Maps-77B829?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-13_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-Forecasting-2E7D32?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Pytest-19_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
 <p align="center"><img src="outputs/figures/19_archetype_map.png" width="70%"></p>
 
@@ -34,6 +37,10 @@ monitoring and policy questions.
 | Market structure | Manhattan Core = **84 %** of taxi trips; taxis capture **34 %** of ride-hail trips there but **< 2 %** in outer-borough archetypes |
 | Monitoring (Q1 2025) | Re-scoring flagged a **supply change**: one vendor's outer-borough pick-ups grew **4–6×**, moving 40 % of airport-catchment zones per month |
 | Policy (congestion pricing) | Like-for-like core zones: taxi pick-ups **+11.0 %** inside the charging zone vs **+6.4 %** outside: no sign of a drop |
+| Ride-hailing market | **229 M** Uber / Lyft trips in 2024; **69 %** start outside the Manhattan Core (taxis: 15 %); riders wait **4.6 min** on average |
+| Driver shortages | Residential zones get **1.7-2.1 requests per drop-off** at 4-7 h; at airports and hubs **17-19 %** of Uber drivers need > 8 min around midnight |
+| Day-ahead demand forecast | Requests per zone and hour, test Nov-Dec 2024: WAPE **14.5 %** vs 22.0 % for the same hour last week (**-34 %**) |
+| Where to wait | A one-zone move rule puts a freed driver where there are **+51 %** more requests per free driver (71 % of an oracle's gain) |
 
 Every number comes from the executed notebooks and [`reports/final_metrics.json`](reports/final_metrics.json).
 
@@ -42,6 +49,8 @@ Every number comes from the executed notebooks and [`reports/final_metrics.json`
 📄 Business report: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
 
 🗺️ Interactive map: [`outputs/maps/mobility_archetypes.html`](outputs/maps/mobility_archetypes.html) (download and open in a browser)
+
+📱 Driver app prototype: [`app/driver_app.html`](app/driver_app.html) (one offline page; download and open in a browser)
 
 ---
 
@@ -158,7 +167,7 @@ This project uses the official **NYC Taxi & Limousine Commission (TLC) Trip Reco
 |---|---|---:|---|
 | Yellow taxi trips | Jan 2024 – Mar 2025 | 52.4 M | Features, clustering, monitoring |
 | Green taxi trips | Jan 2024 – Mar 2025 | 0.8 M | Features, clustering, monitoring |
-| High-volume for-hire (Uber / Lyft) | Oct 2024 | 20.0 M | Representativeness check only |
+| High-volume for-hire (Uber / Lyft) | Jan – Dec 2024 | 239.5 M | Representativeness (Oct 2024); marketplace, forecast and positioning (notebooks 08-10) |
 | Taxi zone boundaries + lookup | – | 263 zones | Maps, adjacency, boroughs |
 
 The TLC trip records contain fields such as:
@@ -401,12 +410,97 @@ transportation policy.
 
 ---
 
+## 📱 Ride-Hailing Marketplace: Where Should a Driver Wait?
+
+Taxis are only 15.8 % of the market. Notebooks 08-10 add **every Uber and Lyft trip of 2024 (229 M after cleaning)**
+and move from describing the city to a decision a marketplace makes millions of times a day: after a drop-off, should
+the driver stay, or move?
+
+<p align="center"><img src="outputs/figures/32_driver_app.png" width="75%"></p>
+
+### Why this matters in Indonesia
+
+Gojek, Grab, Maxim and the delivery fleets of e-commerce and logistics companies face the same three questions every
+day in Jakarta, Surabaya or Bandung: **where will demand be, where are drivers missing, and how to move drivers there
+without paying for empty kilometres**. Indonesia does not publish trip records like NYC's, so this project shows the
+method on the largest open ride-hailing dataset available. What transfers directly: zone x hour demand panels,
+day-ahead forecasting with honest backtests, a supply-demand ratio built from drop-offs, and a recommendation scored
+against outcomes it never saw. What would change: motorbike taxis (ojek) and food delivery, rain as a major demand
+driver, odd-even plate rules, and hexagon grids (such as H3) instead of taxi zones.
+
+### 1. The market: ride-hailing is everywhere, waiting is not
+
+<p align="center"><img src="outputs/figures/25_ridehail_vs_taxi.png" width="75%"></p>
+
+**69 %** of Uber / Lyft pick-ups start outside the Manhattan Core, against 15 % of taxi pick-ups. Riders wait
+**4.6 minutes** from request to pick-up on average, and drivers receive **77 %** of the passenger fare (72 % in the
+core, 84 % in the outer boroughs).
+
+<p align="center"><img src="outputs/figures/26_ridehail_hourly_balance.png" width="100%"></p>
+
+Two daily imbalances run in opposite directions. Between 4:00 and 7:00, residential archetypes get **1.7-2.1 requests
+per drop-off**: people leave home, but few trips end there. From the evening on, the airports and hubs run short: by
+midnight **17-19 %** of Uber requests there wait more than 8 minutes for a driver.
+
+<p align="center"><img src="outputs/figures/27_ridehail_shortage_maps.png" width="100%"></p>
+
+### 2. Day-ahead demand forecast per zone and hour
+
+At the end of day D-1, one global LightGBM model forecasts the requests of 256 zones for every hour of day D, using
+only what is known then (same hour yesterday, last week and the last four weeks, daily totals, calendar and US
+holidays). Train January-August, early stopping on September-October, **test November-December** (never used for any
+choice).
+
+| Test period, Nov-Dec 2024 | Same hour last week | 4-week same-hour mean | **LightGBM** |
+|---|---:|---:|---:|
+| WAPE per zone and hour | 22.0 % | 18.3 % | **14.5 %** |
+| WAPE, all zones summed per hour | 12.1 % | 10.8 % | **7.4 %** |
+
+<p align="center"><img src="outputs/figures/29_forecast_thanksgiving.png" width="100%"></p>
+
+The gain holds in every archetype (29-39 % less error than the seasonal naive) and is largest on holidays:
+Thanksgiving +18 % error for the naive forecast vs -9 % for the model. The weak spot is New Year's Eve (-29 %), which
+never appears in a single year of training data.
+
+### 3. Where to wait: a rule tested on outcomes it never saw
+
+**Score of a zone-hour** = forecast requests / (drop-offs in that hour over the last four weeks + 1), the requests
+waiting for each driver who becomes free there. After a drop-off, the rule picks the best of the current zone and its
+neighbours, and moves only when the neighbour is at least 25 % better.
+
+| Nov-Dec 2024, weighted by real drop-offs | Driver moves | Requests per free driver | Uber requests with driver > 8 min away |
+|---|---:|---:|---:|
+| Stay where the trip ended | 0 % | 1.00 | 9.2 % |
+| Move to the busiest neighbour | 74 % | 1.21 | 10.0 % |
+| **Score, move only if +25 %** | **59 %** | **1.51 (+51 %)** | **10.8 %** |
+| Oracle (knows the real outcome) | 88 % | 1.72 | 11.4 % |
+
+<p align="center"><img src="outputs/figures/31_where_to_wait_map.png" width="60%"></p>
+
+"Busiest" is the wrong target: busy zones also receive many drop-offs, so they are full of free drivers. Dividing by
+the drop-offs captures **71 % of the oracle's gain**. The recommended zones also have more requests where the driver
+was far away, an independent sign that drivers really were missing there. Friday 18:00: drivers who just dropped
+someone in the East Village, West Village or Williamsburg are sent one zone over to where the working day ends
+(Flatiron, Midtown, Battery Park City).
+
+**Limits.** The data has no count of idle drivers, traffic or surge prices, and the test assumes one driver moves
+while the others do not; if every driver followed the rule, the shortage would close. A real deployment would be
+tested with a randomised experiment that measures idle time and earnings.
+
+### 4. The driver app prototype
+
+[`app/driver_app.html`](app/driver_app.html) is a single offline page (download it and open it in a browser): pick the
+hour and the day type, tap the zone where you dropped off, and the app suggests stay or move, with the busiest zones
+for drivers right now. It is built from `outputs/tables/where_to_wait.csv` by `python app/build_driver_app.py`.
+
+---
+
 ## 🛠️ Tech Stack
 
 | Area | Tools |
 |---|---|
 | Data | Python, Pandas, NumPy, PyArrow, NYC TLC Trip Records |
-| Machine Learning | Scikit-learn (K-Means, Agglomerative, GaussianMixture, DBSCAN, HDBSCAN, PCA, decision tree), SciPy |
+| Machine Learning | Scikit-learn (K-Means, Agglomerative, GaussianMixture, DBSCAN, HDBSCAN, PCA, decision tree), SciPy, LightGBM (Poisson demand forecast) |
 | Geospatial | GeoPandas, Shapely, Folium |
 | Visualization | Matplotlib, Folium |
 | Deployment | Streamlit, Docker |
@@ -438,7 +532,10 @@ urban-mobility-geospatial-clustering/
 │   ├── 04_geospatial_clustering.ipynb
 │   ├── 05_cluster_validation.ipynb
 │   ├── 06_cluster_profiling.ipynb
-│   └── 07_mobility_insights.ipynb
+│   ├── 07_mobility_insights.ipynb
+│   ├── 08_ridehail_marketplace.ipynb
+│   ├── 09_demand_forecast.ipynb
+│   └── 10_where_to_wait.ipynb
 │
 ├── src/
 │   ├── config.py                 # paths, periods, cleaning thresholds, time windows
@@ -450,12 +547,15 @@ urban-mobility-geospatial-clustering/
 │   ├── profiling.py              # archetype naming, descriptions, surrogate tree
 │   ├── pipeline.py               # model comparison, selection rule, final fit
 │   ├── monitoring.py             # monthly re-scoring and drift flags
+│   ├── ridehail.py               # Uber / Lyft download, cleaning, zone x date x hour aggregates
+│   ├── forecasting.py            # day-ahead demand forecast and backtest
+│   ├── positioning.py            # where-to-wait score, one-zone move rule, policy evaluation
 │   └── visualization.py          # style, static maps, Folium map
 │
 ├── models/archetype_model.joblib
 │
 ├── outputs/
-│   ├── figures/                  # 24 figures used in this README
+│   ├── figures/                  # 32 figures used in this README
 │   ├── maps/mobility_archetypes.html
 │   └── tables/                   # features, model comparison, profiles, assignments, validation
 │
@@ -463,7 +563,10 @@ urban-mobility-geospatial-clustering/
 │   ├── executive_summary.md · model_card.md · final_metrics.json
 │   └── executive_summary_deck.pptx / .pdf
 │
-├── app/streamlit_app.py
+├── app/
+│   ├── streamlit_app.py          # archetype dashboard
+│   ├── driver_app.html           # "Where to wait?" driver-app prototype (offline, data embedded)
+│   └── build_driver_app.py · driver_app_template.html
 └── tests/                        # data rules, features, model and selection rule
 ```
 
@@ -522,6 +625,12 @@ python -m src.preprocessing
 python -m src.pipeline
 ```
 
+Ride-hailing tables (downloads 12 Uber / Lyft files of ~480 MB one at a time and deletes each after aggregation):
+
+```bash
+python -m src.ridehail
+```
+
 Then run the notebooks sequentially:
 
 ```text
@@ -538,6 +647,14 @@ Then run the notebooks sequentially:
 06_cluster_profiling
         ↓
 07_mobility_insights
+        ↓
+08_ridehail_marketplace → 09_demand_forecast → 10_where_to_wait
+```
+
+Rebuild the driver app after notebook 10:
+
+```bash
+python app/build_driver_app.py
 ```
 
 Run the dashboard:
@@ -570,8 +687,9 @@ The project separates raw data, processed data, feature engineering, modeling an
 - All randomness is seeded (`config.RANDOM_STATE = 42`); the selection rule and naming rules are code, not judgement
   calls made after the fact.
 - Notebooks are executed end-to-end; every number in this README and the reports comes from their outputs.
-- 13 `pytest` tests (cleaning rules, feature validity, no location features, clipping, selection rule, saved model
-  reproduces the published archetypes) run in CI.
+- 19 `pytest` tests (cleaning rules, feature validity, no location features, clipping, selection rule, saved model
+  reproduces the published archetypes, ride-hail aggregation, forecast features that use only the past, the move
+  rule, the app's embedded data) run in CI.
 
 ---
 
@@ -589,6 +707,10 @@ Therefore:
 - spatial clusters depend on the selected period and feature definitions (time-of-day features matter most)
 - changes in data supply (new vendors, dispatch channels) can look like changes in behaviour, as in Q1 2025
 - the congestion-pricing comparison is descriptive (one quarter, no pre-trend test), not a causal estimate
+- ride-hail records show requests that became trips, not requests that were cancelled or never served, and no idle
+  drivers: the where-to-wait rule is validated on proxies (requests per drop-off, driver arrival time), not on
+  driver earnings
+- the forecast is trained on one year, so rare days (New Year's Eve) are poorly covered
 
 ---
 

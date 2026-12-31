@@ -1,0 +1,7 @@
+segment,seasonal_naive,four_week_mean,lightgbm,gain_vs_naive_pct
+All zones,22.0,18.3,14.5,34.09090909090909
+Manhattan Core,23.3,19.9,14.2,39.05579399141631
+Gateways & Pick-up Hubs,23.7,19.3,15.8,33.33333333333333
+Inner-Ring Neighbourhoods,22.3,18.3,14.8,33.63228699551569
+Outer-Borough Residential,19.0,15.8,13.4,29.47368421052632
+Airport Catchment,20.8,17.0,14.7,29.326923076923084

@@ -1,0 +1,23 @@
+{
+  "zones": 256,
+  "test_period": "2024-11-01 to 2024-12-31",
+  "wape_zone_hour_pct": {
+    "seasonal_naive": 22.0,
+    "four_week_mean": 18.3,
+    "lightgbm": 14.5
+  },
+  "wape_city_hour_pct": {
+    "seasonal_naive": 12.1,
+    "four_week_mean": 10.8,
+    "lightgbm": 7.4
+  },
+  "gain_vs_seasonal_naive_pct": 34.1,
+  "wape_by_archetype_pct": {
+    "Manhattan Core": 14.2,
+    "Gateways & Pick-up Hubs": 15.8,
+    "Inner-Ring Neighbourhoods": 14.8,
+    "Outer-Borough Residential": 13.4,
+    "Airport Catchment": 14.7
+  },
+  "boosting_rounds": 2226
+}
