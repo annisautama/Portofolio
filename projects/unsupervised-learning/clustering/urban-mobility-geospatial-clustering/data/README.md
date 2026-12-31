@@ -2,7 +2,7 @@
 
 | Folder | Content | In git |
 |---|---|---|
-| `raw/trips/` | Monthly TLC trip records (parquet): yellow + green Jan 2024 – Mar 2025, Uber/Lyft (FHVHV) Oct 2024 | No (~1.3 GB) |
+| `raw/trips/` | Monthly TLC trip records (parquet): yellow + green Jan 2024 – Mar 2025 (~1.3 GB); Uber / Lyft (FHVHV) Jan – Dec 2024, downloaded one month at a time by `src/ridehail.py` and deleted after aggregation | No |
 | `raw/zones/` | Taxi zone shapefile and lookup as published by TLC | No |
 | `zones/` | Simplified zone polygons (GeoJSON, WGS84), lookup table, zone adjacency (pairs of touching zones) | Yes |
 | `processed/` | Zone-level aggregates built from the raw files by `src/preprocessing.py` | Yes (~10 MB) |
@@ -24,6 +24,9 @@ completeness of the records submitted by technology providers.
 | `zone_vendor` | pick-up zone × service × month × technology vendor | `trips` |
 | `quality` | service × month | raw rows, rows removed per rule, clean rows |
 | `fhvhv_zone` | zone (Oct 2024) | Uber / Lyft pick-ups and drop-offs |
+| `rh_hourly` | zone × date × hour, 2024 | Uber / Lyft `pickups`, `dropoffs`, `eta_n`, `long_eta` (driver arrival > 8 min, Uber only) |
+| `rh_profile` | zone × month × weekend flag × hour, 2024 | sums of pick-ups, drop-offs, waits, driver arrival times, fares, driver pay, trip hours and miles; calendar `days` |
+| `rh_quality` | month | raw rows, rows removed per rule, clean rows |
 
 No individual trip, timestamp or vehicle is stored: the smallest published cell is a zone-hour count over a month.
 

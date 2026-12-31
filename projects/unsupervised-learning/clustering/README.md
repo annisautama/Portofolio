@@ -131,7 +131,7 @@ causal; say what design would.
 # 6️⃣ Featured Case Study: Urban Mobility Geospatial Clustering
 
 📂 **Full case study:** [`urban-mobility-geospatial-clustering`](urban-mobility-geospatial-clustering/) ·
-[Executive summary](urban-mobility-geospatial-clustering/reports/executive_summary.md) ·
+[README](urban-mobility-geospatial-clustering/README.md) ·
 [Model card](urban-mobility-geospatial-clustering/reports/model_card.md) ·
 [Slides (PDF)](urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf) /
 [PPTX](urban-mobility-geospatial-clustering/reports/executive_summary_deck.pptx)

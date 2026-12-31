@@ -227,7 +227,7 @@ summary, a model card and a slide deck.
 # 8️⃣ Featured Case Study: Urban Mobility Clustering
 
 📂 **Full case study:** [`clustering/urban-mobility-geospatial-clustering`](clustering/urban-mobility-geospatial-clustering/) ·
-[Executive summary](clustering/urban-mobility-geospatial-clustering/reports/executive_summary.md) ·
+[Model card](clustering/urban-mobility-geospatial-clustering/reports/model_card.md) ·
 [Slides (PDF)](clustering/urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf)
 
 <p align="center"><img src="clustering/urban-mobility-geospatial-clustering/outputs/figures/19_archetype_map.png" width="65%"></p>
@@ -308,6 +308,6 @@ dimensionality reduction and drift; see the [dimensionality reduction overview](
 
 ## Where to start
 
-Start with the [Urban Mobility executive summary](clustering/urban-mobility-geospatial-clustering/reports/executive_summary.md)
+Start with the [Urban Mobility slides](clustering/urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf)
 or the [SensorLens executive summary](dimensionality_reduction/sensorlens/reports/executive_summary.md), and see the
 [supervised learning overview](../supervised-learning/) for the other half of the portfolio.

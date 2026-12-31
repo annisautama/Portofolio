@@ -1,721 +1,272 @@
-# 🚕 Urban Mobility Geospatial Clustering
+# Urban Mobility in New York: Taxi Archetypes and Where Ride-Hailing Drivers Should Wait
 
-### Discovering Mobility Hubs and Travel Patterns from NYC Taxi Trips, and Telling Ride-Hailing Drivers Where to Wait
-
-An end-to-end machine learning project on New York City's official trip records, in two parts:
-
-1. **Segmentation (unsupervised).** **39.7 million taxi trips** (NYC TLC, 2024) become **five interpretable mobility
-   archetypes** of taxi zones, through spatial feature engineering, a comparison of partitioning and density-based
-   clustering, multi-angle validation and interactive maps.
-2. **Ride-hailing marketplace (forecasting and decisions).** **229 million Uber and Lyft trips** (2024) answer the
-   questions a ride-hailing company asks every day: where riders wait, where demand outruns free drivers, how many
-   requests each zone will get tomorrow hour by hour, and where a driver should wait after a drop-off. A phone-app
-   prototype shows the answer the way a driver would see it.
+### After every drop-off a driver makes the same choice: wait here, or move. 269 million trips say where it pays to wait.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-Clustering-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-Demand_Forecast-2E7D32?style=for-the-badge)
 ![GeoPandas](https://img.shields.io/badge/GeoPandas-Geospatial-139C5A?style=for-the-badge)
-![Folium](https://img.shields.io/badge/Folium-Interactive_Maps-77B829?style=for-the-badge)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![LightGBM](https://img.shields.io/badge/LightGBM-Forecasting-2E7D32?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Pytest-19_passing-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+[![Tests](https://img.shields.io/github/actions/workflow/status/annisautama/Portofolio/urban-mobility-clustering-tests.yml?branch=main&style=for-the-badge&logo=pytest&logoColor=white&label=Tests)](https://github.com/annisautama/Portofolio/actions/workflows/urban-mobility-clustering-tests.yml)
 
-<p align="center"><img src="outputs/figures/19_archetype_map.png" width="70%"></p>
+## The problem
 
----
+A city's trip records describe where people travel, but a mobility operator needs answers it can act on:
 
-## ⚡ Key Results
+- **Which parts of the city behave alike?** Planning 263 zones one by one does not scale; a handful of market types does.
+- **How much will each zone need tomorrow, hour by hour?** Driver incentives and shifts are set the day before.
+- **Where should a driver wait after a drop-off?** Waiting where demand is high is not enough: busy zones also fill up
+  with drivers who have just finished a trip there.
 
-| Result | Value |
+New York is one of the few cities that publishes every taxi, Uber and Lyft trip. This project uses **39.7 million taxi
+trips** and **229 million Uber and Lyft trips** from 2024 to answer the three questions in turn. The same questions are
+asked every day by ride-hailing, food-delivery and logistics fleets in Jakarta, Surabaya or Bandung, which do not
+publish their trips; what transfers is the method, what must be refitted is the numbers
+([see below](#what-is-measured-and-what-is-assumed)).
+
+<p align="center"><img src="outputs/figures/32_driver_app.png" width="80%"></p>
+
+| Deliverable | For | What it is |
+|---|---|---|
+| 📊 [Executive deck (PDF, 13 slides + references)](reports/executive_summary_deck.pdf) · [PPTX](reports/executive_summary_deck.pptx) | Operations, product, management | The findings and a two-quarter adoption plan |
+| 🧪 [Notebooks 01-10](#how-the-study-is-built) | Data scientists, researchers | The analysis step by step, with the reasoning behind each choice |
+| ✅ [Model card](reports/model_card.md) | Model risk, review | Inputs, validation and limits of the three models |
+| 📱 [Driver app prototype](app/driver_app.html) | Anyone | One offline page: tap where you dropped off, get "stay" or "move" (download and open in a browser) |
+| 🗺️ [Interactive archetype map](outputs/maps/mobility_archetypes.html) | Anyone | The five archetypes with zone facts on hover |
+
+## Research questions and how they were tested
+
+| # | Question | How it is tested | Answer |
+|---|---|---|---|
+| RQ1 | Do taxi zones fall into a few mobility archetypes, from behaviour alone? | 15 behaviour features, **no coordinates**; five algorithm families; a selection rule fixed before profiling; stability over data, time and design choices; spatial coherence as an out-of-model test | **Yes, five**, reproducible (bootstrap ARI 0.81) and 3.4× spatially coherent, but segments of a continuum, and of the **taxi** market only |
+| RQ2 | Can tomorrow's ride-hailing requests be forecast per zone and hour? | Day-ahead LightGBM (Poisson) on 256 zones, only information known at the end of the previous day; time-ordered split with an untouched test period (Nov-Dec 2024); seasonal-naive benchmarks | **Yes**: 14.5 % error per zone-hour vs 22.0 % for "same hour last week" (−34 %) |
+| RQ3 | Does the forecast tell a freed driver where to wait? | A one-zone move rule scored on realised outcomes of the test period, against staying, the busiest neighbour and an oracle | **Yes, on proxies**: +51 % requests per free driver, 71 % of the oracle's gain; earnings need a randomised test |
+
+Decisions made before looking at results, so that the evidence could have gone the other way:
+
+1. **Location was left out of the features.** Spatial coherence then becomes a test the archetypes can fail.
+2. **The number of archetypes was chosen by a written rule** (the most detailed k whose bootstrap ARI stays ≥ 0.75 with
+   10th percentile ≥ 0.70), not by the best-looking map. Silhouette alone would have picked k = 2.
+3. **The forecast test months were never used for any choice**: not for features, not for early stopping.
+4. **The move rule was fixed before scoring it**: move one zone, only if the neighbour is at least 25 % better.
+
+## What the data reveals
+
+### 1 · Five taxi markets, drawn without a map
+
+<p align="center"><img src="outputs/figures/19_archetype_map.png" width="65%"></p>
+
+| Archetype | Zones | Taxi trips | Signature |
+|---|---:|---:|---|
+| 🟦 **Manhattan Core** | 45 | 83.9 % | Short trips (2.6 mi), 23 % tips, 94 % of trips stay in Manhattan |
+| 🟧 **Gateways & Pick-up Hubs** | 28 | 9.5 % | JFK, LaGuardia, Financial District: trips start here, evening-rush pick-ups |
+| 🟪 **Inner-Ring Neighbourhoods** | 46 | 4.8 % | Williamsburg, Astoria, Lower East Side: net arrivals, 32 % at night |
+| 🟩 **Outer-Borough Residential** | 70 | 1.2 % | Bronx, south Brooklyn: morning departures, 9.8 mi trips |
+| 🟥 **Airport Catchment** | 37 | 0.6 % | South-east Queens: 46 % of trips to or from an airport |
+
+K-Means on 15 standardised features (trip intensity, trip profile, time of day and week, connectivity). Names were
+given after clustering, from rules on the centroids, and a depth-4 decision tree on the raw features reproduces **85 %**
+of assignments, so every zone's archetype can be explained in a sentence.
+
+<p align="center"><img src="outputs/figures/16_archetype_signatures.png" width="90%"></p>
+
+### 2 · Stable and spatially coherent, but a continuum
+
+| Check | Result |
 |---|---|
-| Data | **41.8 M** yellow + green taxi trips in 2024 → **39.7 M** after 6 quality rules (95.0 % kept) |
-| Segmentation | **5 archetypes** for 226 taxi zones (K-Means, 15 behavioural features, no coordinates) |
-| Stability | Bootstrap ARI **0.81**; fitted separately on H1 and H2 2024: ARI **0.89**; **94 %** of zones keep their archetype month to month |
-| Spatial coherence | Neighbouring zones share an archetype **3.4×** more often than chance, although location was never an input |
-| Explainability | A 4-level decision tree on raw features reproduces **85 %** of assignments |
-| Market structure | Manhattan Core = **84 %** of taxi trips; taxis capture **34 %** of ride-hail trips there but **< 2 %** in outer-borough archetypes |
-| Monitoring (Q1 2025) | Re-scoring flagged a **supply change**: one vendor's outer-borough pick-ups grew **4–6×**, moving 40 % of airport-catchment zones per month |
-| Policy (congestion pricing) | Like-for-like core zones: taxi pick-ups **+11.0 %** inside the charging zone vs **+6.4 %** outside: no sign of a drop |
-| Ride-hailing market | **229 M** Uber / Lyft trips in 2024; **69 %** start outside the Manhattan Core (taxis: 15 %); riders wait **4.6 min** on average |
-| Driver shortages | Residential zones get **1.7-2.1 requests per drop-off** at 4-7 h; at airports and hubs **17-19 %** of Uber drivers need > 8 min around midnight |
-| Day-ahead demand forecast | Requests per zone and hour, test Nov-Dec 2024: WAPE **14.5 %** vs 22.0 % for the same hour last week (**-34 %**) |
-| Where to wait | A one-zone move rule puts a freed driver where there are **+51 %** more requests per free driver (71 % of an oracle's gain) |
-
-Every number comes from the executed notebooks and [`reports/final_metrics.json`](reports/final_metrics.json).
-
-📊 Executive presentation: [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
-
-📄 Business report: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
-
-🗺️ Interactive map: [`outputs/maps/mobility_archetypes.html`](outputs/maps/mobility_archetypes.html) (download and open in a browser)
-
-📱 Driver app prototype: [`app/driver_app.html`](app/driver_app.html) (one offline page; download and open in a browser)
-
----
-
-## 🧭 Seven decisions that shaped this project
-
-| # | Decision | Evidence |
-|---|---|---|
-| 1 | **Real public data, aggregated to zones** | 41.8 M official TLC records; nothing below a zone-hour-month count is stored, so no individual can be traced |
-| 2 | **Behaviour features only, no coordinates** | Spatial coherence becomes a *test* the model can fail, instead of something it was given (it passed: lift 3.4, p = 0.001) |
-| 3 | **Selection rule fixed before looking at segments** | "Most detailed k that is reproducible" chose k = 5; silhouette alone would have chosen k = 2 (Manhattan vs the rest) |
-| 4 | **Test whether natural clusters exist at all** | DBSCAN / HDBSCAN find at most 2 dense groups with up to 60 % noise → segments of a continuum, reported with each zone's distance |
-| 5 | **Measure who the data represents** | Taxis are 15.8 % of taxi + Uber/Lyft trips; under 2 % in outer-borough archetypes → archetypes are valid for the taxi market only |
-| 6 | **Check data supply before interpreting change** | The Q1 2025 jump outside Manhattan came mostly from one technology vendor (+291 % to +522 %), not only from demand |
-| 7 | **Use archetypes for fair comparisons, without causal claims** | Congestion pricing compared within the Manhattan Core archetype; stated as descriptive, with a path to a causal design |
-
----
-
-## 🎯 Project Overview
-
-Urban transportation systems generate enormous amounts of spatial and temporal data.
-
-However, raw trip records do not directly tell us:
-
-- Which areas behave as major mobility hubs?
-- Which neighborhoods have similar mobility patterns?
-- Where do airport-oriented trips concentrate?
-- Which areas are highly active during commuting hours?
-- Which locations behave differently from surrounding areas?
-- How do mobility patterns change between weekdays and weekends?
-
-This project addresses these questions using unsupervised learning and geospatial analytics.
-
-Instead of clustering individual passengers, we cluster **taxi zones** based on their mobility behavior.
-
-The result is a geographic segmentation of NYC into interpretable mobility archetypes.
-
----
-
-## 🔎 Research Question
-
-**Can unsupervised machine learning identify meaningful urban mobility archetypes from taxi trip activity?**
-
-**Yes, with an important qualification.** Five archetypes are reproducible, explainable and geographically coherent,
-but they are segments of a **continuum** rather than sharply separated groups, and they describe the **taxi** market,
-not all mobility.
-
-| Supporting question | Answer |
-|---|---|
-| Which taxi zones act as major mobility hubs? | 45 Manhattan Core zones (84 % of trips), plus 28 Gateways & Pick-up Hubs: JFK, LaGuardia, Financial District, Downtown Brooklyn, Jamaica |
-| Which zones have similar temporal and trip characteristics? | Five archetypes (table below), defined mostly by time-of-day profile and connectivity |
-| Can density-based clustering discover spatially concentrated patterns? | Only the core / periphery split; most of the city is a transition belt that DBSCAN / HDBSCAN label as noise |
-| How stable are the discovered clusters? | Bootstrap ARI 0.81, H1 vs H2 ARI 0.89, 94 % monthly consistency, seed and threshold robust |
-| What distinguishes one archetype from another? | See the signature heatmap and the surrogate rules (trip distance, tips, airport share, evening pick-ups) |
-
----
-
-## 🧠 Analytical Approach
-
-```text
-NYC TLC Trip Records (yellow + green 2024, Q1 2025; Uber/Lyft Oct 2024)
-        │
-        ▼
-Data Quality & Cleaning ............ 6 rules, every removal counted per month (95.0 % kept)
-        │
-        ▼
-Taxi Zone Aggregation .............. zone × hour, origin–destination × month, vendor (≈10 MB, committed)
-        │
-        ▼
-Spatial + Temporal Feature Engineering (15 features, NO coordinates)
-        │
-        ├── Intensity ............... trips per day (log), net inflow
-        ├── Trip profile ............ distance, speed, tip %
-        ├── Time of day / week ...... AM / PM peak pick-up and drop-off shares, night share, weekend ratio
-        └── Connectivity ............ airport share, Manhattan share, intra-borough share, destination entropy
-        │
-        ▼
-Feature Scaling .................... clip to 1st–99th percentile, standardise
-        │
-        ▼
-Dimensionality Reduction ........... PCA (for visualisation and interpretation)
-        │
-        ▼
-Multiple Clustering Algorithms
-        │
-        ├── K-Means ✅
-        ├── Ward agglomerative · Gaussian mixture · Spatially constrained Ward
-        ├── DBSCAN
-        └── HDBSCAN
-        │
-        ▼
-Cluster Validation
-        │
-        ├── Silhouette Score · Davies-Bouldin Index
-        ├── Cluster Stability (bootstrap, H1 vs H2, monthly, seeds, thresholds, feature groups)
-        └── Spatial Interpretability (join-count test against a permutation null)
-        │
-        ▼
-Cluster Profiling .................. signatures, hourly curves, surrogate decision tree
-        │
-        ▼
-Mobility Archetypes (5)
-        │
-        ▼
-Interactive Geospatial Visualization + Insights (fleet, network, representativeness, monitoring, policy)
-```
-
----
-
-## 🗺️ Dataset
-
-This project uses the official **NYC Taxi & Limousine Commission (TLC) Trip Record Data**.
-
-| Data | Period | Rows | Use |
-|---|---|---:|---|
-| Yellow taxi trips | Jan 2024 – Mar 2025 | 52.4 M | Features, clustering, monitoring |
-| Green taxi trips | Jan 2024 – Mar 2025 | 0.8 M | Features, clustering, monitoring |
-| High-volume for-hire (Uber / Lyft) | Jan – Dec 2024 | 239.5 M | Representativeness (Oct 2024); marketplace, forecast and positioning (notebooks 08-10) |
-| Taxi zone boundaries + lookup | – | 263 zones | Maps, adjacency, boroughs |
-
-The TLC trip records contain fields such as:
-
-- pickup/drop-off date and time
-- pickup/drop-off taxi zone
-- trip distance
-- passenger count
-- fare information, tips
-- payment type, rate type
-- technology vendor, congestion fee (2025)
-
-Source: [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
-
-The analysis uses taxi-zone-level aggregates rather than attempting to expose individual passenger behavior.
-
-### Data quality
-
-<p align="center"><img src="outputs/figures/02_data_quality.png" width="70%"></p>
-
-| Rule | Removed (2024) |
-|---|---:|
-| Fare ≤ 0 (refunds, voids) or > $1,000 | 1.52 % |
-| Distance < 0.1 or > 100 mi | 1.24 % |
-| Duration < 1 min or > 3 h | 1.21 % |
-| Unknown zone (264 / 265) | 1.04 % |
-| Speed > 80 mph, pick-up outside the file month | < 0.01 % |
-
-### Representativeness: taxis are not "mobility"
-
-<p align="center"><img src="outputs/figures/06_taxi_share_vs_uber_lyft.png" width="55%"></p>
-
-In October 2024 taxis carried **15.8 %** of taxi + Uber / Lyft trip-ends: 30.5 % in Manhattan, 5.9 % in Queens,
-2.1 % in Brooklyn, 0.7 % in the Bronx. This is the main limitation of every conclusion below, and it is measured,
-not assumed.
-
----
-
-## 📊 Unit of Analysis
-
-The primary unit of analysis is:
-
-```text
-Taxi Zone (profile over 2024)
-```
-
-rather than individual taxi trips. Each trip counts for both of its ends: as a pick-up in its origin zone and as a
-drop-off in its destination zone. For monitoring, the same features are recomputed per **Taxi Zone × Month**.
-
-Taxi activity is extremely concentrated: the top 10 % of zones hold **68 %** of trips, and the median zone has 48 trips
-a day. Zones with **fewer than 5 trips per day** (35 zones, 0.03 % of trips, mostly Staten Island) are not clustered:
-their shares would be noise. They appear in grey on every map.
-
-<p align="center"><img src="outputs/figures/05_activity_concentration.png" width="85%"></p>
-
-Example:
-
-```text
-JFK Airport (zone 132)
-├── daily_trips            5,906
-├── net_inflow             −0.63   (more pick-ups than drop-offs)
-├── avg_trip_distance      16.1 mi
-├── pm_peak_pickup_share   21 %
-├── airport_share          3 %     (other end is an airport)
-├── manhattan_share        62 %
-└── destination_diversity  0.85    (the most diverse in the city)
-```
-
----
-
-## 🧩 Feature Engineering
-
-The project creates four groups of features. **Coordinates, borough and zone size are deliberately excluded.**
-
-**1. Mobility Intensity:** `log_daily_trips`, `net_inflow` (drop-offs vs pick-ups)
-
-**2. Trip Characteristics:** `avg_distance_mi`, `avg_speed_mph`, `tip_pct` (card trips)
-
-**3. Temporal Behavior:** `am_peak_pickup_share`, `am_peak_dropoff_share`, `pm_peak_pickup_share`,
-`pm_peak_dropoff_share` (weekdays 7–10 h and 16–19 h), `night_share` (22–5 h), `weekend_ratio`
-
-**4. Spatial Connectivity and Airport Mobility:** `airport_share` (other end is JFK, LaGuardia or Newark, taken from
-taxi-zone ids, not coordinates), `manhattan_share`, `intra_borough_share`, `destination_diversity` (normalised
-entropy)
-
-<p align="center"><img src="outputs/figures/07_feature_maps.png" width="95%"></p>
-
-No feature contains location, yet every feature has a clear geography. The strongest correlation (airport share vs
-Manhattan share, ρ = −0.90) is kept because the two diverge exactly where it matters (the airports and Manhattan
-zones). PCA: the first component (42 %) is the core-vs-periphery axis, the second (17 %) separates night / weekend
-destinations from weekday-morning workplaces.
-
----
-
-## 🤖 Clustering Strategy
-
-Five algorithm families were compared on the same standardised features, for k = 2 … 10:
-
-| Algorithm | Role | Outcome |
-|---|---|---|
-| **K-Means** | Centroid baseline, can score new months by nearest centroid | ✅ Most reproducible at almost every k |
-| Ward agglomerative | Hierarchical alternative | Bootstrap ARI 0.5–0.6 for k ≥ 3: unstable |
-| Gaussian mixture | Elliptical clusters | Stable only at k = 2 and 4 |
-| Spatially constrained Ward | Forces contiguous districts | Slightly more coherent (lift 3.7 vs 3.4) but worse separation (DB 1.80 vs 1.42) |
-| **DBSCAN / HDBSCAN** | Tests for natural dense groups | At most 2 groups, up to 60 % noise |
-
-<p align="center"><img src="outputs/figures/10_model_selection.png" width="100%"></p>
-
-**Selection rule (written in `src/pipeline.py` before profiling):** mean bootstrap ARI ≥ 0.75 and its 10th percentile
-≥ 0.70, at least 3 segments, none below 10 zones, no noise → take the largest k.
-
-| K-Means | k = 2 | k = 4 | **k = 5** ✅ | k = 6 | k = 7 |
-|---|---:|---:|---:|---:|---:|
-| Silhouette | 0.347 | 0.297 | **0.283** | 0.273 | 0.266 |
-| Bootstrap ARI (mean) | 0.956 | 0.887 | **0.811** | 0.802 | 0.738 |
-| Bootstrap ARI (p10) | 0.910 | 0.826 | **0.703** | 0.699 ❌ | 0.625 ❌ |
-| Smallest segment | 68 | 38 | **28** | 12 | 13 |
-
-k = 6 would split a **Downtown nightlife district** (Villages, Lower East Side, SoHo, Hell's Kitchen) out of the core.
-It missed the reproducibility rule by 0.001 and is kept as the candidate for the next review, not shipped.
-
-<p align="center">
-<img src="outputs/figures/11_density_methods.png" width="80%">
-</p>
-
-The goal is not to maximize a single metric blindly. A useful clustering solution should be statistically
-reasonable, spatially coherent, stable, interpretable and useful for downstream mobility analysis.
-
----
-
-## 📐 Cluster Validation
-
-| Question | Test | Result |
-|---|---|---|
-| Survives small changes in the data? | 200 bootstrap resamples of zones | ARI mean **0.81** (p10 0.72) |
-| Survives changes in time? | Independent fits on Jan–Jun and Jul–Dec | ARI **0.89** |
-| | Each 2024 month scored with the annual model | **94.2 %** of zones keep their archetype (89.7–97.3 %) |
-| Survives design choices? | 10 random seeds | ARI 0.89–1.00 |
-| | Activity threshold 2 / 10 / 20 trips per day | ARI 0.94 / 0.93 / 0.90 |
-| | Drop one feature group | ARI 0.63 (time of day) – 0.84 (intensity) |
-| Meaningful in space? | Same-archetype neighbours vs 999 random relabellings | **74 %** vs 22 %, lift **3.4**, p = 0.001 |
-
-<p align="center"><img src="outputs/figures/15_spatial_coherence.png" width="90%"></p>
-
-**Silhouette Score** (0.283) and **Davies-Bouldin Index** (1.425) indicate moderate structure: consistent with the
-density analysis, these are segments of a continuum. **Spatial interpretability** is the strongest evidence: a model
-that never saw a map drew recognisable parts of the city.
-
-<p align="center"><img src="outputs/figures/13_stability.png" width="95%"></p>
-
----
-
-## 🗺️ Mobility Archetypes
-
-The final names were assigned only after examining the actual cluster profiles (rules on the centroid, then checked
-against hourly curves that were not used for naming).
-
-| Archetype | Zones | Taxi trips | Signature | Typical zones |
-|---|---:|---:|---|---|
-| 🟦 **Manhattan Core** | 45 | 83.9 % | Very high volume, 2.6 mi trips, 23 % tips, 94 % of trips stay in Manhattan | Upper East Side, Midtown, Times Sq, Chelsea, Villages |
-| 🟧 **Gateways & Pick-up Hubs** | 28 | 9.5 % | Trips start here; evening-rush pick-ups high, morning pick-ups low | JFK, LaGuardia, Financial District, Downtown Brooklyn, Jamaica |
-| 🟪 **Inner-Ring Neighbourhoods** | 46 | 4.8 % | Net arrivals; night share 32 %, weekends 25 % busier than weekdays | Lower East Side, Williamsburg, Astoria, Park Slope, LIC |
-| 🟩 **Outer-Borough Residential** | 70 | 1.2 % | Morning departures (29 % of weekday pick-ups 7–10 h), 9.8 mi trips, 7 % recorded tips | Flatbush, East New York, Canarsie, Bronx Concourse |
-| 🟥 **Airport Catchment** | 37 | 0.6 % | 46 % of trips to / from an airport, low destination diversity | South Ozone Park, Jamaica Hills, Rosedale, Flushing |
-
-These are analytical labels, not predefined classes.
-
-<p align="center"><img src="outputs/figures/16_archetype_signatures.png" width="95%"></p>
-
-<p align="center"><img src="outputs/figures/17_hourly_profiles.png" width="95%"></p>
-
-### Explainable membership
-
-A depth-4 decision tree on the raw features reproduces **85 %** of assignments (cross-validated): trips shorter than
-3.7 miles → Manhattan Core; longer trips with tips under 12 % → outer-borough residential, or airport catchment when
-destinations are concentrated; higher-tip zones split by airport share and by evening pick-ups (gateways vs inner ring).
-
----
-
-## 📈 Example Output
-
-### Mobility Cluster Map
-
-<p align="center"><img src="outputs/figures/19_archetype_map.png" width="75%"></p>
-
-Each color represents a discovered mobility archetype; grey zones have too little taxi activity to profile. The
-**interactive** version (hover for zone facts) is [`outputs/maps/mobility_archetypes.html`](outputs/maps/mobility_archetypes.html)
-and is also embedded in the Streamlit app.
-
-### Archetypes in PCA space
-
-<p align="center"><img src="outputs/figures/12_pca_archetypes.png" width="70%"></p>
-
----
-
-## 💡 Business / Urban Analytics Questions
-
-The resulting clusters were used to answer:
-
-**Where are the highest-intensity mobility hubs, and when?** The core is 85 % of weekday pick-ups at every hour, but the
-gateway share swings from 8 % (8:00) to 19 % (midnight). Dispatch guidance can be a 5 archetypes × 24 hours table
-instead of 263 zones.
-
-<p align="center"><img src="outputs/figures/20_demand_by_hour.png" width="95%"></p>
-
-**How are the archetypes connected?** Two networks share one fleet: radial (88 % of core trips stay in the core; more than
-half of gateway and inner-ring trips go into it) and local (43 % of outer-borough residential trips stay in that
-archetype).
-
-<p align="center"><img src="outputs/figures/21_od_flows.png" width="55%"></p>
-
-**Which zones have strong commuting patterns?** Outer-borough residential zones send people out in the morning; gateways
-and the core pick them up in the evening rush.
-
-**Which zones exhibit unusual night-time activity?** The inner ring: Williamsburg, Bushwick and the Lower East Side have
-the highest night shares in the city.
-
-**Which zones are strongly connected to airport activity?** The airport catchment of south-east Queens (46 % of trips),
-while the airports themselves behave like office districts.
-
-**For which areas is taxi data a valid view of mobility?** Only the core (34 % of ride-hail trips) and, partly, the
-gateways (11 %).
-
-<p align="center"><img src="outputs/figures/22_representativeness.png" width="60%"></p>
-
-**What changed in 2025?** Monthly re-scoring is a drift monitor. In Q1 2025, 40 % of airport-catchment zones switched
-archetype each month (2024: 4 %). The cause was found in the data supply: vendor 2's pick-ups outside the core grew
-+291 % to +522 %, vendor 1's +50 % to +67 %. Rule adopted: split any change by vendor and service before interpreting it.
-
-<p align="center"><img src="outputs/figures/23_monitoring_2025.png" width="95%"></p>
-
-**Did congestion pricing reduce taxi trips?** The charging zone (37 zones) was identified from the 2025 fee flag itself.
-Comparing like with like inside the Manhattan Core archetype, pick-ups grew **+11.0 %** inside vs **+6.4 %** outside
-(vendor 1: −1.6 pp, vendor 2: +6.4 pp). Conclusion: no sign of a drop; not a causal estimate.
-
-<p align="center"><img src="outputs/figures/24_congestion_pricing.png" width="60%"></p>
-
-The model is therefore treated as an exploratory decision-support tool, not as a system that automatically determines
-transportation policy.
-
----
-
-## 📱 Ride-Hailing Marketplace: Where Should a Driver Wait?
-
-Taxis are only 15.8 % of the market. Notebooks 08-10 add **every Uber and Lyft trip of 2024 (229 M after cleaning)**
-and move from describing the city to a decision a marketplace makes millions of times a day: after a drop-off, should
-the driver stay, or move?
-
-<p align="center"><img src="outputs/figures/32_driver_app.png" width="75%"></p>
-
-### Why this matters in Indonesia
-
-Gojek, Grab, Maxim and the delivery fleets of e-commerce and logistics companies face the same three questions every
-day in Jakarta, Surabaya or Bandung: **where will demand be, where are drivers missing, and how to move drivers there
-without paying for empty kilometres**. Indonesia does not publish trip records like NYC's, so this project shows the
-method on the largest open ride-hailing dataset available. What transfers directly: zone x hour demand panels,
-day-ahead forecasting with honest backtests, a supply-demand ratio built from drop-offs, and a recommendation scored
-against outcomes it never saw. What would change: motorbike taxis (ojek) and food delivery, rain as a major demand
-driver, odd-even plate rules, and hexagon grids (such as H3) instead of taxi zones.
-
-### 1. The market: ride-hailing is everywhere, waiting is not
-
-<p align="center"><img src="outputs/figures/25_ridehail_vs_taxi.png" width="75%"></p>
-
-**69 %** of Uber / Lyft pick-ups start outside the Manhattan Core, against 15 % of taxi pick-ups. Riders wait
-**4.6 minutes** from request to pick-up on average, and drivers receive **77 %** of the passenger fare (72 % in the
-core, 84 % in the outer boroughs).
+| 200 bootstrap resamples of zones | ARI mean **0.81** (10th percentile 0.72) |
+| Independent fits on Jan-Jun vs Jul-Dec | ARI **0.89** |
+| Each 2024 month scored with the annual model | **94 %** of zones keep their archetype |
+| Seeds, activity thresholds | ARI 0.89-1.00, 0.90-0.94 |
+| Neighbouring zones in the same archetype vs 999 random relabellings | **74 %** vs 22 % (lift 3.4, p = 0.001) |
+| DBSCAN / HDBSCAN | At most 2 dense groups, up to 60 % noise |
+
+<p align="center"><img src="outputs/figures/15_spatial_coherence.png" width="85%"></p>
+
+A model that never saw a map drew recognisable parts of the city. The moderate silhouette (0.28) and the density
+methods agree that the borders are soft: these are segments of a continuum, so each zone's distance to its archetype
+is published with it. k = 6 (a Downtown nightlife district) missed the stability rule by 0.001 and is the candidate for
+the next review.
+
+### 3 · Taxis are not mobility, and a monitor must check supply first
+
+<p align="center"><img src="outputs/figures/23_monitoring_2025.png" width="90%"></p>
+
+- Taxis carry **34 %** of taxi + Uber / Lyft trips in the Manhattan Core but **under 2 %** in the outer-borough
+  archetypes: the archetypes describe the taxi market, which is why parts 4-6 add every Uber and Lyft trip.
+- Re-scoring each month is a drift monitor. In Q1 2025, 40 % of airport-catchment zones switched archetype each month
+  (2024: 4 %). The cause was the **data supply**: one technology vendor's outer-borough pick-ups grew +291 % to +522 %.
+  Rule adopted: split any change by vendor and service before reading it as demand.
+- Congestion pricing (2025), compared like with like inside the Manhattan Core archetype: taxi pick-ups **+11.0 %**
+  inside the charging zone vs **+6.4 %** outside. No sign of a drop; descriptive, not causal.
+
+### 4 · Ride-hailing: drivers go missing in two places, at opposite times
 
 <p align="center"><img src="outputs/figures/26_ridehail_hourly_balance.png" width="100%"></p>
 
-Two daily imbalances run in opposite directions. Between 4:00 and 7:00, residential archetypes get **1.7-2.1 requests
-per drop-off**: people leave home, but few trips end there. From the evening on, the airports and hubs run short: by
-midnight **17-19 %** of Uber requests there wait more than 8 minutes for a driver.
+**69 %** of Uber / Lyft pick-ups start outside the Manhattan Core (taxis: 15 %). Riders wait **4.6 minutes** on
+average, and drivers keep **77 %** of the fare. Requests per drop-off show where demand outruns the drivers who become
+free locally: residential archetypes reach **1.7-2.1** at 4-7 h (people leave home, few trips end there), and from the
+evening the airports and hubs run short: around midnight **17-19 %** of Uber requests there wait more than 8 minutes
+for a driver.
 
-<p align="center"><img src="outputs/figures/27_ridehail_shortage_maps.png" width="100%"></p>
+### 5 · Tomorrow's demand, zone by zone and hour by hour
 
-### 2. Day-ahead demand forecast per zone and hour
-
-At the end of day D-1, one global LightGBM model forecasts the requests of 256 zones for every hour of day D, using
-only what is known then (same hour yesterday, last week and the last four weeks, daily totals, calendar and US
-holidays). Train January-August, early stopping on September-October, **test November-December** (never used for any
-choice).
-
-| Test period, Nov-Dec 2024 | Same hour last week | 4-week same-hour mean | **LightGBM** |
+| Test period, Nov-Dec 2024 | Same hour last week | 4-week same-hour mean | **LightGBM, day-ahead** |
 |---|---:|---:|---:|
 | WAPE per zone and hour | 22.0 % | 18.3 % | **14.5 %** |
-| WAPE, all zones summed per hour | 12.1 % | 10.8 % | **7.4 %** |
+| WAPE, city total per hour | 12.1 % | 10.8 % | **7.4 %** |
 
 <p align="center"><img src="outputs/figures/29_forecast_thanksgiving.png" width="100%"></p>
 
-The gain holds in every archetype (29-39 % less error than the seasonal naive) and is largest on holidays:
-Thanksgiving +18 % error for the naive forecast vs -9 % for the model. The weak spot is New Year's Eve (-29 %), which
-never appears in a single year of training data.
+One global model for 256 zones, Poisson loss, trained January-August with early stopping on September-October. The
+gain holds in every archetype (error 13.4-15.8 %, 29-39 % below the naive) and is largest on holidays: Thanksgiving
++18 % error for the naive forecast, −9 % for the model. The weak spot is New Year's Eve (−29 %), a day that a single
+year of training data never shows.
 
-### 3. Where to wait: a rule tested on outcomes it never saw
+### 6 · Where to wait: +51 % requests per free driver
 
-**Score of a zone-hour** = forecast requests / (drop-offs in that hour over the last four weeks + 1), the requests
-waiting for each driver who becomes free there. After a drop-off, the rule picks the best of the current zone and its
-neighbours, and moves only when the neighbour is at least 25 % better.
+**Score of a zone-hour** = forecast requests ÷ (drop-offs at that hour over the last four weeks + 1): the requests
+waiting for each driver who becomes free there. After a drop-off the rule compares the current zone with its
+neighbours and moves only if a neighbour is at least 25 % better.
 
 | Nov-Dec 2024, weighted by real drop-offs | Driver moves | Requests per free driver | Uber requests with driver > 8 min away |
 |---|---:|---:|---:|
 | Stay where the trip ended | 0 % | 1.00 | 9.2 % |
 | Move to the busiest neighbour | 74 % | 1.21 | 10.0 % |
-| **Score, move only if +25 %** | **59 %** | **1.51 (+51 %)** | **10.8 %** |
+| **Score, move only if +25 %** | **59 %** | **1.51** | **10.8 %** |
 | Oracle (knows the real outcome) | 88 % | 1.72 | 11.4 % |
 
 <p align="center"><img src="outputs/figures/31_where_to_wait_map.png" width="60%"></p>
 
-"Busiest" is the wrong target: busy zones also receive many drop-offs, so they are full of free drivers. Dividing by
-the drop-offs captures **71 % of the oracle's gain**. The recommended zones also have more requests where the driver
-was far away, an independent sign that drivers really were missing there. Friday 18:00: drivers who just dropped
-someone in the East Village, West Village or Williamsburg are sent one zone over to where the working day ends
-(Flatiron, Midtown, Battery Park City).
+"Busiest" is the wrong target, because busy zones are also full of drivers who have just dropped off there. Dividing
+by drop-offs captures **71 %** of the oracle's gain. The recommended zones also had more requests whose driver was far
+away, an independent sign that drivers really were missing there. The gain is largest at gateways (+88 %) and
+smallest in outer-borough residential zones (+21 %).
 
-**Limits.** The data has no count of idle drivers, traffic or surge prices, and the test assumes one driver moves
-while the others do not; if every driver followed the rule, the shortage would close. A real deployment would be
-tested with a randomised experiment that measures idle time and earnings.
+## What is measured, and what is assumed
 
-### 4. The driver app prototype
+| Result | Evidence | Status |
+|---|---|---|
+| Five taxi archetypes, their stability and spatial coherence | 39.7 M taxi trips, 2024 | **Measured** |
+| Ride-hailing waits, imbalances, driver share of fare | 229 M Uber / Lyft trips, 2024 | **Measured** |
+| Day-ahead forecast accuracy | Two untouched test months | **Measured** out of sample |
+| Requests per free driver under the move rule | Realised requests and drop-offs in the test months | **Proxy**: no idle drivers, cancellations or surge prices are recorded |
+| Higher driver earnings | Not in the data | **Assumed**: needs a randomised test with spill-over control |
+| Transfer to Indonesian cities | Not in the data | **Method transfers; levels must be refitted**: motorbike taxis, food delivery, rain, odd-even plate rules, hexagon grids instead of taxi zones |
 
-[`app/driver_app.html`](app/driver_app.html) is a single offline page (download it and open it in a browser): pick the
-hour and the day type, tap the zone where you dropped off, and the app suggests stay or move, with the busiest zones
-for drivers right now. It is built from `outputs/tables/where_to_wait.csv` by `python app/build_driver_app.py`.
+The positioning test moves one driver while all others stay. If every driver followed the rule, the shortage it
+targets would shrink; that interference is why a pilot must randomise by area and time (switchback design), not by
+driver alone.
 
----
+## Built on published research
 
-## 🛠️ Tech Stack
-
-| Area | Tools |
+| Paper | Used for |
 |---|---|
-| Data | Python, Pandas, NumPy, PyArrow, NYC TLC Trip Records |
-| Machine Learning | Scikit-learn (K-Means, Agglomerative, GaussianMixture, DBSCAN, HDBSCAN, PCA, decision tree), SciPy, LightGBM (Poisson demand forecast) |
-| Geospatial | GeoPandas, Shapely, Folium |
-| Visualization | Matplotlib, Folium |
-| Deployment | Streamlit, Docker |
-| Engineering | pytest, GitHub Actions, nbconvert (executed notebooks) |
+| González, Hidalgo & Barabási (2008), *Nature* · Batty (2013) | Mobility as regular, place-bound patterns: why zone-level behaviour is a meaningful unit |
+| Yuan, Zheng & Xie (2012), *KDD* · Liu et al. (2012), *Landsc. Urban Plan.* · Zheng et al. (2014), *ACM TIST* | Discovering the function of urban areas from trip origins, destinations and time profiles |
+| Ferreira et al. (2013), *IEEE TVCG* | NYC taxi records as a lens on urban activity, and their biases |
+| Ben-Hur, Elisseeff & Guyon (2002) · Hennig (2007), *CSDA* · von Luxburg (2010) | Stability as the criterion for choosing the number of clusters |
+| Rousseeuw (1987) · Davies & Bouldin (1979) · Hubert & Arabie (1985) | Silhouette, Davies-Bouldin and the adjusted Rand index |
+| Ester et al. (1996) · Campello, Moulavi & Sander (2013) | DBSCAN / HDBSCAN: testing whether natural dense clusters exist |
+| Cliff & Ord (1981) | Join-count test of spatial autocorrelation against a permutation null |
+| Moreira-Matias et al. (2013), *IEEE T-ITS* · Ke et al. (2017), *Transp. Res. C* · Yao et al. (2018), *AAAI* | Short-term taxi and ride-hailing demand forecasting per zone and hour |
+| Ke et al. (2017), *NeurIPS* · Makridakis, Spiliotis & Assimakopoulos (2022), *IJF* | LightGBM, and the M5 evidence that one global boosted model beats per-series models |
+| Hyndman & Koehler (2006), *IJF* · Hyndman & Athanasopoulos (2021) | Naive benchmarks and scale-free error measures (WAPE) |
+| Frechette, Lizzeri & Salz (2019), *AER* · Buchholz (2022), *Rev. Econ. Stud.* | NYC taxi drivers' search for passengers: where supply and demand fail to meet |
+| Castillo, Knoepfle & Weyl (2025), *Manag. Sci.* | Why driver shortages show up as long pick-up times ("wild goose chases") |
+| Oda & Joe-Wong (2018), *INFOCOM* · Xu et al. (2018), *KDD* | Fleet repositioning and order dispatch on real ride-hailing data |
+| Johari et al. (2022), *Manag. Sci.* · Bojinov, Simchi-Levi & Zhao (2023), *Manag. Sci.* | Interference in two-sided markets; switchback experiments for the pilot |
+| Huang et al. (2019), Grab-Posisi | Southeast Asian ride-hailing GPS data (Jakarta): the path to an Indonesian refit |
 
----
+## How the study is built
 
-## 📁 Project Structure
+**Part A · Taxi archetypes** (yellow and green taxis, 2024; Q1 2025 for monitoring)
 
-```text
-urban-mobility-geospatial-clustering/
-│
-├── README.md
-├── requirements.txt              # full environment (notebooks + tests)
-├── requirements-app.txt          # app / model runtime
-├── setup.py · pytest.ini
-├── Dockerfile · docker-compose.yml
-│
-├── data/
-│   ├── README.md                 # sources, tables, cleaning rules
-│   ├── raw/                      # TLC downloads (not in git, ~1.3 GB)
-│   ├── zones/                    # zone polygons (GeoJSON), lookup, adjacency
-│   └── processed/                # zone-level aggregates (≈10 MB)
-│
-├── notebooks/
-│   ├── 01_data_acquisition.ipynb
-│   ├── 02_data_cleaning_eda.ipynb
-│   ├── 03_spatial_feature_engineering.ipynb
-│   ├── 04_geospatial_clustering.ipynb
-│   ├── 05_cluster_validation.ipynb
-│   ├── 06_cluster_profiling.ipynb
-│   ├── 07_mobility_insights.ipynb
-│   ├── 08_ridehail_marketplace.ipynb
-│   ├── 09_demand_forecast.ipynb
-│   └── 10_where_to_wait.ipynb
-│
-├── src/
-│   ├── config.py                 # paths, periods, cleaning thresholds, time windows
-│   ├── data_loader.py            # download TLC files, zone geometry, adjacency
-│   ├── preprocessing.py          # cleaning rules + aggregation
-│   ├── features.py               # 15 zone features
-│   ├── clustering.py             # preprocessing, algorithms, metrics, ArchetypeModel
-│   ├── validation.py             # bootstrap stability, temporal agreement, join-count test
-│   ├── profiling.py              # archetype naming, descriptions, surrogate tree
-│   ├── pipeline.py               # model comparison, selection rule, final fit
-│   ├── monitoring.py             # monthly re-scoring and drift flags
-│   ├── ridehail.py               # Uber / Lyft download, cleaning, zone x date x hour aggregates
-│   ├── forecasting.py            # day-ahead demand forecast and backtest
-│   ├── positioning.py            # where-to-wait score, one-zone move rule, policy evaluation
-│   └── visualization.py          # style, static maps, Folium map
-│
-├── models/archetype_model.joblib
-│
-├── outputs/
-│   ├── figures/                  # 32 figures used in this README
-│   ├── maps/mobility_archetypes.html
-│   └── tables/                   # features, model comparison, profiles, assignments, validation
-│
-├── reports/
-│   ├── executive_summary.md · model_card.md · final_metrics.json
-│   └── executive_summary_deck.pptx / .pdf
-│
-├── app/
-│   ├── streamlit_app.py          # archetype dashboard
-│   ├── driver_app.html           # "Where to wait?" driver-app prototype (offline, data embedded)
-│   └── build_driver_app.py · driver_app_template.html
-└── tests/                        # data rules, features, model and selection rule
-```
+| Notebook | Question |
+|---|---|
+| [01 · Data acquisition](notebooks/01_data_acquisition.ipynb) | What is published, and what does it cover? |
+| [02 · Cleaning and EDA](notebooks/02_data_cleaning_eda.ipynb) | Which records are unusable? Six auditable rules, 95.0 % kept |
+| [03 · Feature engineering](notebooks/03_spatial_feature_engineering.ipynb) | How is a zone's behaviour described without its location? |
+| [04 · Clustering](notebooks/04_geospatial_clustering.ipynb) | Which algorithm and which k, by a rule fixed in advance? |
+| [05 · Validation](notebooks/05_cluster_validation.ipynb) | Stable over data, time, design choices and space? |
+| [06 · Profiling](notebooks/06_cluster_profiling.ipynb) | What defines each archetype, and can a short tree explain it? |
+| [07 · Mobility insights](notebooks/07_mobility_insights.ipynb) | Representativeness, monitoring and a policy comparison |
 
----
+**Part B · Ride-hailing marketplace** (all Uber and Lyft trips, 2024)
 
-## 🚀 How to Run
+| Notebook | Question |
+|---|---|
+| [08 · Marketplace](notebooks/08_ridehail_marketplace.ipynb) | Where and when do riders wait, and where do drivers go missing? |
+| [09 · Demand forecast](notebooks/09_demand_forecast.ipynb) | How well can tomorrow's requests be forecast per zone and hour? |
+| [10 · Where to wait](notebooks/10_where_to_wait.ipynb) | Does a forecast-based move rule find drivers more requests? |
 
-Clone the repository:
+## Reproduce
 
 ```bash
 git clone https://github.com/annisautama/Portofolio.git
-```
-
-```bash
 cd Portofolio/projects/unsupervised-learning/clustering/urban-mobility-geospatial-clustering
-```
-
-Create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Activate it.
-
-macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
+pytest -q                     # 19 tests, also run in CI
 ```
 
-The aggregate tables are committed, so notebooks 03–07, the tests and the app run immediately. To rebuild everything
-from the raw TLC files (~1.3 GB download):
-
-```bash
-python -m src.data_loader
-```
-
-```bash
-python -m src.preprocessing
-```
-
-```bash
-python -m src.pipeline
-```
-
-Ride-hailing tables (downloads 12 Uber / Lyft files of ~480 MB one at a time and deletes each after aggregation):
-
-```bash
-python -m src.ridehail
-```
-
-Then run the notebooks sequentially:
+The zone-level aggregates are committed, so notebooks 03-10 run immediately. To rebuild them from the raw TLC files:
+`python -m src.data_loader`, `python -m src.preprocessing` and `python -m src.pipeline` (taxis, about 1.3 GB), then
+`python -m src.ridehail` (twelve Uber / Lyft files of about 480 MB, downloaded one at a time and deleted after
+aggregation). `python app/build_driver_app.py` rebuilds the driver app; `streamlit run app/streamlit_app.py` (or
+`docker compose up --build`) opens the archetype dashboard.
 
 ```text
-01_data_acquisition
-        ↓
-02_data_cleaning_eda
-        ↓
-03_spatial_feature_engineering
-        ↓
-04_geospatial_clustering
-        ↓
-05_cluster_validation
-        ↓
-06_cluster_profiling
-        ↓
-07_mobility_insights
-        ↓
-08_ridehail_marketplace → 09_demand_forecast → 10_where_to_wait
+urban-mobility-geospatial-clustering/
+├── notebooks/   01-07 taxi archetypes · 08-10 ride-hailing marketplace, forecast, where to wait
+├── src/         data_loader, preprocessing, features, clustering, validation, profiling, pipeline, monitoring,
+│                ridehail, forecasting, positioning, visualization
+├── data/        zones/ (polygons, adjacency) · processed/ (zone-level aggregates) · README.md (sources, rules)
+├── models/      archetype_model.joblib
+├── outputs/     figures/ · tables/ · maps/mobility_archetypes.html
+├── reports/     executive_summary_deck.pdf (.pptx) · model_card.md · final_metrics.json
+├── app/         driver_app.html (phone-app prototype) · streamlit_app.py (archetype dashboard)
+└── tests/       19 tests: cleaning rules, features, selection rule, saved model, ride-hail aggregation,
+                 forecast features use only the past, move rule, app data
 ```
 
-Rebuild the driver app after notebook 10:
+All randomness is seeded; every number in this README comes from the executed notebooks and
+[`reports/final_metrics.json`](reports/final_metrics.json). Nothing below a zone-hour count is stored, so no
+individual trip can be traced.
 
-```bash
-python app/build_driver_app.py
-```
+## References
 
-Run the dashboard:
+- Batty, M. (2013). *The New Science of Cities*. MIT Press.
+- Ben-Hur, A., Elisseeff, A., & Guyon, I. (2002). A stability based method for discovering structure in clustered data. *Pacific Symposium on Biocomputing*, 7, 6-17.
+- Bojinov, I., Simchi-Levi, D., & Zhao, J. (2023). Design and analysis of switchback experiments. *Management Science*, 69(7), 3759-3777.
+- Buchholz, N. (2022). Spatial equilibrium, search frictions, and dynamic efficiency in the taxi industry. *Review of Economic Studies*, 89(2), 556-591.
+- Campello, R. J. G. B., Moulavi, D., & Sander, J. (2013). Density-based clustering based on hierarchical density estimates. *PAKDD 2013*, LNCS 7819, 160-172.
+- Castillo, J. C., Knoepfle, D. T., & Weyl, E. G. (2025). Matching and pricing in ride hailing: Wild goose chases and how to solve them. *Management Science*, 71(5), 4377-4395.
+- Cliff, A. D., & Ord, J. K. (1981). *Spatial Processes: Models and Applications*. Pion.
+- Davies, D. L., & Bouldin, D. W. (1979). A cluster separation measure. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 1(2), 224-227.
+- Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. *KDD-96*, 226-231.
+- Ferreira, N., Poco, J., Vo, H. T., Freire, J., & Silva, C. T. (2013). Visual exploration of big spatio-temporal urban data: A study of New York City taxi trips. *IEEE Transactions on Visualization and Computer Graphics*, 19(12), 2149-2158.
+- Frechette, G. R., Lizzeri, A., & Salz, T. (2019). Frictions in a competitive, regulated market: Evidence from taxis. *American Economic Review*, 109(8), 2954-2992.
+- González, M. C., Hidalgo, C. A., & Barabási, A.-L. (2008). Understanding individual human mobility patterns. *Nature*, 453, 779-782.
+- Hennig, C. (2007). Cluster-wise assessment of cluster stability. *Computational Statistics & Data Analysis*, 52(1), 258-271.
+- Huang, X., Yin, Y., Lim, S., Wang, G., Hu, B., Varadarajan, J., Zheng, S., Bulusu, A., & Zimmermann, R. (2019). Grab-Posisi: An extensive real-life GPS trajectory dataset in Southeast Asia. *Proceedings of the 3rd ACM SIGSPATIAL International Workshop on Prediction of Human Mobility (PredictGIS 2019)*.
+- Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of Classification*, 2, 193-218.
+- Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3rd ed.). OTexts.
+- Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, 22(4), 679-688.
+- Johari, R., Li, H., Liskovich, I., & Weintraub, G. Y. (2022). Experimental design in two-sided platforms: An analysis of bias. *Management Science*, 68(10), 7069-7089.
+- Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, 30.
+- Ke, J., Zheng, H., Yang, H., & Chen, X. (2017). Short-term forecasting of passenger demand under on-demand ride services: A spatio-temporal deep learning approach. *Transportation Research Part C*, 85, 591-608.
+- Liu, Y., Wang, F., Xiao, Y., & Gao, S. (2012). Urban land uses and traffic "source-sink areas": Evidence from GPS-enabled taxi data in Shanghai. *Landscape and Urban Planning*, 106(1), 73-87.
+- Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. *International Journal of Forecasting*, 38(4), 1346-1364.
+- Moreira-Matias, L., Gama, J., Ferreira, M., Mendes-Moreira, J., & Damas, L. (2013). Predicting taxi-passenger demand using streaming data. *IEEE Transactions on Intelligent Transportation Systems*, 14(3), 1393-1402.
+- NYC Taxi & Limousine Commission (2024-2025). TLC Trip Record Data. https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+- Oda, T., & Joe-Wong, C. (2018). MOVI: A model-free approach to dynamic fleet management. *IEEE INFOCOM 2018*, 2708-2716.
+- Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53-65.
+- von Luxburg, U. (2010). Clustering stability: An overview. *Foundations and Trends in Machine Learning*, 2(3), 235-274.
+- Xu, Z., Li, Z., Guan, Q., Zhang, D., Li, Q., Nan, J., Liu, C., Bian, W., & Ye, J. (2018). Large-scale order dispatch in on-demand ride-hailing platforms: A learning and planning approach. *KDD 2018*, 905-913.
+- Yao, H., Wu, F., Ke, J., Tang, X., Jia, Y., Lu, S., Gong, P., Ye, J., & Li, Z. (2018). Deep multi-view spatial-temporal network for taxi demand prediction. *AAAI 2018*.
+- Yuan, J., Zheng, Y., & Xie, X. (2012). Discovering regions of different functions in a city using human mobility and POIs. *KDD 2012*, 186-194.
+- Zheng, Y., Capra, L., Wolfson, O., & Yang, H. (2014). Urban computing: Concepts, methodologies, and applications. *ACM Transactions on Intelligent Systems and Technology*, 5(3), 38.
 
-```bash
-streamlit run app/streamlit_app.py
-```
-
-Tests:
-
-```bash
-pytest -q
-```
-
-Docker:
-
-```bash
-docker compose up --build
-```
-
----
-
-## 📌 Reproducibility
-
-The project separates raw data, processed data, feature engineering, modeling and visualization.
-
-- Raw TLC files are not committed to GitHub because of their size; `src/data_loader.py` downloads them from the
-  official source.
-- Aggregates in `data/processed/` are committed so that the analysis reruns in seconds.
-- All randomness is seeded (`config.RANDOM_STATE = 42`); the selection rule and naming rules are code, not judgement
-  calls made after the fact.
-- Notebooks are executed end-to-end; every number in this README and the reports comes from their outputs.
-- 19 `pytest` tests (cleaning rules, feature validity, no location features, clipping, selection rule, saved model
-  reproduces the published archetypes, ride-hail aggregation, forecast features that use only the past, the move
-  rule, the app's embedded data) run in CI.
-
----
-
-## ⚠️ Data Limitations
-
-TLC notes that the trip records are submitted by technology providers / bases and that TLC does not guarantee the
-accuracy or completeness of every record.
-
-Therefore:
-
-- results should be interpreted as patterns in the published trip records
-- clusters should not be treated as exact representations of all NYC mobility: **taxis are 15.8 % of taxi + Uber /
-  Lyft trips**, and under 2 % in the outer-borough archetypes
-- taxi activity is not equivalent to total transportation activity (subway, bus, walking and cycling are absent)
-- spatial clusters depend on the selected period and feature definitions (time-of-day features matter most)
-- changes in data supply (new vendors, dispatch channels) can look like changes in behaviour, as in Q1 2025
-- the congestion-pricing comparison is descriptive (one quarter, no pre-trend test), not a causal estimate
-- ride-hail records show requests that became trips, not requests that were cancelled or never served, and no idle
-  drivers: the where-to-wait rule is validated on proxies (requests per drop-off, driver arrival time), not on
-  driver earnings
-- the forecast is trained on one year, so rare days (New Year's Eve) are poorly covered
-
----
-
-## 📜 License
-
-This project is provided for educational and portfolio purposes.
-
-The underlying trip data remains subject to the terms and policies of the NYC Taxi & Limousine Commission.
+The trip data remain subject to the terms of the NYC Taxi & Limousine Commission, which does not guarantee the accuracy
+or completeness of every record. The text, code and figures in this project are my own work; published results are
+cited where they are used. Not affiliated with any ride-hailing company.
