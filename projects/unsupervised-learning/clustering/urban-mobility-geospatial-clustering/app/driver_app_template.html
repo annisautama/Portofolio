@@ -107,13 +107,16 @@
       forecast, divided by the drop-offs (drivers who become free) in that zone and hour over the previous four weeks.
       The app suggests the best neighbouring zone, and only when it is at least 25 % better.</p>
     <div class="kpi">
-      <div><b id="k-gain"></b><span>more requests per free driver than staying, Nov-Dec 2024 backtest</span></div>
-      <div><b id="k-wape"></b><span>forecast error per zone and hour (WAPE)</span></div>
+      <div><b id="k-gain"></b><span>more requests for one driver who follows it, vs staying (Nov-Dec 2024 backtest)</span></div>
+      <div><b id="k-scale"></b><span>fleet utilisation when half of all drivers follow a capped version (simulation)</span></div>
     </div>
+    <p><b>Why New York?</b> No Indonesian platform publishes its trip data; New York publishes every Uber and Lyft
+      trip. The city is different; the driver's problem is the same, and the method would be refitted on local trips.</p>
     <p>Tap any zone on the map to drop off there. Change the hour and the day type to see the city change.</p>
     <p class="note">Data: 229 million Uber and Lyft trips in New York City, 2024 (NYC TLC). Values are averages over the
       test period (November-December 2024) by weekday or weekend and hour. The rule sees no idle drivers, traffic or surge
-      prices, and a real deployment would test it with a randomised experiment. Prototype for a portfolio, not affiliated
+      prices. If many drivers followed the same suggestion they would crowd the same zones, so a real deployment caps the
+      drivers sent to each zone and is tested with a switchback experiment (notebook 11). Prototype for a portfolio, not affiliated
       with any ride-hailing company.</p>
   </div>
 
@@ -175,7 +178,7 @@ function color(v) {
 }
 $("lbar").style.background = `linear-gradient(90deg, ${[0, .5, 1, 1.5, 2].map(color).join(",")})`;
 $("k-gain").textContent = "+" + Math.round(D.metrics.gain_pct) + " %";
-$("k-wape").textContent = D.metrics.wape.toFixed(1) + " %";
+$("k-scale").textContent = "+" + D.metrics.scale_pct.toFixed(1) + " %";
 
 // ---- projection and map ----
 let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;

@@ -9,6 +9,29 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/annisautama/Portofolio/urban-mobility-clustering-tests.yml?branch=main&style=for-the-badge&logo=pytest&logoColor=white&label=Tests)](https://github.com/annisautama/Portofolio/actions/workflows/urban-mobility-clustering-tests.yml)
 <p align="center"><img src="outputs/figures/00_overview.png" width="100%"></p>
 
+## In one minute
+
+- **The question.** An online driver drops a passenger and the app goes quiet. Wait here, or ride one area over?
+  Thousands of drivers answer it every hour, mostly on instinct.
+- **Why New York data.** No Indonesian platform publishes its trips. New York publishes every Uber and Lyft trip, 229
+  million of them in 2024: the largest public ride-hailing dataset there is. The city is different; the driver's
+  problem is the same.
+- **What works.** Forecast tomorrow's requests per area and hour, divide by the drivers who usually become free there,
+  and suggest one area over only when it is clearly better. For one driver who follows it: **+51 %** requests,
+  tested on two months the model never saw. "Go where it is busy" gives only +21 %.
+- **What changes at scale.** If half of all drivers follow the same suggestion they crowd the same zones and
+  utilisation falls 13 %. Capped so each zone receives only the drivers it lacks: about **+1.4 %** for the whole fleet
+  (simulation). Measuring it needs a switchback test (areas switched on and off in 2-hour blocks), not a
+  driver A/B test.
+- **For an Indonesian operator.** The method transfers; the numbers must be refitted on local trips:
+
+| Same in Jakarta | Different in Jakarta, refit needed |
+|---|---|
+| Drivers wait where the last trip ended | Motorbikes as well as cars; food and parcels from the same driver pool |
+| Demand is predictable by area, hour and day | Rain, Ramadan and payday cycles shift demand |
+| Shortages sit one area away from the crowd | Odd-even plate rules; hexagon grid instead of taxi zones |
+| Moves must be capped and tested by area and time | Fares regulated by band, so positioning matters even more |
+
 ## The problem
 
 After every drop-off a ride-hailing driver decides alone where to wait. Most stay where the trip ended. But the zone

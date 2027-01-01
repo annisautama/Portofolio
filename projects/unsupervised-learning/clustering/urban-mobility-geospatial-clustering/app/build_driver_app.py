@@ -62,7 +62,8 @@ def payload() -> dict:
     metrics = json.loads((config.REPORTS_DIR / "final_metrics.json").read_text())["ride_hailing"]
     return {"zones": feats, "names": names, "table": table, "neighbours": nb, "min_gain": MIN_GAIN,
             "colors": COLORS, "metrics": {"gain_pct": metrics["positioning"]["gain_vs_stay_pct"],
-                                          "wape": metrics["forecast"]["wape_zone_hour_pct"]["lightgbm"]}}
+                                          "wape": metrics["forecast"]["wape_zone_hour_pct"]["lightgbm"],
+                                          "scale_pct": metrics["experiment"]["global_effect_pct"]}}
 
 
 def main() -> None:
