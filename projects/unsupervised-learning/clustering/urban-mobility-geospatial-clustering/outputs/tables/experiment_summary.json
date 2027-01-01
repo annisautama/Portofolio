@@ -1,0 +1,58 @@
+{
+  "compliance": 0.5,
+  "utilisation_none": 0.8632,
+  "naive_change_pct": {
+    "0.25": -1.91,
+    "0.5": -13.38,
+    "1.0": -43.12
+  },
+  "capacity_change_pct": {
+    "0.25": 0.71,
+    "0.5": 1.35,
+    "1.0": 2.2
+  },
+  "share_asked_to_move_pct": {
+    "as_written": 58.6,
+    "capacity_aware": 3.2
+  },
+  "global_effect": 0.0117,
+  "global_effect_pct": 1.35,
+  "driver_ab_estimate": 0.0071,
+  "driver_ab_bias_pct": -38.9,
+  "zone_level_bias_pct": 14.5,
+  "chosen_design": {
+    "regions": 24,
+    "block_hours": 2,
+    "bias_pct": 4.8
+  },
+  "power": [
+    {
+      "weeks": 1,
+      "se": 0.0047,
+      "mde": 0.0133,
+      "mde_pct_of_utilisation": 1.5366,
+      "true_effect_over_mde": 0.8801
+    },
+    {
+      "weeks": 2,
+      "se": 0.0036,
+      "mde": 0.01,
+      "mde_pct_of_utilisation": 1.1542,
+      "true_effect_over_mde": 1.1716
+    },
+    {
+      "weeks": 4,
+      "se": 0.0025,
+      "mde": 0.007,
+      "mde_pct_of_utilisation": 0.815,
+      "true_effect_over_mde": 1.6594
+    },
+    {
+      "weeks": 8,
+      "se": 0.0018,
+      "mde": 0.0051,
+      "mde_pct_of_utilisation": 0.5956,
+      "true_effect_over_mde": 2.2705
+    }
+  ]
+}

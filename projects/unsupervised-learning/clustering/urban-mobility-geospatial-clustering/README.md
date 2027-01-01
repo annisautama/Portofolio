@@ -32,8 +32,8 @@ the models never saw, and states which parts transfer to Jakarta, Surabaya or Ba
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 11 slides + appendix)](reports/slides.pdf) · [PPTX](reports/slides.pptx) | Operations, product, management | The case for an operator: evidence, value, a pilot roadmap and the first step |
-| 🧪 [Notebooks 01-10](#how-the-study-is-built) | Data scientists, researchers | The analysis step by step, with the reasoning behind each choice |
+| 📊 [Business briefing (PDF, 12 slides + appendix)](reports/slides.pdf) · [PPTX](reports/slides.pptx) | Operations, product, management | The case for an operator: evidence, value, a pilot roadmap and the first step |
+| 🧪 [Notebooks 01-11](#how-the-study-is-built) | Data scientists, researchers | The analysis step by step, with the reasoning behind each choice |
 | ✅ [Model card](reports/model_card.md) | Model risk, review | Inputs, validation and limits of the three models |
 | 📱 [Driver app prototype](app/driver_app.html) | Anyone | One offline page: tap where you dropped off, get "stay" or "move" (download and open in a browser) |
 | 🗺️ [Interactive archetype map](outputs/maps/mobility_archetypes.html) | Anyone | The five taxi market types with zone facts on hover |
@@ -44,7 +44,8 @@ the models never saw, and states which parts transfer to Jakarta, Surabaya or Ba
 |---|---|---|---|
 | RQ1 | Can tomorrow's ride-hailing requests be forecast per zone and hour? | Day-ahead LightGBM (Poisson) on 256 zones, only information known at the end of the previous day; time-ordered split with an untouched test period (Nov-Dec 2024); seasonal-naive benchmarks | **Yes**: 14.5 % error per zone-hour vs 22.0 % for "same hour last week" (−34 %) |
 | RQ2 | Does the forecast tell a freed driver where to wait? | A one-zone move rule scored on realised outcomes of the test period, against staying, the busiest neighbour and an oracle | **Yes, on proxies**: +51 % requests per free driver, 71 % of the oracle's gain; earnings need a randomised test |
-| RQ3 | Do taxi zones fall into a few mobility archetypes, from behaviour alone? | 15 behaviour features, **no coordinates**; five algorithm families; a selection rule fixed before profiling; stability over data, time and design choices; spatial coherence as an out-of-model test | **Yes, five**, reproducible (bootstrap ARI 0.81) and 3.4× spatially coherent, but segments of a continuum, and of the **taxi** market only |
+| RQ3 | What happens when many drivers follow it, and how should a pilot be tested? | A supply model in which drivers compete for requests; the rule at every compliance level; a driver-level A/B test and switchback designs (region × time block) simulated 200 times each against the true effect | **Cap the moves, test by area and time**: uncapped, the rule cuts utilisation by 13 % at 50 % compliance; capped, +1.4 %. A driver A/B test understates the effect by 39 %; 24 regions × 2-hour blocks for 4 weeks detect it |
+| RQ4 | Do taxi zones fall into a few mobility archetypes, from behaviour alone? | 15 behaviour features, **no coordinates**; five algorithm families; a selection rule fixed before profiling; stability over data, time and design choices; spatial coherence as an out-of-model test | **Yes, five**, reproducible (bootstrap ARI 0.81) and 3.4× spatially coherent, but segments of a continuum, and of the **taxi** market only |
 
 Decisions made before looking at results, so that the evidence could have gone the other way:
 
@@ -98,9 +99,41 @@ neighbours and moves only if a neighbour is at least 25 % better.
 "Busiest" is the wrong target, because busy zones are also full of drivers who have just dropped off there. Dividing
 by drop-offs captures **71 %** of the oracle's gain. The recommended zones also had more requests whose driver was far
 away, an independent sign that drivers really were missing there. The gain is largest at gateways (+88 %) and
-smallest in outer-borough residential zones (+21 %).
+smallest in outer-borough residential zones (+21 %). This is a **one-driver number**: finding 4 asks what happens when
+many drivers follow the rule at once.
 
-### 4 · The foundation: five taxi markets, drawn without a map
+### 4 · At scale: cap the moves, and test by area and time, not by driver
+
+<p align="center"><img src="outputs/figures/34_interference_at_scale.png" width="70%"></p>
+
+Drivers who follow the same rule compete for the same requests. Notebook 11 makes that explicit with a simple supply
+model (freed drivers = drop-offs; each waits in one zone for the hour and serves at most one request there) and
+measures **utilisation**, the share of freed drivers who get a request within the hour (86 % with nobody moving).
+
+| 50 % of drivers follow the suggestion | Drivers asked to move | Change in utilisation |
+|---|---:|---:|
+| Rule as written: every driver told to move, moves | 59 % | **−13.4 %** |
+| **Capacity-aware**: each target accepts only its forecast gap | 3 % | **+1.4 %** |
+
+The rule as written sends drivers from many zones into the same few targets; it helps only while fewer than about
+15 % of drivers follow it. The capacity-aware version uses forecasts only and helps at every compliance level. The
+realistic gain at scale is a few percent, not 51 %.
+
+<p align="center"><img src="outputs/figures/35_switchback_design.png" width="100%"></p>
+
+How to measure it, with each design simulated 200 times against the true (simulated) effect:
+
+| Design | Bias | Verdict |
+|---|---:|---|
+| Driver-level A/B test: half the drivers see the suggestion | **−39 %** | Treated and control drivers share the same zones: not the effect of a roll-out |
+| Switchback, each zone randomised separately | +14.5 % | Movers spill into neighbouring control zones |
+| **Switchback, 24 regions × 2-hour blocks** | +5 % | Chosen: **4 weeks** detect the effect (detectable 0.8 % vs effect 1.35 %); 1 week cannot |
+
+The supply model has no carry-over between hours, no cruising, no prices and no cancellations, and its only
+randomness is the assignment: it is a design tool, and an A/A period in the real pilot sets the final length
+[Johari et al., 2022; Bojinov, Simchi-Levi & Zhao, 2023].
+
+### 5 · The foundation: five taxi markets, drawn without a map
 
 The forecast uses these market types as a feature and reports its error by them; an operator can plan by five
 market types instead of hundreds of zones.
@@ -121,7 +154,7 @@ of assignments, so every zone's archetype can be explained in a sentence.
 
 <p align="center"><img src="outputs/figures/16_archetype_signatures.png" width="90%"></p>
 
-### 5 · Stable and spatially coherent, but a continuum
+### 6 · Stable and spatially coherent, but a continuum
 
 | Check | Result |
 |---|---|
@@ -139,7 +172,7 @@ methods agree that the borders are soft: these are segments of a continuum, so e
 is published with it. k = 6 (a Downtown nightlife district) missed the stability rule by 0.001 and is the candidate for
 the next review.
 
-### 6 · Taxis are not mobility, and a monitor must check supply first
+### 7 · Taxis are not mobility, and a monitor must check supply first
 
 <p align="center"><img src="outputs/figures/23_monitoring_2025.png" width="90%"></p>
 
@@ -159,7 +192,7 @@ the next review.
 |---|---|---|
 | **Week 8** | Diagnostic on the operator's own trips: day-ahead forecast per hexagon and hour with an honest backtest, shortage map by hour and service, offline score of the where-to-wait rule | 6-12 months of trips, driver online / idle status, rain and calendar data |
 | **Month 3** | Forecast in daily operations: incentives and shortage alerts placed per area and hour | An operations counterpart |
-| **Month 4-8** | Switchback pilot in one city: the suggestion in the driver app, randomised by area and time, measuring earnings per online hour and pick-up times | Driver-app change, pilot approval |
+| **Month 4-8** | Switchback pilot in one city: the capacity-aware suggestion in the driver app, 24 regions × 2-hour blocks for at least 4 weeks after an A/A period, measuring requests per online hour, pick-up times and empty kilometres | Driver-app change, pilot approval |
 
 Durations are planning estimates, not measured results.
 
@@ -171,12 +204,12 @@ Durations are planning estimates, not measured results.
 | Ride-hailing waits, imbalances, driver share of fare | 229 M Uber / Lyft trips, 2024 | **Measured** |
 | Day-ahead forecast accuracy | Two untouched test months | **Measured** out of sample |
 | Requests per free driver under the move rule | Realised requests and drop-offs in the test months | **Proxy**: no idle drivers, cancellations or surge prices are recorded |
-| Higher driver earnings | Not in the data | **Assumed**: needs a randomised test with spill-over control |
+| Effect at scale, bias of each test design, pilot length | Supply model in notebook 11 | **Simulation** under stated assumptions |
+| Higher driver earnings | Not in the data | **Assumed**: needs the switchback pilot |
 | Transfer to Indonesian cities | Not in the data | **Method transfers; levels must be refitted**: motorbike taxis, food delivery, rain, odd-even plate rules, hexagon grids instead of taxi zones |
 
-The positioning test moves one driver while all others stay. If every driver followed the rule, the shortage it
-targets would shrink; that interference is why a pilot must randomise by area and time (switchback design), not by
-driver alone.
+The offline test moves one driver while all others stay; notebook 11 shows why that number cannot be promised at
+scale, and designs the experiment that can measure the real one.
 
 ## Built on published research
 
@@ -219,6 +252,7 @@ driver alone.
 | [08 · Marketplace](notebooks/08_ridehail_marketplace.ipynb) | Where and when do riders wait, and where do drivers go missing? |
 | [09 · Demand forecast](notebooks/09_demand_forecast.ipynb) | How well can tomorrow's requests be forecast per zone and hour? |
 | [10 · Where to wait](notebooks/10_where_to_wait.ipynb) | Does a forecast-based move rule find drivers more requests? |
+| [11 · Switchback experiment](notebooks/11_switchback_experiment.ipynb) | What happens when many drivers follow it, and how should the pilot be tested? |
 
 ## Reproduce
 
@@ -226,10 +260,10 @@ driver alone.
 git clone https://github.com/annisautama/Portofolio.git
 cd Portofolio/projects/unsupervised-learning/clustering/urban-mobility-geospatial-clustering
 pip install -r requirements.txt
-pytest -q                     # 19 tests, also run in CI
+pytest -q                     # 24 tests, also run in CI
 ```
 
-The zone-level aggregates are committed, so notebooks 03-10 run immediately. To rebuild them from the raw TLC files:
+The zone-level aggregates are committed, so notebooks 03-11 run immediately. To rebuild them from the raw TLC files:
 `python -m src.data_loader`, `python -m src.preprocessing` and `python -m src.pipeline` (taxis, about 1.3 GB), then
 `python -m src.ridehail` (twelve Uber / Lyft files of about 480 MB, downloaded one at a time and deleted after
 aggregation). `python app/build_driver_app.py` rebuilds the driver app and `python scripts/make_briefing_figures.py` the overview
@@ -238,17 +272,17 @@ and roadmap figures; `streamlit run app/streamlit_app.py` (or
 
 ```text
 urban-mobility-geospatial-clustering/
-├── notebooks/   01-07 taxi archetypes · 08-10 ride-hailing marketplace, forecast, where to wait
+├── notebooks/   01-07 taxi archetypes · 08-11 ride-hailing marketplace, forecast, where to wait, experiment design
 ├── src/         data_loader, preprocessing, features, clustering, validation, profiling, pipeline, monitoring,
-│                ridehail, forecasting, positioning, visualization
+│                ridehail, forecasting, positioning, experiment, visualization
 ├── data/        zones/ (polygons, adjacency) · processed/ (zone-level aggregates) · README.md (sources, rules)
 ├── models/      archetype_model.joblib
 ├── outputs/     figures/ · tables/ · maps/mobility_archetypes.html
 ├── reports/     slides.pdf (.pptx) · model_card.md · final_metrics.json
 ├── app/         driver_app.html (phone-app prototype) · streamlit_app.py (archetype dashboard)
 ├── scripts/     make_briefing_figures.py (overview and roadmap figures)
-└── tests/       19 tests: cleaning rules, features, selection rule, saved model, ride-hail aggregation,
-                 forecast features use only the past, move rule, app data
+└── tests/       24 tests: cleaning rules, features, selection rule, saved model, ride-hail aggregation,
+                 forecast features use only the past, move rule, supply conservation, capacity cap, app data
 ```
 
 All randomness is seeded; every number in this README comes from the executed notebooks and

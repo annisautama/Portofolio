@@ -1,4 +1,4 @@
-# Model Card: NYC Mobility Archetypes, Day-Ahead Demand Forecast and Where-to-Wait Rule
+# Model Card: NYC Mobility Archetypes, Day-Ahead Demand Forecast, Where-to-Wait Rule and Pilot Design
 
 Three models, each feeding the next: the archetypes describe the taxi market and are used as a feature and as a
 reporting unit for the forecast; the forecast drives the where-to-wait rule.
@@ -66,12 +66,34 @@ model's gain comes from the 4-week same-hour mean (88.6 % of split gain) and the
 | Oracle | 88 % | 1.72 | 11.4 % |
 
 The rule captures 71 % of the oracle's gain. The forecast score ranks zone-hours well against the realised ratio
-(Spearman 0.72) but weakly against driver arrival times (0.11).
+(Spearman 0.72) but weakly against driver arrival times (0.11). These are one-driver numbers: every other driver is
+assumed to stay.
+
+## 4 · At scale and pilot design (simulation)
+
+| Item | Value |
+|---|---|
+| Question | What happens when many drivers follow the rule, and which experiment can measure it? |
+| Supply model | Freed drivers = drop-offs of the zone-hour; each waits in one zone for the hour and serves at most one request there; requests shared equally among waiting drivers. Outcome: utilisation = share of freed drivers who get a request |
+| Capacity-aware rule | Same targets as section 3; each origin offers its forecast surplus, each target accepts at most its forecast gap (forecasts only) |
+| Code | `src/experiment.py`, notebook 11 |
+
+| Result (compliance 50 %) | Value |
+|---|---|
+| Utilisation with nobody moving | 86.3 % |
+| Rule as written (59 % of freed drivers asked to move) | −13.4 % |
+| Capacity-aware rule (3 % asked to move) | +1.4 % (global effect +0.0117) |
+| Driver-level A/B estimate | +0.0071: understates the effect by 39 % |
+| Switchback, each zone randomised | bias +14 % (spill-over) |
+| Switchback, 24 regions × 2-hour blocks | bias +5 %; detectable effect 1.5 / 1.2 / 0.8 / 0.6 % of utilisation after 1 / 2 / 4 / 8 weeks |
+
+The model has no carry-over between hours, cruising, prices or cancellations, and its only randomness is the
+assignment: real variance is larger, so an A/A period sets the final pilot length.
 
 ## Intended use
 
 - **In scope:** operations reporting and drift monitoring by archetype; day-ahead planning of driver incentives and
-  shifts; a driver-side suggestion to be **tested in a randomised pilot**; teaching the method to fleets in other
+  shifts; a driver-side suggestion, capped per target, to be **tested in a switchback pilot**; teaching the method to fleets in other
   cities, including Indonesian ride-hailing and delivery operators, after refitting on their own data.
 - **Out of scope:** statements about how residents travel in general; allocating transport investment between
   neighbourhoods; any automatic decision about an individual driver or rider; claims about driver earnings.
@@ -84,7 +106,7 @@ The rule captures 71 % of the oracle's gain. The forecast score ranks zone-hours
 - **Supply sensitivity:** in Q1 2025 one vendor's outer-borough pick-ups grew 4-6×, moving 40 % of airport-catchment
   zones a month (2024: 4 %); changes are split by vendor before being read as demand.
 - **Served demand only:** trip records hold no cancelled or unserved requests, idle drivers or surge prices; the move
-  rule is validated on proxies, and if every driver followed it the shortage would shrink (interference).
+  rule is validated on proxies. Uncapped, it backfires when many drivers follow it (section 4).
 - **One year of history:** rare days (New Year's Eve) are poorly covered.
 
 ## Monitoring and maintenance
@@ -92,5 +114,5 @@ The rule captures 71 % of the oracle's gain. The forecast score ranks zone-hours
 - Monthly: score the new month with the archetype model, compare switch rates with the 2024 range, split by vendor;
   track forecast WAPE per archetype against the 14.5 % baseline.
 - Yearly: refit the archetypes (re-run the selection rule, including k = 6) and the forecast on the latest 12 months.
-- Before any rollout: a switchback experiment (randomised by area and time) measuring driver idle time and earnings.
-- 19 `pytest` tests run in CI on every change (`.github/workflows/urban-mobility-clustering-tests.yml`).
+- Before any rollout: an A/A period, then a switchback experiment (24 regions × 2-hour blocks, at least 4 weeks) measuring requests per online hour, pick-up times and empty kilometres.
+- 24 `pytest` tests run in CI on every change (`.github/workflows/urban-mobility-clustering-tests.yml`).
