@@ -1,0 +1,318 @@
+{
+  "pd_ead": {
+    "data": {
+      "source": "UCI Default of Credit Card Clients (Yeh & Lien, 2009)",
+      "accounts": 30000,
+      "train": 21000,
+      "test": 9000,
+      "default_rate": 0.2212
+    },
+    "scorecard": {
+      "gini_test": 0.4808645610913256,
+      "gini_train": 0.5202226566832051,
+      "ks_test": 0.3940652038180945,
+      "features": [
+        "limit",
+        "months_delinquent",
+        "max_delinquency",
+        "current_delinquency",
+        "utilisation",
+        "utilisation_change",
+        "payment_ratio"
+      ]
+    },
+    "challenger": {
+      "gini_test": 0.5498251190135894,
+      "gini_train": 0.6004121024405029,
+      "ks_test": 0.41878136304481595
+    },
+    "excluded_characteristics": [
+      "SEX",
+      "MARRIAGE",
+      "AGE",
+      "EDUCATION"
+    ],
+    "information_value": {
+      "months_delinquent": 0.888,
+      "current_delinquency": 0.878,
+      "max_delinquency": 0.779,
+      "limit": 0.193,
+      "payment_ratio": 0.159,
+      "avg_payment_ratio": 0.103,
+      "utilisation_change": 0.073,
+      "months_full_payer": 0.062,
+      "utilisation": 0.054
+    },
+    "ccf": {
+      "by_utilisation": {
+        "0\u201325": 0.155,
+        "25\u201350": 0.356,
+        "50\u201375": 0.349,
+        "75\u201390": 0.269,
+        "90\u2013100": 0.216
+      },
+      "defaulters_mean": 0.24052535114036785,
+      "non_defaulters_mean": 0.2377869367525174,
+      "ead_to_balance_test": 1.4245045871667883,
+      "close_undrawn_top10pct_pd": {
+        "expected_loss_saved": 0.04115332178648301,
+        "undrawn_closed_share": 0.04032475992456247
+      }
+    }
+  },
+  "lgd_pricing_profit": {
+    "data": {
+      "source": "Lending Club 36-month loans via OpenML dataset 43502 (CC BY-SA 4.0)",
+      "loans": 262991,
+      "2013": 100422,
+      "2014": 162569
+    },
+    "components": {
+      "2013": {
+        "A": {
+          "loans": 17057,
+          "rate": 0.077,
+          "pd": 0.0456,
+          "ead_share": 0.4951,
+          "lgd": 0.8768,
+          "el_share": 0.0198,
+          "loss_share": 0.0198
+        },
+        "B": {
+          "loans": 40313,
+          "rate": 0.118,
+          "pd": 0.0979,
+          "ead_share": 0.5397,
+          "lgd": 0.8754,
+          "el_share": 0.0462,
+          "loss_share": 0.0456
+        },
+        "C": {
+          "loans": 24693,
+          "rate": 0.1539,
+          "pd": 0.153,
+          "ead_share": 0.5779,
+          "lgd": 0.874,
+          "el_share": 0.0773,
+          "loss_share": 0.0755
+        },
+        "D": {
+          "loans": 14505,
+          "rate": 0.1866,
+          "pd": 0.2039,
+          "ead_share": 0.6185,
+          "lgd": 0.8738,
+          "el_share": 0.1102,
+          "loss_share": 0.1163
+        },
+        "E": {
+          "loans": 3231,
+          "rate": 0.2157,
+          "pd": 0.2331,
+          "ead_share": 0.6559,
+          "lgd": 0.8555,
+          "el_share": 0.1308,
+          "loss_share": 0.1446
+        },
+        "F": {
+          "loans": 608,
+          "rate": 0.2392,
+          "pd": 0.2681,
+          "ead_share": 0.7126,
+          "lgd": 0.8327,
+          "el_share": 0.1591,
+          "loss_share": 0.1766
+        },
+        "G": {
+          "loans": 15,
+          "rate": 0.2575,
+          "pd": 0.2667,
+          "ead_share": 0.8525,
+          "lgd": 0.8727,
+          "el_share": 0.1984,
+          "loss_share": 0.2504
+        }
+      },
+      "2014": {
+        "A": {
+          "loans": 35333,
+          "rate": 0.0745,
+          "pd": 0.0538,
+          "ead_share": 0.4951,
+          "lgd": 0.8699,
+          "el_share": 0.0232,
+          "loss_share": 0.0224
+        },
+        "B": {
+          "loans": 53460,
+          "rate": 0.1119,
+          "pd": 0.1072,
+          "ead_share": 0.533,
+          "lgd": 0.872,
+          "el_share": 0.0498,
+          "loss_share": 0.0487
+        },
+        "C": {
+          "loans": 44041,
+          "rate": 0.1407,
+          "pd": 0.1719,
+          "ead_share": 0.5691,
+          "lgd": 0.8711,
+          "el_share": 0.0852,
+          "loss_share": 0.085
+        },
+        "D": {
+          "loans": 20510,
+          "rate": 0.1703,
+          "pd": 0.2217,
+          "ead_share": 0.6129,
+          "lgd": 0.8673,
+          "el_share": 0.1179,
+          "loss_share": 0.1224
+        },
+        "E": {
+          "loans": 7066,
+          "rate": 0.2032,
+          "pd": 0.2703,
+          "ead_share": 0.6524,
+          "lgd": 0.8695,
+          "el_share": 0.1533,
+          "loss_share": 0.1622
+        },
+        "F": {
+          "loans": 1980,
+          "rate": 0.2418,
+          "pd": 0.2949,
+          "ead_share": 0.6936,
+          "lgd": 0.8611,
+          "el_share": 0.1762,
+          "loss_share": 0.197
+        },
+        "G": {
+          "loans": 179,
+          "rate": 0.2573,
+          "pd": 0.3631,
+          "ead_share": 0.6554,
+          "lgd": 0.8683,
+          "el_share": 0.2067,
+          "loss_share": 0.2085
+        }
+      }
+    },
+    "lgd_pooled": {
+      "2013": 0.8728315536609283,
+      "2014": 0.8699724926482111
+    },
+    "costs": {
+      "cost_of_funds": 0.04,
+      "opex": 0.03
+    },
+    "el_out_of_time": {
+      "predicted_from_2013": 0.05936537010780241,
+      "realised_2014": 0.06574954040085657,
+      "under_prediction": 0.10754030980453844
+    },
+    "policy": {
+      "grades_kept": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "reprice_uplift": {
+        "A": 0.007336110891081683,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 0.0,
+        "F": 0.0,
+        "G": 0.0
+      },
+      "results": {
+        "approve_all": {
+          "2013": {
+            "loans": 100422,
+            "default_rate": 0.12325984346059628,
+            "wo_anr": 0.05146976062412115,
+            "coc": 0.044924431132107735,
+            "yield": 0.1287685987442372,
+            "roa": 0.01384416761212945,
+            "profit": 23181439.39195983,
+            "anr_years": 1674455268.1989784,
+            "approval_rate": 1.0
+          },
+          "2014": {
+            "loans": 162569,
+            "default_rate": 0.13725864094630588,
+            "wo_anr": 0.05871740622991631,
+            "coc": 0.051082528259677885,
+            "yield": 0.12054156580798221,
+            "roa": -0.000540962451695686,
+            "profit": -1424604.4908121228,
+            "anr_years": 2633462796.441041,
+            "approval_rate": 1.0
+          }
+        },
+        "cutoff": {
+          "2013": {
+            "loans": 83365,
+            "default_rate": 0.13914712409284472,
+            "wo_anr": 0.06058298353756521,
+            "coc": 0.052861137111405804,
+            "yield": 0.14226778299579743,
+            "roa": 0.019406645884391605,
+            "profit": 25736502.261099666,
+            "anr_years": 1326169520.1950917,
+            "approval_rate": 0.8301467805859274
+          },
+          "2014": {
+            "loans": 127236,
+            "default_rate": 0.1604262944449684,
+            "wo_anr": 0.07207863333944091,
+            "coc": 0.06270691177994839,
+            "yield": 0.13620103475418452,
+            "roa": 0.0034941229742361446,
+            "profit": 6859889.815446019,
+            "anr_years": 1963265135.7800794,
+            "approval_rate": 0.7826584404160695
+          }
+        },
+        "reprice": {
+          "2013": {
+            "loans": 100422,
+            "default_rate": 0.12325984346059628,
+            "wo_anr": 0.05146976062412115,
+            "coc": 0.044924431132107735,
+            "yield": 0.13029450565716896,
+            "roa": 0.015370074525061226,
+            "profit": 25736502.26109968,
+            "anr_years": 1674455268.1989784,
+            "approval_rate": 1.0
+          },
+          "2014": {
+            "loans": 162569,
+            "default_rate": 0.13725864094630588,
+            "wo_anr": 0.05871740622991631,
+            "coc": 0.051082528259677885,
+            "yield": 0.12240855415662981,
+            "roa": 0.0013260258969519138,
+            "profit": 3492039.8667402267,
+            "anr_years": 2633462796.441041,
+            "approval_rate": 1.0
+          }
+        }
+      },
+      "uplift_needed_2014": {
+        "A": 0.0124,
+        "B": -0.0042,
+        "C": -0.0043,
+        "D": -0.0016,
+        "E": 0.0036,
+        "F": -0.0072,
+        "G": -0.0072
+      }
+    }
+  }
+}

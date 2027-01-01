@@ -1,0 +1,30 @@
+name: credit-risk tests
+
+on:
+  push:
+    paths:
+      - "credit-risk/loss-modeling-and-profitability/**"
+      - ".github/workflows/credit-risk-tests.yml"
+  pull_request:
+    paths:
+      - "credit-risk/loss-modeling-and-profitability/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: credit-risk/loss-modeling-and-profitability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            credit-risk/loss-modeling-and-profitability/requirements.txt
+            credit-risk/loss-modeling-and-profitability/requirements-test.txt
+      - run: pip install -r requirements.txt -r requirements-test.txt
+      - name: PEP 8 style (ruff)
+        run: ruff check . && ruff format --check .
+      - run: pytest -q

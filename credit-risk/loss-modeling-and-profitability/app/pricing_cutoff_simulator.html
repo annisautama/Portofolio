@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut-off and pricing simulator · consumer loans</title>
+<style>
+  :root { --ink:#1F2328; --muted:#59636e; --line:#d8dee4; --bg:#f6f8fa; --card:#ffffff; --blue:#257de0; --orange:#f47230;
+          --good:#1a7f37; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:22px 28px 6px; }
+  h1 { margin:0; font-size:22px; }
+  header p { margin:6px 0 0; color:var(--muted); font-size:14px; max-width:980px; line-height:1.45; }
+  main { display:grid; grid-template-columns: 430px 1fr; gap:18px; padding:14px 28px 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .lab { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+  .lab:first-child { margin-top:0; }
+  .seg { display:flex; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:3px; gap:3px; }
+  .seg button { flex:1; border:0; background:transparent; padding:7px 6px; border-radius:6px; font:inherit; font-size:13px;
+                color:var(--muted); cursor:pointer; }
+  .seg button.on { background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); font-weight:600; }
+  .row { display:flex; align-items:center; gap:10px; font-size:13px; margin:6px 0; }
+  .row input[type=range] { flex:1; accent-color:var(--blue); }
+  .row b { width:52px; text-align:right; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  th { text-align:right; font-weight:500; color:var(--muted); padding:4px 4px; border-bottom:1px solid var(--line); }
+  td { text-align:right; padding:5px 4px; border-bottom:1px solid #eef1f4; }
+  th:first-child, td:first-child { text-align:left; }
+  td input[type=range] { width:86px; accent-color:var(--orange); vertical-align:middle; }
+  .pos { color:var(--good); } .neg { color:var(--bad); }
+  .presets { display:flex; gap:6px; flex-wrap:wrap; }
+  .presets button { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 9px; font:inherit;
+                    font-size:12.5px; cursor:pointer; }
+  .presets button:hover { border-color:var(--blue); }
+  .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi span { display:block; font-size:12px; color:var(--muted); }
+  .kpi b { display:block; font-size:24px; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .kpi small { font-size:12px; color:var(--muted); }
+  svg text { font-family:inherit; }
+  #tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; font-size:12px; padding:7px 9px; border-radius:6px;
+         opacity:0; transition:opacity .1s; line-height:1.45; }
+  .note { font-size:12px; color:var(--muted); line-height:1.5; margin-top:10px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cut-off and pricing simulator</h1>
+  <p>263,000 three-year consumer loans that have run to the end: every number below is realised cash, not a forecast.
+    Choose which risk grades to approve and at what price, and see write-offs, cost of credit and profit. Build the
+    policy on the 2013 loans, then switch to 2014 to see whether it still holds.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="lab">Loans issued in</div>
+    <div class="seg"><button id="v2013" class="on">2013 · build the policy</button><button id="v2014">2014 · test it</button></div>
+    <div class="lab">Start from</div>
+    <div class="presets">
+      <button id="p-all">Approve all, list price</button>
+      <button id="p-cut">2013 policy: cut-off</button>
+      <button id="p-rep">2013 policy: reprice</button>
+    </div>
+    <div class="lab">Costs besides credit loss (% of receivables a year)</div>
+    <div class="row">Cost of funds <input id="cof" type="range" min="0" max="10" step="0.25"><b id="cof-v"></b></div>
+    <div class="row">Operating cost <input id="opex" type="range" min="0" max="8" step="0.25"><b id="opex-v"></b></div>
+    <div class="lab">Grades: approve and price</div>
+    <table>
+      <thead><tr><th>Grade</th><th>Approve</th><th>PD</th><th>Rate</th><th>Price change</th><th>ROA</th></tr></thead>
+      <tbody id="grades"></tbody>
+    </table>
+    <p class="note">PD: share of loans charged off. ROA: interest and fees less net credit loss and costs, as a share of
+      average receivables. A price change assumes the same customers would still borrow and repay as they did.</p>
+  </section>
+  <section>
+    <div class="kpis">
+      <div class="kpi"><span>Loans approved</span><b id="k-app"></b><small id="k-app2"></small></div>
+      <div class="kpi"><span>Default rate</span><b id="k-def"></b><small>loans charged off</small></div>
+      <div class="kpi"><span>WO / ANR</span><b id="k-wo"></b><small>principal written off ÷ receivables</small></div>
+      <div class="kpi"><span>Cost of Credit</span><b id="k-coc"></b><small>write-offs less recoveries ÷ receivables</small></div>
+      <div class="kpi"><span>Yield</span><b id="k-yld"></b><small>interest and fees ÷ receivables</small></div>
+      <div class="kpi"><span>ROA</span><b id="k-roa"></b><small>profit ÷ receivables</small></div>
+      <div class="kpi"><span>Profit</span><b id="k-pro"></b><small>over the life of the loans</small></div>
+      <div class="kpi"><span>Recovered after default</span><b id="k-rec"></b><small>1 − LGD</small></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="lab" style="margin-top:0">What each grade earns after credit loss, against its costs</div>
+      <svg id="chart" viewBox="0 0 760 330" width="100%"></svg>
+    </div>
+    <p class="note">Data: Lending Club 36-month loans issued 2013–2014 (OpenML dataset 43502, CC BY-SA 4.0), amounts in US
+      dollars. Grade G has few loans in 2013. Portfolio case study, not affiliated with Lending Club.</p>
+  </section>
+</main>
+<div id="tip"></div>
+<script>
+const D = {"vintages": {"2013": {"A": {"loans": 17057, "defaults": 778, "lent": 258787000.0, "anr": 348285748.00388706, "revenue": 26946061.031132247, "wo": 5840505.62, "recovery": 719384.08, "rate": 0.07699460045729027}, "B": {"loans": 40313, "defaults": 3945, "lent": 519169300.0, "anr": 688950956.0744709, "revenue": 81293290.99470757, "wo": 27051204.22, "recovery": 3370594.41, "rate": 0.11801474958450127}, "C": {"loans": 24693, "defaults": 3777, "lent": 302858625.0, "anr": 394708281.22907966, "revenue": 60647902.565232806, "wo": 26175831.71, "recovery": 3298891.11, "rate": 0.1538531162677682}, "D": {"loans": 14505, "defaults": 2958, "lent": 153019850.0, "anr": 195312488.5575063, "revenue": 36382467.23253589, "wo": 20364729.66, "recovery": 2569967.87, "rate": 0.18664615649775937}, "E": {"loans": 3231, "defaults": 753, "lent": 32265075.0, "anr": 40104015.04585978, "revenue": 8634285.065470966, "wo": 5452464.83, "recovery": 788070.13, "rate": 0.215703559269576}, "F": {"loans": 608, "defaults": 163, "lent": 5603700.0, "anr": 6698535.254383404, "revenue": 1611190.4968087382, "wo": 1188248.89, "recovery": 198841.06, "rate": 0.23919194078947367}, "G": {"loans": 15, "defaults": 4, "lent": 386300.0, "anr": 395244.03379159345, "revenue": 102061.1600000934, "wo": 110826.9, "recovery": 14112.789999999999, "rate": 0.2575133333333333}}, "2014": {"A": {"loans": 35333, "defaults": 1902, "lent": 508696125.0, "anr": 670197660.6609615, "revenue": 50042985.990009174, "wo": 13120636.94, "recovery": 1706992.89, "rate": 0.07453986075340333}, "B": {"loans": 53460, "defaults": 5733, "lent": 676438975.0, "anr": 882686591.206544, "revenue": 98456080.95001863, "wo": 37801957.1, "recovery": 4837390.83, "rate": 0.11185196221474}, "C": {"loans": 44041, "defaults": 7572, "lent": 528189550.0, "anr": 672576225.4668974, "revenue": 94822415.25001812, "wo": 51524088.61, "recovery": 6643231.319990172, "rate": 0.14074214936082288}, "D": {"loans": 20510, "defaults": 4548, "lent": 236522550.0, "anr": 293432098.0613787, "revenue": 49940793.98001367, "wo": 33368030.15, "recovery": 4428373.57, "rate": 0.1702884446611409}, "E": {"loans": 7066, "defaults": 1910, "lent": 75984800.0, "anr": 90649875.13083981, "revenue": 18339127.000007607, "wo": 14172428.78, "recovery": 1849793.23, "rate": 0.20316026040192472}, "F": {"loans": 1980, "defaults": 584, "lent": 17659675.0, "anr": 21025592.118466016, "revenue": 5101279.720002583, "wo": 4039213.15, "recovery": 560883.02, "rate": 0.24184459595959595}, "G": {"loans": 179, "defaults": 65, "lent": 2514075.0, "anr": 2894753.795953356, "revenue": 739046.0900007864, "wo": 603750.08, "recovery": 79502.23, "rate": 0.2572882681564246}}}, "grades": ["A", "B", "C", "D", "E", "F", "G"], "costs": {"cost_of_funds": 0.04, "opex": 0.03}, "policy": {"keep": ["B", "C", "D", "E", "F", "G"], "reprice": {"A": 0.007336110891081683, "B": 0.0, "C": 0.0, "D": 0.0, "E": 0.0, "F": 0.0, "G": 0.0}}};
+const $ = (id) => document.getElementById(id);
+const state = { vintage: "2013", cof: D.costs.cost_of_funds * 100, opex: D.costs.opex * 100, keep: {}, up: {} };
+const pct = (v, d = 1) => (100 * v).toFixed(d) + " %";
+
+function preset(kind) {
+  D.grades.forEach((g) => {
+    state.keep[g] = kind === "cut" ? D.policy.keep.includes(g) : true;
+    state.up[g] = kind === "rep" ? +(100 * (D.policy.reprice[g] || 0)).toFixed(2) : 0;
+  });
+  render();
+}
+
+function gradeStats(g, v) {
+  const s = D.vintages[v][g]; if (!s) return null;
+  const rev = s.revenue + (state.up[g] / 100) * s.anr, net = s.wo - s.recovery;
+  const profit = rev - net - ((state.cof + state.opex) / 100) * s.anr;
+  return { ...s, rev, net, profit, ray: (rev - net) / s.anr, roa: profit / s.anr };
+}
+
+function portfolio(v) {
+  const t = { loans: 0, all: 0, defaults: 0, anr: 0, rev: 0, wo: 0, rec: 0, profit: 0 };
+  D.grades.forEach((g) => {
+    const s = gradeStats(g, v); if (!s) return;
+    t.all += s.loans;
+    if (!state.keep[g]) return;
+    t.loans += s.loans; t.defaults += s.defaults; t.anr += s.anr; t.rev += s.rev; t.wo += s.wo; t.rec += s.recovery; t.profit += s.profit;
+  });
+  return t;
+}
+
+function render() {
+  const v = state.vintage;
+  $("v2013").classList.toggle("on", v === "2013"); $("v2014").classList.toggle("on", v === "2014");
+  $("cof").value = state.cof; $("opex").value = state.opex;
+  $("cof-v").textContent = state.cof.toFixed(2) + " %"; $("opex-v").textContent = state.opex.toFixed(2) + " %";
+  const tb = $("grades"); tb.innerHTML = "";
+  D.grades.forEach((g) => {
+    const s = gradeStats(g, v); if (!s) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><b>${g}</b></td><td><input type="checkbox" ${state.keep[g] ? "checked" : ""}></td>
+      <td>${pct(s.defaults / s.loans)}</td><td>${(100 * s.rate).toFixed(1)} %</td>
+      <td><input type="range" min="-3" max="3" step="0.25" value="${state.up[g]}"> <span>${state.up[g] > 0 ? "+" : ""}${(+state.up[g]).toFixed(2)}</span></td>
+      <td class="${s.roa >= 0 ? "pos" : "neg"}">${pct(s.roa)}</td>`;
+    tr.querySelector("input[type=checkbox]").onchange = (e) => { state.keep[g] = e.target.checked; render(); };
+    tr.querySelector("input[type=range]").oninput = (e) => { state.up[g] = +e.target.value; render(); };
+    tb.appendChild(tr);
+  });
+  const t = portfolio(v);
+  const ok = t.anr > 0;
+  $("k-app").textContent = pct(t.loans / t.all, 0); $("k-app2").textContent = t.loans.toLocaleString() + " loans";
+  $("k-def").textContent = ok ? pct(t.defaults / t.loans) : "–";
+  $("k-wo").textContent = ok ? pct(t.wo / t.anr, 2) : "–";
+  $("k-coc").textContent = ok ? pct((t.wo - t.rec) / t.anr, 2) : "–";
+  $("k-yld").textContent = ok ? pct(t.rev / t.anr, 2) : "–";
+  $("k-roa").textContent = ok ? pct(t.profit / t.anr, 2) : "–";
+  $("k-roa").className = t.profit >= 0 ? "pos" : "neg";
+  $("k-pro").textContent = ok ? (t.profit >= 0 ? "" : "−") + "$" + (Math.abs(t.profit) / 1e6).toFixed(1) + " M" : "–";
+  $("k-pro").className = t.profit >= 0 ? "pos" : "neg";
+  $("k-rec").textContent = ok && t.wo > 0 ? pct(t.rec / t.wo) : "–";
+  chart(v);
+}
+
+function chart(v) {
+  const svg = $("chart"), W = 760, H = 330, m = { l: 52, r: 16, t: 14, b: 40 };
+  const rows = D.grades.map((g) => ({ g, s: gradeStats(g, v) })).filter((r) => r.s);
+  const cost = (state.cof + state.opex) / 100;
+  const ymax = Math.max(0.12, ...rows.map((r) => r.s.ray), cost + 0.02), ymin = Math.min(0, ...rows.map((r) => r.s.ray));
+  const y = (val) => m.t + (H - m.t - m.b) * (ymax - val) / (ymax - ymin);
+  const bw = (W - m.l - m.r) / rows.length;
+  let s = "";
+  for (let k = 0; k <= ymax + 1e-9; k += 0.02) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(k)}" y2="${y(k)}" stroke="#eef1f4"/>
+          <text x="${m.l - 8}" y="${y(k) + 4}" text-anchor="end" font-size="11" fill="#59636e">${Math.round(k * 100)} %</text>`;
+  }
+  rows.forEach((r, i) => {
+    const x = m.l + i * bw + bw * 0.2, w = bw * 0.6, top = y(Math.max(r.s.ray, 0)), bot = y(Math.min(r.s.ray, 0));
+    const fill = !state.keep[r.g] ? "#d0d7de" : r.s.ray >= cost ? "#257de0" : "#f47230";
+    s += `<rect class="bar" data-g="${r.g}" x="${x}" y="${top}" width="${w}" height="${Math.max(bot - top, 1)}" rx="4" fill="${fill}"/>
+          <text x="${x + w / 2}" y="${H - m.b + 18}" text-anchor="middle" font-size="13" fill="#1F2328" font-weight="600">${r.g}</text>
+          <text x="${x + w / 2}" y="${top - 6}" text-anchor="middle" font-size="11" fill="#1F2328">${(100 * r.s.ray).toFixed(1)}</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(cost)}" y2="${y(cost)}" stroke="#1F2328" stroke-dasharray="5 4"/>
+        <text x="${m.l + 6}" y="${y(cost) - 6}" font-size="11" fill="#1F2328">costs: ${(100 * cost).toFixed(2)} %</text>
+        <text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#59636e">grade · blue covers its costs, orange does not, grey not approved</text>`;
+  svg.innerHTML = s;
+  svg.querySelectorAll(".bar").forEach((el) => {
+    el.onmousemove = (e) => {
+      const g = el.dataset.g, st = gradeStats(g, v);
+      $("tip").innerHTML = `<b>Grade ${g}</b> · ${st.loans.toLocaleString()} loans<br>PD ${pct(st.defaults / st.loans)} · recovered ${pct(st.recovery / Math.max(st.wo, 1))}<br>
+        yield ${pct(st.rev / st.anr, 2)} · net loss ${pct(st.net / st.anr, 2)}<br>ROA ${pct(st.roa, 2)}`;
+      $("tip").style.left = e.clientX + 14 + "px"; $("tip").style.top = e.clientY + 14 + "px"; $("tip").style.opacity = 1;
+    };
+    el.onmouseleave = () => { $("tip").style.opacity = 0; };
+  });
+}
+
+$("v2013").onclick = () => { state.vintage = "2013"; render(); };
+$("v2014").onclick = () => { state.vintage = "2014"; render(); };
+$("cof").oninput = (e) => { state.cof = +e.target.value; render(); };
+$("opex").oninput = (e) => { state.opex = +e.target.value; render(); };
+$("p-all").onclick = () => preset("all");
+$("p-cut").onclick = () => preset("cut");
+$("p-rep").onclick = () => preset("rep");
+const q = new URLSearchParams(location.search);
+if (q.get("vintage")) state.vintage = q.get("vintage");
+preset(q.get("preset") || "all");
+</script>
+</body>
+</html>

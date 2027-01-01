@@ -16,7 +16,7 @@ Professional result of the loss-modelling framework reconstructed in [part 1](cr
 
 | Part | What it covers | Methods | Status |
 |---|---|---|---|
-| **1 · [Credit risk](#1--credit-risk)** | PD, LGD, EAD → cut-off → limit and pricing → profit | Statistics, machine learning | Case study |
+| **1 · [Credit risk](#1--credit-risk)** | PD, LGD, EAD → cut-off → limit and pricing → profit | Statistics, machine learning | Done |
 | **2 · Portfolio risk** | Vintage and roll-rate analysis, stress testing, expected credit loss under PSAK 109, risk appetite, a report to the risk committee; collection strategy as an option | Stress testing, reinforcement learning | In progress |
 | **3 · AI in the credit process** | A credit-memo assistant that cites the credit policy; forged-document detection as an option. The analyst still decides | LLM, NLP, image processing | Planned |
 | **4 · AI governance** | Validating the credit model (fairness, explainability, drift), the LLM (numbers, citations, prompt injection, privacy) and the document check (genuine documents flagged, forgeries missed), ending in a fit-for-use decision | Model validation | Planned |
@@ -27,7 +27,10 @@ Professional result of the loss-modelling framework reconstructed in [part 1](cr
 
 [**Credit Risk Loss Modeling & Profitability Optimization**](credit-risk/loss-modeling-and-profitability/): how PD,
 LGD and EAD models become credit-policy decisions (approval cut-off, write-off, cost of credit) and, in the end,
-portfolio profit.
+portfolio profit. Built on 30,000 real credit card accounts (PD scorecard, Gini 0.48 on unseen accounts; EAD of a
+credit line) and 262,991 completed Lending Club loans (LGD, pricing, cut-off, profit). A cut-off chosen on 2013 loans
+turns the 2014 book from −0.05 % to +0.35 % ROA, by declining the *safest* grade, whose price did not cover its cost.
+Includes a one-file cut-off and pricing simulator.
 
 ## 5 · Insurance risk
 
