@@ -19,7 +19,7 @@ one-page paper for the risk committee written from the computed numbers, with th
 | Is the PSAK 109 allowance enough? | No. On 30 June 2015 the allowance for the 2014 book, probability-weighted over three scenarios as PSAK 109 requires, was US$ 80.9 M; the loss that followed over the same horizon was US$ 85.2 M, **5.3 % more** (US$ 4.3 M). Calibrated on its own period, the same method holds 5 % more than the loss that followed. |
 | What does a downturn cost? | Against the booked allowance, PD x 1.5 adds 30 %; PD x 2 with LGD + 5 pp adds 70 %, taking Cost of Credit from 5.1 % to 9.1 % and ROA to −4.0 %. |
 | Are we inside appetite? | Cost of Credit, write-offs, stage 2 and 3 and concentration are green; **ROA after credit loss and costs is red** (−0.05 % against a 0 % limit). |
-| What goes to the committee? | A management overlay of US$ 4.3 M (5.3 % of the weighted allowance) until PD is recalibrated on 2014 loans, the recalibration itself, and repricing grade A by +0.73 pp (part 01), which lifts ROA to +0.13 % with write-offs and Cost of Credit still green. Declining grade A instead would breach the 7.0 % WO / ANR limit. |
+| What goes to the committee? | A management overlay of US$ 4.3 M (5.3 % of the weighted allowance) until PD is recalibrated on 2014 loans, the recalibration itself, and repricing grade A by +0.73 pp (part 01), the one grade short of its cost on 2013 loans, which lifts ROA to +0.13 % with write-offs and Cost of Credit still green. Grade E also fell short on the 2014 book (0.36 pp) and goes on watch. Declining grade A instead would breach the 7.0 % WO / ANR limit. |
 
 <img src="outputs/figures/01_vintage_curves.png" width="640" />
 

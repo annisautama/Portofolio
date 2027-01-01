@@ -19,7 +19,7 @@ module.exports = {
         { value: "+11 %", label: "losses above prediction", sub: "risk rose inside every grade from 2013 to 2014 loans while rates fell", tone: "bad" },
         { value: "0.48", label: "Gini of an explainable scorecard", sub: "seven behavioural characteristics; sex, marital status, age and education left out", tone: "blue" },
       ],
-      rec: "**Recommendation:** reprice grade A, the one grade whose rate does not cover loss and cost; declining it earns more but breaks the write-off limit. Monitor vintages with a buffer for drift.",
+      rec: "**Recommendation:** reprice grade A, the one grade whose rate did not cover loss and cost on 2013 loans (grade E joined it in 2014, on watch); declining it earns more but breaks the write-off limit. Monitor vintages with a buffer for drift.",
       foot: "Profit: interest and fees less net credit loss, cost of funds (4 %) and operating cost (3 %), both assumed, as a share of average receivables.",
     },
     {

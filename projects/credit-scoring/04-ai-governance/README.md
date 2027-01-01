@@ -20,7 +20,7 @@ in advance ([governance/config.py](governance/config.py)) and writes the decisio
 |---|---|---|
 | PD scorecard ([part 01](../01-credit-risk-models/)) | 🟠 Fit with conditions | Discrimination, stability, monotonic points and fairness pass. Losses on the next vintage came in 10.8 % above prediction and the top PD band is 5.4 pp off: recalibrate, with a management overlay until then |
 | Credit memo assistant, template drafter ([part 03](../03-ai-credit-process/credit-memo-assistant/)) | 🟠 Fit with conditions | Every published memo passes. The red team got 9.5 % of invented numbers past the number check: tie each number to its label |
-| Credit memo assistant, chat-model drafter | ⏳ LLM evaluation pending | No chat model has been run yet: the 400 memos above come from the template drafter. Not for use until a model passes the same checks |
+| Credit memo assistant, chat-model drafter | 🔴 Not fit for use | Run on a local open-weight model (Qwen2.5 3B) for 30 stratified memos: 2 passed every check. It changed recommendations and limits and misformatted citations; the checks stopped every failing memo. Retest with a larger model on all 400 |
 | Document forgery detector ([part 03](../03-ai-credit-process/document-fraud/)) | 🟠 Fit with conditions | Flags 1.7 % of genuine documents and catches most retyped amounts, but misses copy-move and splice edits: triage only, and verify the amount at its source |
 
 ## Credit model: fairness, explainability, drift

@@ -11,12 +11,14 @@ before relying on it.*
 
 **SLIK** (Sistem Layanan Informasi Keuangan) is the credit bureau run by OJK since 2018, replacing Bank Indonesia's
 SID. Banks and multifinance companies report every credit facility to it each month: the lender, the limit, the
-balance, days past due and the collectability grade. Private credit bureaus (LPIP, such as Pefindo Biro Kredit and
-CLIK) add scores and data from lenders outside SLIK.
+balance, days past due and the collectability grade. POJK 11 of 2024 (amending POJK 18/POJK.03/2017) widened the
+reporters: P2P lending platforms (LPBBTI, now called *pindar*) had to become SLIK reporters by 31 July 2025, so
+online loans now show up in SLIK too. Private credit bureaus (LPIP, such as Pefindo Biro Kredit and CLIK) add scores
+and data from lenders outside SLIK.
 
 | In this portfolio | In Indonesia |
 |---|---|
-| Six monthly statements from one card issuer (Taiwan) | Up to 24 months of history across **every** lender in SLIK |
+| Six monthly statements from one card issuer (Taiwan) | Up to 24 months of history across every lender in SLIK, P2P platforms included |
 | Features: repayment status, utilisation, bill and payment amounts | Add: worst collectability in 12 months, number of active lenders, total exposure across lenders, new facilities in the last 6 months, restructured facilities |
 | Lending Club grade as the price bucket | The lender's own score bands, built on SLIK and application data |
 
@@ -53,7 +55,7 @@ What changes in this portfolio:
 | Area | What it changes |
 |---|---|
 | **Consumer protection** (POJK 22 of 2023) | Collection conduct is regulated: no threats or abuse, identified collectors, contact limited to reasonable hours. Part 02's collection strategy chooses *whom* to contact and *when*; in Indonesia the actions it may choose from are narrower, and a complaint is a cost in the reward |
-| **P2P lending** (POJK 10 of 2022 and OJK circulars) | A cap on the total economic benefit (interest and fees) a platform may charge per day, reduced in steps. Part 01's repricing has a ceiling: a grade whose break-even price is above the cap can only be declined |
+| **P2P lending** (POJK 40 of 2024, in force since 27 December 2024, which replaced POJK 10/POJK.05/2022; operations in SEOJK 19/SEOJK.06/2025) | A cap on the total economic benefit (interest and fees) a platform may charge per day. Part 01's repricing has a ceiling: a grade whose break-even price is above the cap can only be declined. Since July 2025 P2P loans are also in SLIK, so a borrower's online debt counts in the PD features of section 1 |
 | **Personal data** (Law 27 of 2022, UU PDP) | Consent, purpose limits and the right to an explanation. Part 03's memo assistant already keeps protected characteristics out of the drafter and gives reason codes; in Indonesia religion and ethnicity join sex, age and marital status in the fairness tests of part 04 |
 | **Model risk** | Banks apply OJK risk management rules, with validation by a function separate from model development. Part 04 is a validation exercise; in a bank it is done by that separate team |
 

@@ -53,11 +53,12 @@ def committee(m: dict) -> str:
         lines.append(
             "3. Agree remediation for the red metrics: "
             + "; ".join(a["metric"] for a in reds)
-            + ". Credit Risk proposes to reprice grade A, the one grade whose return does not cover credit loss "
-            "and cost, by +0.73 pp (part 01). On 2014 loans this lifts ROA from -0.05 % to +0.13 % (amber: above "
-            "the 0 % limit, under the 1.0 % trigger) with WO / ANR and Cost of Credit unchanged and green. "
-            "Declining grade A instead would earn more but take WO / ANR to 7.21 %, over its 7.0 % limit, and "
-            "Cost of Credit to 6.27 %, over its 5.5 % trigger."
+            + ". Credit Risk proposes to reprice grade A by +0.73 pp (part 01): on 2013 loans it was the one "
+            "grade whose return did not cover credit loss and cost. On 2014 loans the repricing lifts ROA from "
+            "-0.05 % to +0.13 % (amber: above the 0 % limit, under the 1.0 % trigger) with WO / ANR and Cost of "
+            "Credit unchanged and green. On the 2014 book grade E also fell short, by 0.36 pp: it goes on watch "
+            "for repricing once PD is recalibrated. Declining grade A instead would earn more but take WO / ANR "
+            "to 7.21 %, over its 7.0 % limit, and Cost of Credit to 6.27 %, over its 5.5 % trigger."
         )
     lines += [
         "",

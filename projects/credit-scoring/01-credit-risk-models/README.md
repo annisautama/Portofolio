@@ -12,6 +12,14 @@
 
 📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
 
+## 📝 The Argument in One Paragraph
+
+A scorecard is worth only the decisions it changes. On Lending Club's 2013 loans the safest grade, A, lost money
+once funding and operating costs are paid (ROA −0.73 %). Declining it earns more but pushes write-offs past their
+limit on the next vintage; repricing it by +0.73 pp keeps the book inside risk appetite. Everything below is the
+appendix to that argument: each technique, the code that runs it, the notebook that shows it, and one command to
+rerun it.
+
 ## 🚀 Professional Impact
 
 <table>
@@ -105,6 +113,19 @@ and education are not used.
   balance. Cardholders who did not default drew about as much (24 % against 24 %), so a drawdown alone is no warning
   sign. Closing the open limit of the riskiest 10 % by PD cuts expected loss by only 4 %: those accounts have little
   limit left to close.
+
+## 🧭 Techniques Index
+
+One row per method: where the code lives, where it is shown step by step, and what it produces.
+
+| Technique | Code | Notebook | Output |
+|---|---|---|---|
+| Weight of evidence binning, information value, monotonic bad rates | [`woe.py`](src/credit/woe.py) | [01](notebooks/01_data_and_features.ipynb) | [IV per characteristic](outputs/tables/information_value.csv) |
+| Logistic points scorecard (600 at 50:1, 20 PDO) vs gradient boosting challenger | [`scorecard.py`](src/credit/scorecard.py) | [02](notebooks/02_pd_scorecard.ipynb) | [points table](outputs/tables/scorecard_points.csv), [calibration](outputs/figures/01_pd_calibration.png) |
+| Credit conversion factor by utilisation band; limit-closing savings | [`exposure.py`](src/credit/exposure.py) | [03](notebooks/03_ead_and_limits.ipynb) | [CCF](outputs/figures/02_ccf.png) |
+| Realised LGD from recoveries; PD × LGD × EAD by grade | [`loans.py`](src/credit/loans.py) | [04](notebooks/04_lgd_pricing_profit.ipynb) | [EL by grade](outputs/figures/03_pd_lgd_ead.png) |
+| Cut-off sweep, WO / ANR, Cost of Credit, ROA against appetite | [`loans.py`](src/credit/loans.py) | [04](notebooks/04_lgd_pricing_profit.ipynb) | [table](outputs/tables/cutoff_by_grade.csv), [animation](outputs/figures/07_cutoff_sweep.gif) |
+| Break-even repricing; policy chosen on 2013, tested out of time on 2014 | [`loans.py`](src/credit/loans.py) | [04](notebooks/04_lgd_pricing_profit.ipynb) | [metrics](reports/metrics.json) |
 
 ## 🧩 End-to-End Architecture
 
@@ -219,6 +240,12 @@ Credit, yield, ROA and profit ([table](outputs/tables/cutoff_by_grade.csv)).
 
 <img src="outputs/figures/04_risk_adjusted_yield.png" width="640" />
 
+The same sweep, one grade at a time. On 2013 loans ROA clears the 1.0 % trigger from A–C down; on 2014 loans the
+whole curve sits under zero, which is why the policy has to change price, not only the cut-off
+([`scripts/make_cutoff_gif.py`](scripts/make_cutoff_gif.py)):
+
+<p align="center"><img src="outputs/figures/07_cutoff_sweep.gif" width="760" /></p>
+
 A grade with fewer than 200 loans is too thin to judge on its own and takes the decision of the grade above it.
 
 ## 💰 Pricing
@@ -266,14 +293,15 @@ Each notebook runs on the project's own package and shows every step with its ou
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt
-python scripts/run_all.py        # every table, figure and reports/metrics.json
-python app/build_app.py          # the simulator
-pytest -q
+make all     # models, tables, figures, reports/metrics.json, simulator, game, animation
+make test    # pytest
 ```
+
+Without `make`: `python scripts/run_all.py`, then `python app/build_app.py` and `python scripts/make_cutoff_gif.py`.
 
 ```
 src/credit/   features.py · woe.py · scorecard.py · exposure.py · loans.py · config.py (every assumption)
-scripts/      run_all.py
+scripts/      run_all.py · make_cutoff_gif.py
 app/          template.html · build_app.py · pricing_cutoff_simulator.html
 outputs/      figures/ · tables/
 reports/      metrics.json
@@ -283,6 +311,16 @@ reports/      metrics.json
 ## 🛠️ Technology
 
 Python · Pandas · NumPy · Scikit-learn · Matplotlib · pytest · ruff · GitHub Actions · HTML / JavaScript
+
+## 📖 Further Reading
+
+- Siddiqi, N. (2017). *Intelligent Credit Scoring: Building and Implementing Better Credit Risk Scorecards*, 2nd ed.
+  Wiley. Weight of evidence, information value and points scaling as used in notebook 01–02.
+- Thomas, L., Crook, J. and Edelman, D. (2017). *Credit Scoring and Its Applications*, 2nd ed. SIAM. Scoring for
+  profit, not only for default, as in notebook 04.
+- Basel Committee on Banking Supervision (2005). *An Explanatory Note on the Basel II IRB Risk Weight Functions*. How
+  PD, LGD and EAD combine into expected and unexpected loss.
+- IFRS Foundation. *IFRS 9 Financial Instruments* (PSAK 109 in Indonesia). Expected credit loss, used in part 02.
 
 ## 📚 Data
 

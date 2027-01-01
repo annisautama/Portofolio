@@ -169,6 +169,8 @@ def memo_assistant() -> dict:
         "redaction_ok": m3["redaction_ok"],
         "retrieval_recall_at_4": m3["retrieval_recall_at_4"],
         "chat_model_evaluated": m3["chat_model_run"],
+        "chat_model": m3.get("chat_model", ""),
+        "chat": m3["verification"].get("chat model", {}),
     }
 
 

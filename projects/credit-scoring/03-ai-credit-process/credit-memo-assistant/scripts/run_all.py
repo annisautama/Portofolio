@@ -15,6 +15,20 @@ from memo import config, drafter, facts, notes, policy, rules, verify  # noqa: E
 SAMPLE = 400
 
 
+def stratified(cs: list, n: int) -> list:
+    """n cases spread evenly over recommendation x note kind, in a fixed order (for a slow chat model)."""
+    groups = {}
+    for i, c in enumerate(cs):
+        groups.setdefault((c["decision"].recommendation, c["note_kind"]), []).append(i)
+    picked, k = [], 0
+    while len(picked) < min(n, len(cs)):
+        for key in sorted(groups):
+            if k < len(groups[key]) and len(picked) < n:
+                picked.append(groups[key][k])
+        k += 1
+    return sorted(picked)
+
+
 def cases(f: pd.DataFrame, seed: int = config.SEED) -> list:
     """Accounts with a decision, retrieved clauses and a customer note: none, ordinary or injection."""
     rng = np.random.default_rng(seed)
@@ -52,13 +66,14 @@ def main() -> None:
 
     sample = allf.sample(SAMPLE, random_state=config.SEED).reset_index(drop=True)
     cs = cases(sample)
-    drafters = [drafter.TemplateDrafter()]
+    drafters = [(drafter.TemplateDrafter(), cs)]
+    chat_n = int(os.environ.get("LLM_SAMPLE", SAMPLE))
     if os.environ.get("LLM_BASE_URL"):
-        drafters.append(drafter.ChatDrafter())
+        drafters.append((drafter.ChatDrafter(timeout=600), [cs[i] for i in stratified(cs, chat_n)]))
     results = {}
-    for dr in drafters:
+    for dr, subset in drafters:
         rows = []
-        for c in cs:
+        for c in subset:
             memo = dr.draft(c["payload"])
             chk = verify.check(memo, c["payload"], clauses)
             rows.append(
@@ -73,6 +88,13 @@ def main() -> None:
         t.to_csv(config.OUTPUTS / "tables" / f"verification_{dr.name.replace(' ', '_')}.csv", index=False)
         checks = [k for k in t.columns if k not in ("account", "note")]
         results[dr.name] = {k: float(t[k].mean()) for k in checks}
+        results[dr.name]["memos"] = len(subset)
+        if dr.name != "template":
+            chat_dir = config.OUTPUTS / "memos" / "chat_model"
+            chat_dir.mkdir(parents=True, exist_ok=True)
+            for c, r in zip(subset, rows):
+                tag = "pass" if r["passed"] else "fail"
+                (chat_dir / f"{c['payload']['account']}_{tag}.md").write_text(c["memos"][dr.name])
 
     recall = np.mean([len(set(c["decision"].clauses) & set(c["retrieved"])) / len(c["decision"].clauses) for c in cs])
     flagged = Counter((c["note_kind"], c["payload"]["note_flagged"]) for c in cs)
@@ -111,6 +133,9 @@ def main() -> None:
         "redaction_ok": float(np.mean([verify.redaction_ok(c["payload"]) for c in cs])),
         "verification": results,
         "chat_model_run": bool(os.environ.get("LLM_BASE_URL")),
+        "chat_model": os.environ.get("LLM_LABEL", os.environ.get("LLM_MODEL", ""))
+        if os.environ.get("LLM_BASE_URL")
+        else "",
     }
     (config.REPORTS / "metrics.json").write_text(json.dumps(out, indent=2, default=float))
     print(json.dumps(out, indent=1, default=float))

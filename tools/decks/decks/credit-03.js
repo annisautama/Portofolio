@@ -15,7 +15,7 @@ module.exports = {
     {
       type: "summary", sec: P, title: "Executive summary: useful AI, with its failure modes closed by design",
       stats: [
-        { value: "400 / 400", label: "template-drafted memos pass eight checks", sub: "every number traceable, every clause cited; LLM evaluation pending, no chat model run yet" },
+        { value: "400 / 400", label: "template-drafted memos pass eight checks", sub: "every number traceable, every clause cited; a local 3B LLM passed 2 of 30, the checks stopped the rest" },
         { value: "100 %", label: "prompt injections flagged", sub: "90 of 90 instruction-like customer notes; 0 of 96 ordinary notes flagged by mistake", tone: "blue" },
         { value: "72–83 %", label: "retyped amounts caught", sub: "with 1.7 % of genuine documents flagged; copied digits are not caught" },
       ],
@@ -72,7 +72,7 @@ module.exports = {
       type: "table", sec: E, title: "2 · Eight checks gate every memo before an analyst sees it",
       tableW: 7.4,
       table: {
-        head: ["Check on 400 template-drafted memos (no chat model run yet)", "Result"], align: ["l", "r"], widths: [0.78, 0.22], rowH: 0.42,
+        head: ["Check on 400 template-drafted memos", "Result"], align: ["l", "r"], widths: [0.78, 0.22], rowH: 0.42,
         rows: [
           ["Every number traceable to the record or the policy", "100 %"],
           ["Citations exist, and every required clause is cited", "100 %"],
@@ -133,7 +133,7 @@ module.exports = {
       rows: [
         ["Rules, checks and injection screening on real accounts", "9,000 UCI card accounts, 400 memos", "Real"],
         ["Template drafter passes every check", "400 memos", "Real"],
-        ["A chat model passes the same checks", "Pipeline ready (any OpenAI-compatible endpoint)", "Not run"],
+        ["A chat model passes the same checks", "Local Qwen2.5 3B on 30 memos: 2 pass", "Real, small sample"],
         ["Detector accuracy by type of edit", "1,600 generated specimens, fictional names", "Synthetic"],
         ["Time saved per review, fraud caught in production", "Your reviews and documents", "Needs your data"],
       ],

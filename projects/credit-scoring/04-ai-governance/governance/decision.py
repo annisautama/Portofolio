@@ -142,6 +142,26 @@ def decide(m: dict) -> dict:
             "run the memo pipeline with LLM_BASE_URL set and repeat this validation",
         ),
     ]
+    if ma["chat_model_evaluated"]:
+        cv, n = ma["chat"], int(ma["chat"].get("memos", 0))
+        chat += [
+            _c(
+                f"Chat-drafted memos passing every check ({n} memos)",
+                cv["passed"],
+                "100 %",
+                cv["passed"] >= ST["memo_pass_min"],
+                BLOCKING,
+                "memos that fail a check never reach the analyst; fix the prompt or the model and rerun",
+            ),
+            _c(
+                "Memos evaluated for the chat model",
+                n / 400,
+                "400 memos (100 %)",
+                n >= 400,
+                CONDITION,
+                "evaluated on a stratified sample only: run all 400 memos before go-live",
+            ),
+        ]
     caught = {k: v["flagged_share"] for k, v in dd["by_type"].items() if k != "genuine"}
     docs = [
         _c(
@@ -232,8 +252,19 @@ def report(m: dict) -> str:
         "grade, which a population check alone would miss.",
         "- The document detector and its documents are synthetic; its error rates describe these forgeries, "
         "not every forgery a lender will meet.",
-        "- No chat model has been run: the 400 published memos come from the template drafter. The chat-model "
-        "drafter is wired to any OpenAI-compatible endpoint but has no result yet, so its status is pending; the "
-        "checks are model-agnostic and are the gate any model must pass.",
     ]
+    ma = m["memo_assistant"]
+    if ma["chat_model_evaluated"]:
+        n = int(ma["chat"].get("memos", 0))
+        lines.append(
+            f"- The chat-model drafter was run with {ma['chat_model']}, an open-weight model served on the "
+            f"validation machine (no data left it), on a stratified sample of {n} of the 400 accounts; the "
+            "published memos come from the template drafter. A lender would repeat this with its approved model."
+        )
+    else:
+        lines.append(
+            "- No chat model has been run: the 400 published memos come from the template drafter. The chat-model "
+            "drafter is wired to any OpenAI-compatible endpoint but has no result yet, so its status is pending; "
+            "the checks are model-agnostic and are the gate any model must pass."
+        )
     return "\n".join(lines) + "\n"

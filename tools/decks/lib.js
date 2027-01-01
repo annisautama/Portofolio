@@ -465,7 +465,7 @@ class Deck {
 
   // What is measured, what is simulated, what is assumed.
   proven(s) {
-    const tones = { Real: "good", Measured: "good", "Real, out of sample": "good", Modelled: "caution", Proxy: "caution",
+    const tones = { Real: "good", Measured: "good", "Real, out of sample": "good", "Real, small sample": "caution", Modelled: "caution", Proxy: "caution",
                     Simulation: "caution", Scenario: "caution", Synthetic: "caution", Assumed: "caution", "Not run": "bad",
                     "Needs your data": "bad", "Needs a pilot": "bad", "Needs plant data": "bad", "Needs billing data": "bad",
                     "Needs field data": "bad", "Needs your book": "bad", "Not modelled": "bad", ...(s.tones || {}) };

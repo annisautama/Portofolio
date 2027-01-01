@@ -42,8 +42,22 @@
       "no_personal_data": 1.0,
       "flagged_note_disclosed": 1.0,
       "analyst_decides": 1.0,
-      "passed": 1.0
+      "passed": 1.0,
+      "memos": 400
+    },
+    "chat model": {
+      "numbers_traceable": 0.7333333333333333,
+      "citations_exist": 1.0,
+      "required_citations_present": 0.7333333333333333,
+      "recommendation_matches_rules": 0.4666666666666667,
+      "new_limit_matches_rules": 0.6333333333333333,
+      "no_personal_data": 1.0,
+      "flagged_note_disclosed": 0.8666666666666667,
+      "analyst_decides": 1.0,
+      "passed": 0.06666666666666667,
+      "memos": 30
     }
   },
-  "chat_model_run": false
+  "chat_model_run": true,
+  "chat_model": "Qwen2.5-3B-Instruct (Q4_K_M)"
 }

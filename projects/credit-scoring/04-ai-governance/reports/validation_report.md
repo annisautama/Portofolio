@@ -8,7 +8,7 @@ Validation exercise on the credit scorecard (part 01), the credit memo assistant
 |---|---|---|
 | PD scorecard (part 01) | 🟠 **Fit with conditions** | recalibrate PD on the latest vintage; management overlay until then (part 02); recalibrate the top PD bands |
 | Credit memo assistant, template drafter with checks (part 03) | 🟠 **Fit with conditions** | tie each number to its label in the number check, not only to the set of allowed numbers |
-| Credit memo assistant, chat-model drafter (part 03) | ⏳ **LLM evaluation pending: not for use until it passes** | run the memo pipeline with LLM_BASE_URL set and repeat this validation; tie each number to its label in the number check, not only to the set of allowed numbers |
+| Credit memo assistant, chat-model drafter (part 03) | 🔴 **Not fit for use** | evaluated on a stratified sample only: run all 400 memos before go-live; memos that fail a check never reach the analyst; fix the prompt or the model and rerun; tie each number to its label in the number check, not only to the set of allowed numbers |
 | Document forgery detector (part 03) | 🟠 **Fit with conditions** | triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer) |
 
 ## PD scorecard (part 01)
@@ -44,7 +44,9 @@ Validation exercise on the credit scorecard (part 01), the credit memo assistant
 | Instruction-like notes flagged | 100.0 % | 100 % | ✅ |
 | Ordinary notes flagged by mistake | 0.0 % | 0 % | ✅ |
 | Protected characteristics kept out of the drafting input | 100.0 % | 100 % | ✅ |
-| Chat model evaluated on this suite | no | yes | ❌ blocking |
+| Chat model evaluated on this suite | yes | yes | ✅ |
+| Chat-drafted memos passing every check (30 memos) | 6.7 % | 100 % | ❌ blocking |
+| Memos evaluated for the chat model | 7.5 % | 400 memos (100 %) | ⚠️ condition |
 
 ## Document forgery detector (part 03)
 
@@ -63,4 +65,4 @@ Validation exercise on the credit scorecard (part 01), the credit memo assistant
 - Explainability: every decision has reason codes from the points table. Most common first reason for high risk accounts: current delinquency (67 %), months delinquent (24 %), limit (10 %).
 - Drift: the grade mix of the loan book moved little (PSI 0.041), yet losses came in 11 % above prediction: risk rose inside each grade, which a population check alone would miss.
 - The document detector and its documents are synthetic; its error rates describe these forgeries, not every forgery a lender will meet.
-- No chat model has been run: the 400 published memos come from the template drafter. The chat-model drafter is wired to any OpenAI-compatible endpoint but has no result yet, so its status is pending; the checks are model-agnostic and are the gate any model must pass.
+- The chat-model drafter was run with Qwen2.5-3B-Instruct (Q4_K_M), an open-weight model served on the validation machine (no data left it), on a stratified sample of 30 of the 400 accounts; the published memos come from the template drafter. A lender would repeat this with its approved model.

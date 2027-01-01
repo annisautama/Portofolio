@@ -13,7 +13,7 @@ Reporting date **2015-06-30** · book: 36-month consumer loans issued in 2014 ·
 
 1. Approve a management overlay of US$ 4.3 M (5.3 % of the probability-weighted allowance), held until the PD model is recalibrated on 2014 loans and released when the backtest gap is closed.
 2. Approve the recalibration of the 12-month and lifetime PD with the most recent vintages, for validation before the next quarter.
-3. Agree remediation for the red metrics: ROA after credit loss and costs. Credit Risk proposes to reprice grade A, the one grade whose return does not cover credit loss and cost, by +0.73 pp (part 01). On 2014 loans this lifts ROA from -0.05 % to +0.13 % (amber: above the 0 % limit, under the 1.0 % trigger) with WO / ANR and Cost of Credit unchanged and green. Declining grade A instead would earn more but take WO / ANR to 7.21 %, over its 7.0 % limit, and Cost of Credit to 6.27 %, over its 5.5 % trigger.
+3. Agree remediation for the red metrics: ROA after credit loss and costs. Credit Risk proposes to reprice grade A by +0.73 pp (part 01): on 2013 loans it was the one grade whose return did not cover credit loss and cost. On 2014 loans the repricing lifts ROA from -0.05 % to +0.13 % (amber: above the 0 % limit, under the 1.0 % trigger) with WO / ANR and Cost of Credit unchanged and green. On the 2014 book grade E also fell short, by 0.36 pp: it goes on watch for repricing once PD is recalibrated. Declining grade A instead would earn more but take WO / ANR to 7.21 %, over its 7.0 % limit, and Cost of Credit to 6.27 %, over its 5.5 % trigger.
 
 ## 3. Risk appetite
 

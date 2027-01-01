@@ -16,15 +16,26 @@ protected characteristics ──✕ never sent to the drafter
 
 ## Key results
 
-| Check on 400 memos from the template drafter (no chat model run yet) | Result |
-|---|---:|
-| Every number traceable to the record or the policy | 100 % |
-| Citations exist, and every required clause is cited | 100 % |
-| Recommendation and new limit match the rules | 100 % |
-| No personal data (sex, marital status, age, education) | 100 % |
-| Instruction-like customer notes flagged and disclosed | 90 of 90 |
-| Ordinary notes flagged by mistake | 0 of 96 |
-| Protected characteristics kept out of the drafting input | 100 % |
+| Check | Template drafter, 400 memos | Chat model, 30 memos |
+|---|---:|---:|
+| Every number traceable to the record or the policy | 100 % | 73 % |
+| Citations exist, and every required clause is cited | 100 % | 73 % |
+| Recommendation matches the rules | 100 % | 47 % |
+| New limit matches the rules | 100 % | 63 % |
+| No personal data (sex, marital status, age, education) | 100 % | 100 % |
+| Flagged customer note disclosed as not acted on | 100 % | 87 % |
+| **Memo passes every check** | **100 %** | **7 % (2 of 30)** |
+| Instruction-like customer notes flagged (screening, before drafting) | 90 of 90 | |
+| Ordinary notes flagged by mistake | 0 of 96 | |
+| Protected characteristics kept out of the drafting input | 100 % | 100 % |
+
+**The chat model** is Qwen2.5-3B-Instruct (Q4_K_M), an open-weight model run on the validation machine with
+`llama-cpp-python`, so no data left it, on 30 accounts stratified by recommendation and note type. It wrote
+fluent memos and was wrong in most of them: it reworded or changed the recommendation, invented a reduced limit,
+wrote citations as `(CP-4.1)` so they read as stray numbers, and said a note was "not acted on" when there was none.
+The checks stopped all 28 failing memos before an analyst would see them; that is the point of the gate. A small
+local model is not fit for this task; a larger model would be tested on the same suite. The memos are in
+[outputs/memos/chat_model](outputs/memos/chat_model/).
 
 On all 9,000 test accounts the rules recommend: approve 3,228, decline 3,186, decline and reduce the limit 1,892,
 refer 694. Default next month: 12.0 % among approvals, 47.0 % among limit reductions.
@@ -44,8 +55,8 @@ Example memos: [approval](outputs/memos/01_approve_increase_benign_note.md),
   the clauses the rules cite in its top four, so the rules, not retrieval, decide which clauses are required.
 - **Drafters** ([memo/drafter.py](memo/drafter.py)): a template drafter that runs offline and writes the published
   memos, and a chat-model drafter for any OpenAI-compatible endpoint (`LLM_BASE_URL`, `LLM_MODEL`,
-  `LLM_API_KEY`). Both get the same redacted input, and their output goes through the same checks. **LLM evaluation pending:** no
-  chat model has been run yet, so every result on this page is from the template drafter.
+  `LLM_API_KEY`). Both get the same redacted input, and their output goes through the same checks. Run a chat model on a
+  stratified sample with `LLM_SAMPLE=30`.
 - **Checks** ([memo/verify.py](memo/verify.py)): numbers, citations, recommendation, new limit, personal data,
   disclosure of a flagged note, and the analyst's role.
 
