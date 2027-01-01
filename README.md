@@ -14,16 +14,16 @@ Professional result of the loss-modelling framework reconstructed in [part 1](cr
 
 ## Portfolio
 
-| Part | What it covers | Methods | Status |
+| Part | Scope | Techniques | Status |
 |---|---|---|---|
-| **1 · [Credit risk](#1--credit-risk)** | PD, LGD, EAD → cut-off → limit and pricing → profit | Statistics, machine learning | Done |
-| **2 · Portfolio risk** | Vintage and roll-rate analysis, stress testing, expected credit loss under PSAK 109, risk appetite, a report to the risk committee; collection strategy as an option | Stress testing, reinforcement learning | In progress |
-| **3 · AI in the credit process** | A credit-memo assistant that cites the credit policy; forged-document detection as an option. The analyst still decides | LLM, NLP, image processing | Planned |
-| **4 · AI governance** | Validating the credit model (fairness, explainability, drift), the LLM (numbers, citations, prompt injection, privacy) and the document check (genuine documents flagged, forgeries missed), ending in a fit-for-use decision | Model validation | Planned |
-| **5 · [Insurance risk](#5--insurance-risk)** | Telematics motor pricing | GLM, machine learning | Done |
-| **6 · [Applied machine learning](#6--applied-machine-learning)** | Predictive maintenance, cloud cost, mobility, sensor data | Classification, forecasting, clustering, routing | Done |
+| **1. [Credit risk](#1-credit-risk-core) (core)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Done |
+| **2. Portfolio risk** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a sample report to the risk committee. Optional: collection strategy | Stress testing, RL | Not started |
+| **3. AI in the credit process** | 3a. Credit memo assistant that cites the credit policy. 3b. Optional: forged-document detection. The analyst still decides | LLM / NLP, image processing | Not started |
+| **4. AI governance** | Validation of the credit model (fairness, explainability, drift), the LLM (accuracy of numbers, citations, prompt injection, privacy) and document detection (genuine documents wrongly flagged, forgeries that get through), ending in a fit-for-use decision | Model validation | Not started |
+| **5. [Other risks](#5-other-risks)** | Telematics pricing | GLM, ML | Done |
+| **6. [Other applied ML](#6-other-applied-ml)** | Predictive maintenance, cloud cost, urban mobility, SensorLens | Classification, forecasting, clustering | Done |
 
-## 1 · Credit risk
+## 1. Credit risk (core)
 
 [**Credit Risk Loss Modeling & Profitability Optimization**](credit-risk/loss-modeling-and-profitability/): how PD,
 LGD and EAD models become credit-policy decisions (approval cut-off, write-off, cost of credit) and, in the end,
@@ -32,14 +32,14 @@ credit line) and 262,991 completed Lending Club loans (LGD, pricing, cut-off, pr
 turns the 2014 book from −0.05 % to +0.35 % ROA, by declining the *safest* grade, whose price did not cover its cost.
 Includes a one-file cut-off and pricing simulator.
 
-## 5 · Insurance risk
+## 5. Other risks
 
 [**Telematics Motor Insurance Pricing for Indonesia**](insurance-risk/telematics-motor-pricing/): driving data lifts the
 ranking of claim risk (Gini) from 0.27 to 0.55 with pay-per-km pricing. Inside the OJK tariff band the premium can move
 only ±3.8 % on average, so the value comes from retaining safe customers, coaching risky drivers and renewal review. Poisson
 GLM as the filed tariff, machine learning as the challenger, a 13-point model card.
 
-## 6 · Applied machine learning
+## 6. Other applied ML
 
 | Project | Question | Result |
 |---|---|---|
@@ -61,10 +61,10 @@ Method notes written alongside these projects: [supervised learning](applied-ml/
 
 ```
 ├── credit-risk/
-│   └── loss-modeling-and-profitability/    1 · PD, LGD, EAD → credit policy → profit
+│   └── loss-modeling-and-profitability/    1. PD, LGD, EAD → credit policy → profit
 ├── insurance-risk/
-│   └── telematics-motor-pricing/           5 · GLM tariff with driving data
-└── applied-ml/
+│   └── telematics-motor-pricing/           5. GLM tariff with driving data
+└── applied-ml/                             6. Other applied ML
     ├── predictive-maintenance/
     ├── cloud-cost-forecasting/
     ├── mobility/
