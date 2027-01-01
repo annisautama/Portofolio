@@ -74,6 +74,16 @@ and ROA ([table](outputs/tables/stress_test.csv)).
 - In production the hazards would come from vintages observed up to the reporting date; here the finished 2013
   vintages stand in for that history.
 
+## Notebooks
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_vintage_and_roll_rates](notebooks/01_vintage_and_roll_rates.ipynb) | Is the book getting worse? Vintage curves and monthly roll rates |
+| [02_ecl_psak109](notebooks/02_ecl_psak109.ipynb) | Staging, the PSAK 109 allowance, scenarios, and a back-test against the loss that followed |
+| [03_stress_appetite_committee](notebooks/03_stress_appetite_committee.ipynb) | Stress tests, the risk appetite dashboard and the report to the risk committee |
+
 ## Reproduce
 
 ```bash

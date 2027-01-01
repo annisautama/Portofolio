@@ -51,6 +51,14 @@ Example memos: [approval](outputs/memos/01_approve_increase_benign_note.md),
 [Part 04](../../04-ai-governance/) red-teams these checks: it breaks correct memos in six ways a language model can
 fail and counts what is caught.
 
+## Notebook
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_memo_assistant_walkthrough](notebooks/01_memo_assistant_walkthrough.ipynb) | One account end to end: facts, rules, retrieval, redacted payload, memo, verification, prompt injection |
+
 ## Reproduce
 
 ```bash

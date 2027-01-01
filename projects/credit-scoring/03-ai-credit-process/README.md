@@ -9,4 +9,6 @@ AI that prepares the work of the credit analyst. **The analyst still decides.**
 
 Both are validated in [part 04](../04-ai-governance/).
 
+Notebooks: [credit memo assistant](credit-memo-assistant/notebooks/01_memo_assistant_walkthrough.ipynb) · [document forensics](document-fraud/notebooks/01_document_forensics.ipynb)
+
 📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)

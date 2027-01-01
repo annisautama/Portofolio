@@ -39,6 +39,14 @@ visit costs most. The right choice depends on how late the account is and how mu
   without seeing the transition table, from 400,000 simulated collection episodes, as it would from a live
   champion-challenger programme.
 
+## Notebook
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_collection_strategy_rl](notebooks/01_collection_strategy_rl.ipynb) | The collection problem as a Markov decision process: solved exactly, learned by Q-learning, stress-tested |
+
 ## Reproduce
 
 ```bash

@@ -47,6 +47,14 @@ Real payslips and bank statements are personal data and cannot be published. The
 half genuine, half forged in four ways, each printed with "SPECIMEN: synthetic document for model testing". The error
 rates describe these forgeries, not every forgery a lender will meet.
 
+## Notebook
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_document_forensics](notebooks/01_document_forensics.ipynb) | Four forgeries of a payslip, the traces they leave, the detector, and the analyst's heat map |
+
 ## Reproduce
 
 ```bash

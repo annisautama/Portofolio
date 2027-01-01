@@ -121,6 +121,16 @@ that do not connect to the main network (9 % of street nodes) are removed so hom
 5. **App.** The network is packed into the HTML page (5.7 MB); the browser runs its own shortest-path search when
    you click.
 
+## Notebooks
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter. They read the processed files made by `scripts/build_data.py`.
+
+| Notebook | Question |
+|---|---|
+| [01_streets_stops_residents](notebooks/01_streets_stops_residents.ipynb) | The three open datasets: streets, the two transit networks, where people live |
+| [02_walk_access](notebooks/02_walk_access.ipynb) | Shortest paths for 10 million residents: share within 5, 10 and 15 minutes, and the street map |
+| [03_detour_and_cities](notebooks/03_detour_and_cities.ipynb) | How much longer the walk is than the map, city by city, and a zoom on North Jakarta |
+
 ## Reproduce
 
 ```bash

@@ -72,6 +72,16 @@ to equal another fact gets through. The remedy is in the decision.
 | Retyped amounts missed | 28 % (same font), 17 % (other font) |
 | Copied or spliced amounts missed | 98 %, 95 % |
 
+## Notebooks
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_credit_model_validation](notebooks/01_credit_model_validation.ipynb) | The scorecard against fixed standards: fairness by group, PSI, reason codes, monotonic points |
+| [02_ai_tools_validation](notebooks/02_ai_tools_validation.ipynb) | A red team of six faults for the memo assistant; the document detector against its standard |
+| [03_fit_for_use_decision](notebooks/03_fit_for_use_decision.ipynb) | Every criterion, the three outcomes, and the validation report |
+
 ## Reproduce
 
 Run parts 01 to 03 first, then:

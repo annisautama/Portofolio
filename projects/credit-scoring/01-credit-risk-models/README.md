@@ -224,6 +224,17 @@ and 2014 loans. Download it and open it in a browser.
 
 <table> <tr> <td>Risk Modeling</td> <td>PD / LGD / EAD</td> </tr> <tr> <td>Credit Analytics</td> <td>Score & Cut-off Simulation</td> </tr> <tr> <td>Portfolio Risk</td> <td>Expected Loss / WO / ANR</td> </tr> <tr> <td>Financial Analytics</td> <td>CoC / Revenue / Profitability</td> </tr> <tr> <td>Data Science</td> <td>Feature Engineering / Model Development</td> </tr> <tr> <td>Business Translation</td> <td>Risk Model → Credit Decision → Economics</td> </tr> </table>
 
+## 📓 Notebooks
+
+Each notebook runs on the project's own package and shows every step with its output. Run them from the `notebooks/` folder after installing `requirements.txt` and Jupyter.
+
+| Notebook | Question |
+|---|---|
+| [01_data_and_features](notebooks/01_data_and_features.ipynb) | What in six months of card behaviour predicts default? Features, WoE bins, information value |
+| [02_pd_scorecard](notebooks/02_pd_scorecard.ipynb) | The points scorecard against a gradient boosting challenger: Gini, calibration, points table |
+| [03_ead_and_limits](notebooks/03_ead_and_limits.ipynb) | How much of the open limit is drawn before default, and what closing it saves |
+| [04_lgd_pricing_profit](notebooks/04_lgd_pricing_profit.ipynb) | PD × LGD × EAD by grade, risk-adjusted yield, and a cut-off chosen on 2013 and tested on 2014 |
+
 ## ▶️ Reproduce
 
 ```bash
