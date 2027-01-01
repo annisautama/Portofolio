@@ -96,10 +96,10 @@ function scoreboard() {
   return `<div class="score">
     <div class="you"><div class="k">You</div><div class="v" id="s-you">${money(game.you)}</div></div>
     <div><div class="k">Lend to everyone</div><div class="v">${money(game.all)}</div></div>
-    <div><div class="k">Decline grade A only</div><div class="v">${money(game.policy)}</div></div>
+    <div><div class="k">Lend to all, grade A repriced</div><div class="v">${money(game.policy)}</div></div>
   </div>
   <div class="progress">${game.loans.map((_, k) => `<i class="${k < game.i ? "done" : k === game.i ? "now" : ""}"></i>`).join("")}</div>
-  <div class="muted">Loan ${Math.min(game.i + 1, N)} of ${N}. "Decline grade A only" is the cut-off chosen on 2013 loans in this portfolio.</div>`;
+  <div class="muted">Loan ${Math.min(game.i + 1, N)} of ${N}. "Grade A repriced" is the policy this portfolio chose on 2013 loans: grade A at +${(100 * DATA.book.uplift_a).toFixed(2)} pp.</div>`;
 }
 
 function round() {
@@ -137,7 +137,7 @@ function answer(lend) {
   game.answered = true;
   const l = game.loans[game.i];
   game.all += l.profit;
-  if (l.g !== "A") game.policy += l.profit;
+  game.policy += l.profit + l.uplift;
   if (lend) { game.you += l.profit; game.lent += 1; }
   $("#s-you").textContent = money(game.you);
   document.querySelectorAll(".actions button").forEach((b) => (b.disabled = true, b.style.opacity = 0.45));
@@ -176,7 +176,7 @@ function end() {
     return `<div class="bar"><b>${g}</b><div class="track"><div class="axis"></div><div class="fill" style="${style}"></div></div>
       <span class="${r >= 0 ? "" : "bad"}">${r >= 0 ? "+" : "−"}${Math.abs(100 * r).toFixed(2)} %</span></div>`;
   }).join("");
-  const best = [["You", game.you], ["Lend to everyone", game.all], ["Decline grade A only", game.policy]].sort((x, y) => y[1] - x[1])[0][0];
+  const best = [["You", game.you], ["Lend to everyone", game.all], ["Lend to all, grade A repriced", game.policy]].sort((x, y) => y[1] - x[1])[0][0];
   const A = b.grades.A;
   $("#app").innerHTML = `<div class="card">${scoreboard()}</div>
   <div class="card">
@@ -189,8 +189,10 @@ function end() {
     <p class="muted" style="margin-top:0">Return a year on the money lent, after credit losses and the 7 % cost of funds and operations, 2014 loans by grade</p>
     <div class="bars">${bars}</div>
     <p style="margin-top:14px">Grade A had the fewest charge-offs (${pct(A.default)}) and still lost ${Math.abs(100 * A.roa).toFixed(1)} % a year:
-      its interest rate did not cover what the money cost. Risk is not the problem; <b>price</b> is. A cut-off chosen on 2013
-      loans (decline grade A) turned the 2014 book from ${b.roa_all < 0 ? "−" : "+"}${Math.abs(100 * b.roa_all).toFixed(2)} % to +${(100 * b.roa_policy).toFixed(2)} % a year.
+      its interest rate did not cover what the money cost. Risk is not the problem; <b>price</b> is. Raising grade A's rate by
+      ${(100 * b.uplift_a).toFixed(2)} pp, set on 2013 loans, turned the 2014 book from ${b.roa_all < 0 ? "−" : "+"}${Math.abs(100 * b.roa_all).toFixed(2)} % to +${(100 * b.roa_policy).toFixed(2)} % a year.
+      Declining grade A would have earned more (+${(100 * b.roa_decline).toFixed(2)} %), but without the safest loans the
+      write-offs reach ${(100 * b.wo_decline).toFixed(2)} % of receivables, over the ${(100 * b.wo_limit).toFixed(0)} % limit the risk committee set.
       Grade E also lost a little in 2014: risk rose after the policy was set, which is why the book is stress-tested.</p>
     <div class="actions"><button class="next" id="again">Play again with 12 new loans</button></div>
   </div>`;
@@ -211,7 +213,7 @@ function intro() {
     <p>You fund each loan in full. For every loan you see the borrower's purpose, the amount, the interest rate and the grade,
        with the share of that grade's loans from the year before that were never repaid.</p>
     <p>Lend or decline. Then the loan plays out, as it really did: repaid or charged off, and what it earned after the cost of
-       your money. Two simple rules play along: <b>lend to everyone</b>, and <b>decline grade A only</b>, the cut-off this
+       your money. Two rules play along: <b>lend to everyone</b>, and <b>lend to everyone with grade A repriced</b>, the policy this
        portfolio chose on 2013 loans.</p>
     <p class="muted">Keyboard: L to lend, D to decline, Enter for the next loan.</p>
     <div class="actions"><button class="next" id="go">Start</button></div>

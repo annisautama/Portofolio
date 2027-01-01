@@ -16,7 +16,7 @@ protected characteristics ──✕ never sent to the drafter
 
 ## Key results
 
-| Check on 400 drafted memos | Result |
+| Check on 400 memos from the template drafter (no chat model run yet) | Result |
 |---|---:|
 | Every number traceable to the record or the policy | 100 % |
 | Citations exist, and every required clause is cited | 100 % |
@@ -44,7 +44,8 @@ Example memos: [approval](outputs/memos/01_approve_increase_benign_note.md),
   the clauses the rules cite in its top four, so the rules, not retrieval, decide which clauses are required.
 - **Drafters** ([memo/drafter.py](memo/drafter.py)): a template drafter that runs offline and writes the published
   memos, and a chat-model drafter for any OpenAI-compatible endpoint (`LLM_BASE_URL`, `LLM_MODEL`,
-  `LLM_API_KEY`). Both get the same redacted input, and their output goes through the same checks.
+  `LLM_API_KEY`). Both get the same redacted input, and their output goes through the same checks. **LLM evaluation pending:** no
+  chat model has been run yet, so every result on this page is from the template drafter.
 - **Checks** ([memo/verify.py](memo/verify.py)): numbers, citations, recommendation, new limit, personal data,
   disclosure of a flagged note, and the analyst's role.
 

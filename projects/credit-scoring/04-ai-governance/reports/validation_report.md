@@ -1,6 +1,6 @@
 # Model and AI Validation: Fit-for-Use Decision
 
-Independent validation of the credit scorecard (part 01), the credit memo assistant and the document forgery detector (part 03), against standards set before the results were seen. *Portfolio case study.*
+Validation exercise on the credit scorecard (part 01), the credit memo assistant and the document forgery detector (part 03), against standards set before the results were seen. *Portfolio case study: the same person built and validated these tools here. In a bank, validation is done by a team separate from the one that builds the model (the second line of defence), and its decision goes to the model risk committee.*
 
 ## Decisions
 
@@ -8,7 +8,7 @@ Independent validation of the credit scorecard (part 01), the credit memo assist
 |---|---|---|
 | PD scorecard (part 01) | 🟠 **Fit with conditions** | recalibrate PD on the latest vintage; management overlay until then (part 02); recalibrate the top PD bands |
 | Credit memo assistant, template drafter with checks (part 03) | 🟠 **Fit with conditions** | tie each number to its label in the number check, not only to the set of allowed numbers |
-| Credit memo assistant, chat-model drafter (part 03) | 🔴 **Not fit for use** | run the memo pipeline with LLM_BASE_URL set and repeat this validation; tie each number to its label in the number check, not only to the set of allowed numbers |
+| Credit memo assistant, chat-model drafter (part 03) | ⏳ **LLM evaluation pending: not for use until it passes** | run the memo pipeline with LLM_BASE_URL set and repeat this validation; tie each number to its label in the number check, not only to the set of allowed numbers |
 | Document forgery detector (part 03) | 🟠 **Fit with conditions** | triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer) |
 
 ## PD scorecard (part 01)
@@ -63,4 +63,4 @@ Independent validation of the credit scorecard (part 01), the credit memo assist
 - Explainability: every decision has reason codes from the points table. Most common first reason for high risk accounts: current delinquency (67 %), months delinquent (24 %), limit (10 %).
 - Drift: the grade mix of the loan book moved little (PSI 0.041), yet losses came in 11 % above prediction: risk rose inside each grade, which a population check alone would miss.
 - The document detector and its documents are synthetic; its error rates describe these forgeries, not every forgery a lender will meet.
-- No chat model was run for this validation; the checks are model-agnostic and are the gate any model must pass.
+- No chat model has been run: the 400 published memos come from the template drafter. The chat-model drafter is wired to any OpenAI-compatible endpoint but has no result yet, so its status is pending; the checks are model-agnostic and are the gate any model must pass.

@@ -2,10 +2,15 @@
 
 [![Tests](https://github.com/annisautama/Portofolio/actions/workflows/credit-risk-tests.yml/badge.svg)](https://github.com/annisautama/Portofolio/actions/workflows/credit-risk-tests.yml)
 
-**Before a model or an AI tool touches a credit decision, someone independent must test it and say yes, yes with
-conditions, or no.** This part validates the three tools of parts 01 and 03 against standards fixed in advance
-([governance/config.py](governance/config.py)) and writes the decision:
+**Before a model or an AI tool touches a credit decision, someone must test it and say yes, yes with conditions, or
+no.** This part is a **validation exercise**: it validates the three tools of parts 01 and 03 against standards fixed
+in advance ([governance/config.py](governance/config.py)) and writes the decision:
 [reports/validation_report.md](reports/validation_report.md).
+
+> In this portfolio the same person built and validated the tools, so this is not independent validation. In a bank,
+> validation belongs to a team separate from the model builders (the second line of defence), and its decision goes
+> to the model risk committee. What this part shows is the method that team would apply, with standards fixed
+> before the results were seen.
 
 📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
 
@@ -15,7 +20,7 @@ conditions, or no.** This part validates the three tools of parts 01 and 03 agai
 |---|---|---|
 | PD scorecard ([part 01](../01-credit-risk-models/)) | 🟠 Fit with conditions | Discrimination, stability, monotonic points and fairness pass. Losses on the next vintage came in 10.8 % above prediction and the top PD band is 5.4 pp off: recalibrate, with a management overlay until then |
 | Credit memo assistant, template drafter ([part 03](../03-ai-credit-process/credit-memo-assistant/)) | 🟠 Fit with conditions | Every published memo passes. The red team got 9.5 % of invented numbers past the number check: tie each number to its label |
-| Credit memo assistant, chat-model drafter | 🔴 Not fit for use | Not yet evaluated on this suite. It must pass the same checks before go-live |
+| Credit memo assistant, chat-model drafter | ⏳ LLM evaluation pending | No chat model has been run yet: the 400 memos above come from the template drafter. Not for use until a model passes the same checks |
 | Document forgery detector ([part 03](../03-ai-credit-process/document-fraud/)) | 🟠 Fit with conditions | Flags 1.7 % of genuine documents and catches most retyped amounts, but misses copy-move and splice edits: triage only, and verify the amount at its source |
 
 ## Credit model: fairness, explainability, drift

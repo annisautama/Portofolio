@@ -6,12 +6,14 @@ noted.
 
 | Part | Scope | Techniques | Key result |
 |---|---|---|---|
-| **[01 · Credit risk models](01-credit-risk-models/)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | A cut-off chosen on 2013 loans turns the 2014 book from −0.05 % to +0.35 % ROA |
-| **[02 · Portfolio risk](02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a report to the risk committee, and a [collection strategy](02-portfolio-risk/collection-strategy/) | Stress testing, RL | The allowance fell 7.7 % short of the loss that followed; collection by bucket and balance costs 16 % less than no contact |
-| **[03 · AI in the credit process](03-ai-credit-process/)** | A [credit memo assistant](03-ai-credit-process/credit-memo-assistant/) that cites the credit policy, and [document fraud detection](03-ai-credit-process/document-fraud/). The analyst still decides | LLM / NLP, image processing | 400 of 400 memos pass eight checks; every injection note flagged; retyped amounts caught, copied ones not |
-| **[04 · AI governance](04-ai-governance/)** | Validation of the credit model, the LLM and document detection, ending in a fit-for-use decision | Model validation | Three tools fit with conditions; the chat-model drafter not fit until evaluated |
+| **[01 · Credit risk models](01-credit-risk-models/)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Repricing grade A, chosen on 2013 loans inside risk appetite, turns the 2014 book from −0.05 % to +0.13 % ROA |
+| **[02 · Portfolio risk](02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a report to the risk committee, and a [collection strategy](02-portfolio-risk/collection-strategy/) | Stress testing, RL | The probability-weighted allowance fell 5.3 % short of the loss that followed (US$ 4.3 M overlay); collection by bucket and balance costs 16 % less than no contact |
+| **[03 · AI in the credit process](03-ai-credit-process/)** | A [credit memo assistant](03-ai-credit-process/credit-memo-assistant/) that cites the credit policy, and [document fraud detection](03-ai-credit-process/document-fraud/). The analyst still decides | LLM / NLP, image processing | 400 of 400 template-drafted memos pass eight checks (LLM evaluation pending); every injection note flagged; retyped amounts caught, copied ones not |
+| **[04 · AI governance](04-ai-governance/)** | Validation of the credit model, the LLM and document detection, ending in a fit-for-use decision | Model validation | A validation exercise: three tools fit with conditions; the chat-model drafter pending its LLM evaluation |
 
 📊 **Business briefings**, one deck per part (problem, evidence, value, plan): [01](01-credit-risk-models/reports/deck.pdf) · [02](02-portfolio-risk/reports/deck.pdf) · [03](03-ai-credit-process/reports/deck.pdf) · [04](04-ai-governance/reports/deck.pdf)
+
+🇮🇩 **[What changes in Indonesia](indonesia-context.md):** SLIK, OJK rules, collectability and Lebaran, part by part.
 
 🎮 **Would you lend?** A [browser game](01-credit-risk-models/app/would_you_lend.html) on 12 real loans: lend or decline, see what really happened, and find out why the safest loans lost money.
 

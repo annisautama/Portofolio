@@ -103,6 +103,28 @@ def best_grades(d: pd.DataFrame, min_loans: int = config.MIN_LOANS_PER_GRADE, **
     return [g for g in GRADES if decision.get(g, False)]
 
 
+def appetite_status(summary: dict, appetite: dict = config.APPETITE) -> dict:
+    """Green, amber (above the early-warning trigger) or red (above the limit) for each loss ratio."""
+    return {
+        k: "red" if summary[k] > limit else "amber" if summary[k] > trigger else "green"
+        for k, (trigger, limit) in appetite.items()
+    }
+
+
+def recommend(results: dict, year: str) -> str:
+    """The policy with the highest ROA in `year` whose loss ratios stay inside the early-warning triggers there."""
+    inside = [n for n, r in results.items() if all(v == "green" for v in appetite_status(r[year]).values())]
+    return max(inside, key=lambda n: results[n][year]["roa"])
+
+
+def attrition_to_breach(d: pd.DataFrame, uplift: dict, lost_grade: str, metric: str, level: float) -> float:
+    """Share of `lost_grade` loans that may walk away after repricing before `metric` reaches `level`."""
+    rest, g = d[d.grade != lost_grade], d[d.grade == lost_grade]
+    num = {"wo_anr": lambda x: x.ead.sum(), "coc": lambda x: x.ead.sum() - x.recovery.sum()}[metric]
+    keep = (level * rest.anr_years.sum() - num(rest)) / (num(g) - level * g.anr_years.sum())
+    return float(min(max(1 - keep, 0.0), 1.0))
+
+
 def breakeven_uplift(
     d: pd.DataFrame, cost_of_funds=config.COST_OF_FUNDS, opex=config.OPEX, min_loans: int = config.MIN_LOANS_PER_GRADE
 ) -> pd.Series:

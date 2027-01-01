@@ -34,3 +34,6 @@ VALIDATION_VINTAGE = 2014  # and checked out of time on loans issued in 2014
 COST_OF_FUNDS = 0.04
 OPEX = 0.03
 MIN_LOANS_PER_GRADE = 200  # fewer loans than this in a grade: too thin to price or cut on its own
+# Risk appetite for the loss ratios, the same as in part 02: early-warning trigger (amber) and limit (red). Assumed.
+# A policy is planned inside the triggers, not only inside the limits, so a worse vintage does not push it into red.
+APPETITE = {"wo_anr": (0.060, 0.070), "coc": (0.055, 0.065)}

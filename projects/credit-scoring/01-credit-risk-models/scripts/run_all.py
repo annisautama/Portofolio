@@ -157,7 +157,15 @@ def part_b() -> dict:
         for yr, s in (("2013", dev), ("2014", oot)):
             r = L.summarise(select(s), price_uplift=uplift)
             r["approval_rate"] = float(len(select(s)) / len(s))
+            r["appetite"] = L.appetite_status(r)
+            r["net_credit_loss"] = float(select(s).ead.sum() - select(s).recovery.sum())
             results[name][yr] = r
+    recommended = L.recommend(results, str(config.DEVELOPMENT_VINTAGE))
+    attrition = {
+        f"{m}_{kind}": L.attrition_to_breach(oot, reprice, "A", m, config.APPETITE[m][i])
+        for m in config.APPETITE
+        for i, kind in enumerate(("trigger", "limit"))
+    }
     need_2014 = L.breakeven_uplift(oot)
     # out-of-time check of the EL framework: 2013 PD x EAD x LGD by grade, applied to the 2014 loans
     lent = oot.groupby("grade").amount_borrowed.sum()
@@ -215,6 +223,9 @@ def part_b() -> dict:
             "grades_kept": keep,
             "reprice_uplift": reprice,
             "results": results,
+            "appetite": {k: {"trigger": t, "limit": lim} for k, (t, lim) in config.APPETITE.items()},
+            "recommended": recommended,
+            "reprice_attrition_to_breach_2014": attrition,
             "uplift_needed_2014": need_2014.round(4).to_dict(),
         },
     }

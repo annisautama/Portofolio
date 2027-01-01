@@ -16,10 +16,10 @@ one-page paper for the risk committee written from the computed numbers, with th
 | Question | Answer |
 |---|---|
 | Is the book getting worse? | Yes. Loans issued in 2014 default more than those issued in 2013: 13.7 % against 12.3 % over their life, and the gap shows from the first year (4.1 % against 3.8 % after 12 months on book). |
-| Is the PSAK 109 allowance enough? | No. On 30 June 2015 the allowance for the 2014 book was US$ 79.1 M; the loss that followed over the same horizon was US$ 85.2 M, **7.7 % more**. Calibrated on its own period, the same method is within 2.5 %. |
-| What does a downturn cost? | PD x 1.5 lifts the allowance by 33 %; PD x 2 with LGD + 5 pp by 74 %, taking Cost of Credit from 5.1 % to 9.1 % and ROA to −4.0 %. |
+| Is the PSAK 109 allowance enough? | No. On 30 June 2015 the allowance for the 2014 book, probability-weighted over three scenarios as PSAK 109 requires, was US$ 80.9 M; the loss that followed over the same horizon was US$ 85.2 M, **5.3 % more** (US$ 4.3 M). Calibrated on its own period, the same method holds 5 % more than the loss that followed. |
+| What does a downturn cost? | Against the booked allowance, PD x 1.5 adds 30 %; PD x 2 with LGD + 5 pp adds 70 %, taking Cost of Credit from 5.1 % to 9.1 % and ROA to −4.0 %. |
 | Are we inside appetite? | Cost of Credit, write-offs, stage 2 and 3 and concentration are green; **ROA after credit loss and costs is red** (−0.05 % against a 0 % limit). |
-| What goes to the committee? | A management overlay of 8 % until PD is recalibrated on 2014 loans, the recalibration itself, and repricing of the grades that do not cover their cost (part 01). |
+| What goes to the committee? | A management overlay of US$ 4.3 M (5.3 % of the weighted allowance) until PD is recalibrated on 2014 loans, the recalibration itself, and repricing grade A by +0.73 pp (part 01), which lifts ROA to +0.13 % with write-offs and Cost of Credit still green. Declining grade A instead would breach the 7.0 % WO / ANR limit. |
 
 <img src="outputs/figures/01_vintage_curves.png" width="640" />
 
@@ -47,8 +47,9 @@ ECL = Σ_t  P(default in month t) × scheduled balance in month t × LGD × disc
 - Monthly default hazards by grade and months on book, and LGD by grade, come from the 2013 loans. They are applied
   to the book of 2014 loans on 30 June 2015: 138,785 loans, US$ 1,289 M.
 - Forward-looking scenarios: upside, base and downside with weights 20/60/20 % and PD multipliers 0.85/1.0/1.4. The
-  probability-weighted ECL is US$ 80.9 M.
-- Backtest: because every loan has run to the end, the allowance can be compared with the loss that actually
+  probability-weighted ECL, US$ 80.9 M, is the allowance booked, backtested and stressed. The stage table below is
+  the base scenario (US$ 79.1 M).
+- Backtest: because every loan has run to the end, the booked allowance can be compared with the loss that actually
   followed.
 
 | Stage | Balance | ECL | Coverage |

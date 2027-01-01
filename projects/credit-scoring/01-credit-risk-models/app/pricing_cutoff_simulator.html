@@ -27,8 +27,12 @@
   th { text-align:right; font-weight:500; color:var(--muted); padding:4px 4px; border-bottom:1px solid var(--line); }
   td { text-align:right; padding:5px 4px; border-bottom:1px solid #eef1f4; }
   th:first-child, td:first-child { text-align:left; }
+  td { white-space:nowrap; }
   td input[type=range] { width:86px; accent-color:var(--orange); vertical-align:middle; }
-  .pos { color:var(--good); } .neg { color:var(--bad); }
+  .pos { color:var(--good); } .neg { color:var(--bad); } .amber { color:#9a6700; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; border-radius:4px; padding:1px 6px; margin-right:4px; }
+  .tag.green { background:#dafbe1; color:#1a7f37; } .tag.amber { background:#fff8c5; color:#9a6700; }
+  .tag.red { background:#ffebe9; color:#cf222e; }
   .presets { display:flex; gap:6px; flex-wrap:wrap; }
   .presets button { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 9px; font:inherit;
                     font-size:12.5px; cursor:pointer; }
@@ -59,8 +63,8 @@
     <div class="lab">Start from</div>
     <div class="presets">
       <button id="p-all">Approve all, list price</button>
-      <button id="p-cut">2013 policy: cut-off</button>
-      <button id="p-rep">2013 policy: reprice</button>
+      <button id="p-cut">Decline grade A</button>
+      <button id="p-rep">Reprice grade A (recommended)</button>
     </div>
     <div class="lab">Costs besides credit loss (% of receivables a year)</div>
     <div class="row">Cost of funds <input id="cof" type="range" min="0" max="10" step="0.25"><b id="cof-v"></b></div>
@@ -77,8 +81,8 @@
     <div class="kpis">
       <div class="kpi"><span>Loans approved</span><b id="k-app"></b><small id="k-app2"></small></div>
       <div class="kpi"><span>Default rate</span><b id="k-def"></b><small>loans charged off</small></div>
-      <div class="kpi"><span>WO / ANR</span><b id="k-wo"></b><small>principal written off ÷ receivables</small></div>
-      <div class="kpi"><span>Cost of Credit</span><b id="k-coc"></b><small>write-offs less recoveries ÷ receivables</small></div>
+      <div class="kpi"><span>WO / ANR</span><b id="k-wo"></b><small id="k-wo-s">principal written off ÷ receivables</small></div>
+      <div class="kpi"><span>Cost of Credit</span><b id="k-coc"></b><small id="k-coc-s">write-offs less recoveries ÷ receivables</small></div>
       <div class="kpi"><span>Yield</span><b id="k-yld"></b><small>interest and fees ÷ receivables</small></div>
       <div class="kpi"><span>ROA</span><b id="k-roa"></b><small>profit ÷ receivables</small></div>
       <div class="kpi"><span>Profit</span><b id="k-pro"></b><small>over the life of the loans</small></div>
@@ -94,7 +98,7 @@
 </main>
 <div id="tip"></div>
 <script>
-const D = {"vintages": {"2013": {"A": {"loans": 17057, "defaults": 778, "lent": 258787000.0, "anr": 348285748.00388706, "revenue": 26946061.031132247, "wo": 5840505.62, "recovery": 719384.08, "rate": 0.07699460045729027}, "B": {"loans": 40313, "defaults": 3945, "lent": 519169300.0, "anr": 688950956.0744709, "revenue": 81293290.99470757, "wo": 27051204.22, "recovery": 3370594.41, "rate": 0.11801474958450127}, "C": {"loans": 24693, "defaults": 3777, "lent": 302858625.0, "anr": 394708281.22907966, "revenue": 60647902.565232806, "wo": 26175831.71, "recovery": 3298891.11, "rate": 0.1538531162677682}, "D": {"loans": 14505, "defaults": 2958, "lent": 153019850.0, "anr": 195312488.5575063, "revenue": 36382467.23253589, "wo": 20364729.66, "recovery": 2569967.87, "rate": 0.18664615649775937}, "E": {"loans": 3231, "defaults": 753, "lent": 32265075.0, "anr": 40104015.04585978, "revenue": 8634285.065470966, "wo": 5452464.83, "recovery": 788070.13, "rate": 0.215703559269576}, "F": {"loans": 608, "defaults": 163, "lent": 5603700.0, "anr": 6698535.254383404, "revenue": 1611190.4968087382, "wo": 1188248.89, "recovery": 198841.06, "rate": 0.23919194078947367}, "G": {"loans": 15, "defaults": 4, "lent": 386300.0, "anr": 395244.03379159345, "revenue": 102061.1600000934, "wo": 110826.9, "recovery": 14112.789999999999, "rate": 0.2575133333333333}}, "2014": {"A": {"loans": 35333, "defaults": 1902, "lent": 508696125.0, "anr": 670197660.6609615, "revenue": 50042985.990009174, "wo": 13120636.94, "recovery": 1706992.89, "rate": 0.07453986075340333}, "B": {"loans": 53460, "defaults": 5733, "lent": 676438975.0, "anr": 882686591.206544, "revenue": 98456080.95001863, "wo": 37801957.1, "recovery": 4837390.83, "rate": 0.11185196221474}, "C": {"loans": 44041, "defaults": 7572, "lent": 528189550.0, "anr": 672576225.4668974, "revenue": 94822415.25001812, "wo": 51524088.61, "recovery": 6643231.319990172, "rate": 0.14074214936082288}, "D": {"loans": 20510, "defaults": 4548, "lent": 236522550.0, "anr": 293432098.0613787, "revenue": 49940793.98001367, "wo": 33368030.15, "recovery": 4428373.57, "rate": 0.1702884446611409}, "E": {"loans": 7066, "defaults": 1910, "lent": 75984800.0, "anr": 90649875.13083981, "revenue": 18339127.000007607, "wo": 14172428.78, "recovery": 1849793.23, "rate": 0.20316026040192472}, "F": {"loans": 1980, "defaults": 584, "lent": 17659675.0, "anr": 21025592.118466016, "revenue": 5101279.720002583, "wo": 4039213.15, "recovery": 560883.02, "rate": 0.24184459595959595}, "G": {"loans": 179, "defaults": 65, "lent": 2514075.0, "anr": 2894753.795953356, "revenue": 739046.0900007864, "wo": 603750.08, "recovery": 79502.23, "rate": 0.2572882681564246}}}, "grades": ["A", "B", "C", "D", "E", "F", "G"], "costs": {"cost_of_funds": 0.04, "opex": 0.03}, "policy": {"keep": ["B", "C", "D", "E", "F", "G"], "reprice": {"A": 0.007336110891081683, "B": 0.0, "C": 0.0, "D": 0.0, "E": 0.0, "F": 0.0, "G": 0.0}}};
+const D = {"vintages": {"2013": {"A": {"loans": 17057, "defaults": 778, "lent": 258787000.0, "anr": 348285748.00388706, "revenue": 26946061.031132247, "wo": 5840505.62, "recovery": 719384.08, "rate": 0.07699460045729027}, "B": {"loans": 40313, "defaults": 3945, "lent": 519169300.0, "anr": 688950956.0744709, "revenue": 81293290.99470757, "wo": 27051204.22, "recovery": 3370594.41, "rate": 0.11801474958450127}, "C": {"loans": 24693, "defaults": 3777, "lent": 302858625.0, "anr": 394708281.22907966, "revenue": 60647902.565232806, "wo": 26175831.71, "recovery": 3298891.11, "rate": 0.1538531162677682}, "D": {"loans": 14505, "defaults": 2958, "lent": 153019850.0, "anr": 195312488.5575063, "revenue": 36382467.23253589, "wo": 20364729.66, "recovery": 2569967.87, "rate": 0.18664615649775937}, "E": {"loans": 3231, "defaults": 753, "lent": 32265075.0, "anr": 40104015.04585978, "revenue": 8634285.065470966, "wo": 5452464.83, "recovery": 788070.13, "rate": 0.215703559269576}, "F": {"loans": 608, "defaults": 163, "lent": 5603700.0, "anr": 6698535.254383404, "revenue": 1611190.4968087382, "wo": 1188248.89, "recovery": 198841.06, "rate": 0.23919194078947367}, "G": {"loans": 15, "defaults": 4, "lent": 386300.0, "anr": 395244.03379159345, "revenue": 102061.1600000934, "wo": 110826.9, "recovery": 14112.789999999999, "rate": 0.2575133333333333}}, "2014": {"A": {"loans": 35333, "defaults": 1902, "lent": 508696125.0, "anr": 670197660.6609615, "revenue": 50042985.990009174, "wo": 13120636.94, "recovery": 1706992.89, "rate": 0.07453986075340333}, "B": {"loans": 53460, "defaults": 5733, "lent": 676438975.0, "anr": 882686591.206544, "revenue": 98456080.95001863, "wo": 37801957.1, "recovery": 4837390.83, "rate": 0.11185196221474}, "C": {"loans": 44041, "defaults": 7572, "lent": 528189550.0, "anr": 672576225.4668974, "revenue": 94822415.25001812, "wo": 51524088.61, "recovery": 6643231.319990172, "rate": 0.14074214936082288}, "D": {"loans": 20510, "defaults": 4548, "lent": 236522550.0, "anr": 293432098.0613787, "revenue": 49940793.98001367, "wo": 33368030.15, "recovery": 4428373.57, "rate": 0.1702884446611409}, "E": {"loans": 7066, "defaults": 1910, "lent": 75984800.0, "anr": 90649875.13083981, "revenue": 18339127.000007607, "wo": 14172428.78, "recovery": 1849793.23, "rate": 0.20316026040192472}, "F": {"loans": 1980, "defaults": 584, "lent": 17659675.0, "anr": 21025592.118466016, "revenue": 5101279.720002583, "wo": 4039213.15, "recovery": 560883.02, "rate": 0.24184459595959595}, "G": {"loans": 179, "defaults": 65, "lent": 2514075.0, "anr": 2894753.795953356, "revenue": 739046.0900007864, "wo": 603750.08, "recovery": 79502.23, "rate": 0.2572882681564246}}}, "grades": ["A", "B", "C", "D", "E", "F", "G"], "costs": {"cost_of_funds": 0.04, "opex": 0.03}, "policy": {"keep": ["B", "C", "D", "E", "F", "G"], "reprice": {"A": 0.007336110891081683, "B": 0.0, "C": 0.0, "D": 0.0, "E": 0.0, "F": 0.0, "G": 0.0}, "recommended": "reprice", "appetite": {"wo_anr": {"trigger": 0.06, "limit": 0.07}, "coc": {"trigger": 0.055, "limit": 0.065}}}};
 const $ = (id) => document.getElementById(id);
 const state = { vintage: "2013", cof: D.costs.cost_of_funds * 100, opex: D.costs.opex * 100, keep: {}, up: {} };
 const pct = (v, d = 1) => (100 * v).toFixed(d) + " %";
@@ -148,6 +152,8 @@ function render() {
   $("k-def").textContent = ok ? pct(t.defaults / t.loans) : "–";
   $("k-wo").textContent = ok ? pct(t.wo / t.anr, 2) : "–";
   $("k-coc").textContent = ok ? pct((t.wo - t.rec) / t.anr, 2) : "–";
+  appetite("wo_anr", "k-wo-s", ok ? t.wo / t.anr : null);
+  appetite("coc", "k-coc-s", ok ? (t.wo - t.rec) / t.anr : null);
   $("k-yld").textContent = ok ? pct(t.rev / t.anr, 2) : "–";
   $("k-roa").textContent = ok ? pct(t.profit / t.anr, 2) : "–";
   $("k-roa").className = t.profit >= 0 ? "pos" : "neg";
@@ -157,6 +163,13 @@ function render() {
   chart(v);
 }
 
+// risk appetite (part 02): above the trigger is amber, above the limit is red; the label says it, not only the colour
+function appetite(key, id, val) {
+  const a = D.policy.appetite[key];
+  if (val === null) { $(id).textContent = ""; return; }
+  const st = val > a.limit ? ["red", "Red: over the limit"] : val > a.trigger ? ["amber", "Amber: over the trigger"] : ["green", "Green"];
+  $(id).innerHTML = `<span class="tag ${st[0]}">${st[1]}</span>trigger ${pct(a.trigger)} · limit ${pct(a.limit)}`;
+}
 function chart(v) {
   const svg = $("chart"), W = 760, H = 330, m = { l: 52, r: 16, t: 14, b: 40 };
   const rows = D.grades.map((g) => ({ g, s: gradeStats(g, v) })).filter((r) => r.s);

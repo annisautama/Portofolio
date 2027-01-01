@@ -94,6 +94,8 @@ def test_published_metrics():
     assert abs(sum(s["share_of_balance"] for s in st.values()) - 1) < 1e-6
     bt = m["ecl"]["backtest_in_sample"]
     assert abs(bt["ecl_allowance"] / bt["realised_loss_12m_stage1_plus_delinquent"] - 1) < 0.1
+    bt = m["ecl"]["backtest_out_of_sample"]
+    assert bt["ecl_allowance"] == m["ecl"]["scenarios"]["weighted"]  # the backtest uses the booked, weighted ECL
     eclv = [s["ecl"] for s in m["stress"].values()]
     assert eclv[0] == min(eclv)
     assert (config.REPORTS / "risk_committee_report.md").read_text().startswith("# Consumer Loan Book")

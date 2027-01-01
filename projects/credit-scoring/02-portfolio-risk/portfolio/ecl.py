@@ -89,12 +89,17 @@ def by_stage(snap: pd.DataFrame, e: pd.DataFrame) -> pd.DataFrame:
     return t
 
 
-def backtest(snap: pd.DataFrame, e: pd.DataFrame) -> dict:
-    """ECL against the loss that happened afterwards (the loans have all run to the end)."""
+def backtest(snap: pd.DataFrame, e: pd.DataFrame, booked: float | None = None) -> dict:
+    """ECL against the loss that happened afterwards (the loans have all run to the end).
+
+    `booked` is the allowance actually held: under PSAK 109 the probability-weighted ECL over the forward-looking
+    scenarios. Without it, the allowance of the single scenario `e` is used.
+    """
     horizon12 = snap.default_mob <= snap.mob + 12
     realised_12m = float(snap.net_loss[(snap["default"] == 1) & ((snap.stage > 1) | horizon12)].sum())
     return {
-        "ecl_allowance": float(e.ecl.sum()),
+        "ecl_allowance": float(e.ecl.sum()) if booked is None else float(booked),
+        "ecl_base_scenario": float(e.ecl.sum()),
         "ecl_lifetime_all": float(e.ecl_lifetime.sum()),
         "realised_loss_12m_stage1_plus_delinquent": realised_12m,
         "realised_loss_lifetime": float(snap.net_loss.sum()),

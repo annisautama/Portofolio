@@ -112,10 +112,12 @@ def main() -> None:
     e = ecl.allowance(snap, params)
     stage = ecl.by_stage(snap, e)
     stage.to_csv(config.TABLES / "ecl_by_stage.csv")
-    bt = ecl.backtest(snap, e)
     scen = ecl.weighted(snap, params)
+    bt = ecl.backtest(snap, e, booked=scen["weighted"])  # the booked allowance is the probability-weighted ECL
+    bt["shortfall"] = bt["realised_loss_12m_stage1_plus_delinquent"] / bt["ecl_allowance"] - 1
+    bt["overlay"] = max(bt["realised_loss_12m_stage1_plus_delinquent"] - bt["ecl_allowance"], 0.0)
     snap0 = book.snapshot(hist, config.CALIBRATION_DATE)
-    bt_in = ecl.backtest(snap0, ecl.allowance(snap0, params))
+    bt_in = ecl.backtest(snap0, ecl.allowance(snap0, params), booked=ecl.weighted(snap0, params)["weighted"])
     by_grade = pd.DataFrame({"balance": snap.groupby("grade").balance.sum(), "ecl": e.groupby(snap.grade).ecl.sum()})
     by_grade["coverage"] = by_grade.ecl / by_grade.balance
     by_grade.to_csv(config.TABLES / "ecl_by_grade.csv")
@@ -123,12 +125,13 @@ def main() -> None:
     # ---- stress --------------------------------------------------------------------------------------------------
     base_life = float(e.ecl_lifetime.sum())
     stress = {"Base": {"ecl": float(e.ecl.sum()), "lifetime_loss": base_life}}
+    booked = scen["weighted"]  # stress is measured against the allowance actually held
     for name, s in config.STRESS.items():
         es = ecl.allowance(snap, params, pd_mult=s["pd_mult"], lgd_add=s["lgd_add"])
         stress[name] = {"ecl": float(es.ecl.sum()), "lifetime_loss": float(es.ecl_lifetime.sum())}
     econ = lifetime_economics(cur)
     for s in stress.values():
-        s["ecl_increase"] = s["ecl"] / stress["Base"]["ecl"] - 1
+        s["ecl_increase"] = s["ecl"] / booked - 1
         s["cost_of_credit"] = econ["cost_of_credit"] * s["lifetime_loss"] / base_life
         s["roa"] = econ["roa"] - (s["cost_of_credit"] - econ["cost_of_credit"])
     pd.DataFrame(stress).T.to_csv(config.TABLES / "stress_test.csv")
@@ -137,7 +140,7 @@ def main() -> None:
     ax = axes[0]
     vals = [bt["ecl_allowance"], bt["realised_loss_12m_stage1_plus_delinquent"]]
     ax.bar(
-        ["ECL allowance\n(2015-06-30)", "loss that followed\n(same horizon)"],
+        ["ECL allowance, probability-\nweighted (2015-06-30)", "loss that followed\n(same horizon)"],
         np.array(vals) / 1e6,
         color=[BLUE, GREY],
         width=0.55,
@@ -148,16 +151,16 @@ def main() -> None:
     ax.set_title("Backtest: allowance vs actual loss", loc="left")
     ax.set_ylim(0, max(vals) / 1e6 * 1.2)
     ax = axes[1]
-    names = list(stress)
-    ecls = [stress[n]["ecl"] / 1e6 for n in names]
+    names = ["Booked (weighted)"] + [n for n in stress if n != "Base"]
+    ecls = [booked / 1e6] + [stress[n]["ecl"] / 1e6 for n in names[1:]]
     ax.barh(names[::-1], ecls[::-1], color=[ORANGE] * 3 + [BLUE], height=0.55)
     for i, n in enumerate(names[::-1]):
         ax.text(
-            stress[n]["ecl"] / 1e6 + 1,
+            ecls[::-1][i] + 1,
             i,
             f"${stress[n]['ecl'] / 1e6:.0f} M  (+{100 * stress[n]['ecl_increase']:.0f} %)"
-            if n != "Base"
-            else f"${stress[n]['ecl'] / 1e6:.0f} M",
+            if n in stress
+            else f"${booked / 1e6:.1f} M",
             va="center",
             fontsize=9.5,
         )

@@ -54,21 +54,37 @@ interactive simulator. Each result uses the data that can support it:
 
 ## 📈 Key Results
 
-**1. The cut-off that maximises profit is not the one that minimises losses.** The 2013 loans set the policy; the
-2014 loans test it out of time.
+**1. The best policy reprices the safest grade instead of declining it, and stays inside risk appetite.** The 2013
+loans set the policy; the 2014 loans test it out of time. Every option is checked against the loss-ratio appetite of
+the portfolio (part 02): WO / ANR trigger 6.0 %, limit 7.0 %; Cost of Credit trigger 5.5 %, limit 6.5 %. The rule: take
+the highest ROA among the policies that stay **inside the triggers** on 2013 loans, so a worse vintage does not push
+the book past a limit.
 
-| Policy, chosen on 2013 loans | Approval | WO / ANR | Cost of Credit | ROA 2013 | ROA 2014 (out of time) | Profit 2014 |
+| Policy, chosen on 2013 loans | Approval | WO / ANR 2013 → 2014 | Cost of Credit 2013 → 2014 | ROA 2013 | ROA 2014 (out of time) | Profit 2014 |
 |---|---|---|---|---|---|---|
-| Approve every grade at list price | 100 % | 5.87 % | 5.11 % | 1.38 % | **−0.05 %** | −$1.4 M |
-| Reprice grade A by +0.73 pp, approve all | 100 % | 5.87 % | 5.11 % | 1.54 % | 0.13 % | +$3.5 M |
-| **Decline grade A, approve B–G** | 78 % | 7.21 % | 6.27 % | 1.94 % | **0.35 %** | **+$6.9 M** |
+| Approve every grade at list price | 100 % | 5.15 % → 5.87 % 🟢 | 4.49 % → 5.11 % 🟢 | 1.38 % | **−0.05 %** | −$1.4 M |
+| **Reprice grade A by +0.73 pp, approve all (recommended)** | 100 % | 5.15 % → 5.87 % 🟢 | 4.49 % → 5.11 % 🟢 | 1.54 % | **+0.13 %** | **+$3.5 M** |
+| Decline grade A, approve B–G | 78 % | 6.06 % 🟠 → **7.21 % 🔴** | 5.29 % → 6.27 % 🟠 | 1.94 % | +0.35 % | +$6.9 M |
 
-*Approval, WO / ANR and Cost of Credit are for the 2014 loans. ROA: interest and fees less net credit loss, cost of funds (4 %) and operating cost
-(3 %), as a share of average receivables. The two costs are assumptions; the simulator varies them.*
+*🟢 inside the trigger · 🟠 over the trigger · 🔴 over the limit. ROA: interest and fees less net credit loss, cost of
+funds (4 %) and operating cost (3 %), as a share of average receivables. The costs and the appetite are assumptions; the
+simulator varies the costs and shows the appetite status.*
 
 The grade that lost money was the **safest** one: grade A defaulted least (4.6 % of 2013 loans) but its 7.7 % rate did
-not cover credit loss plus 7 % of costs. Removing it raises write-offs and Cost of Credit and still earns more. A
-policy steered only by loss ratios would have gone the other way.
+not cover credit loss plus 7 % of costs. The answer is its **price**, not its approval:
+
+- **Reprice grade A (recommended).** +0.73 pp brings grade A to break-even on 2013 loans. In 2014 the book turns
+  from −0.05 % to +0.13 % ROA (+$4.9 M) with loss ratios unchanged and green. ROA stays under the 1.0 % early-warning
+  trigger, so the price is reviewed again after recalibration (part 02). The risk is that grade A borrowers leave for
+  a cheaper lender. WO / ANR starts at 5.87 %, close to its trigger: it turns amber once **12 %** of grade A leaves,
+  Cost of Credit at 40 %, and WO / ANR reaches its 7.0 % limit only when 88 % has left. So the new price is tracked
+  monthly by grade A applications and take-up, with the trigger as the early warning it is meant to be.
+- **Decline grade A (not recommended under the current appetite).** It earns $3.4 M more in 2014, but on 2013 loans it
+  already sat over the WO / ANR trigger (6.06 %), and on 2014 loans it breached the limit (7.21 %) and crossed the Cost of
+  Credit trigger (6.27 %). The ratios rise because the safest balance leaves the denominator: net credit loss in
+  dollars actually **falls**, from $134.5 M to $123.1 M. If the committee prefers this option, the case is to change
+  the appetite, not to breach it: move the WO / ANR limit to 7.5 % and add a limit on net credit loss in dollars, which
+  measures the loss itself rather than its share of a smaller book.
 
 **2. Risk drifted between vintages, and the margin went with it.** PD by grade measured on 2013 loans, with their LGD
 and EAD, predicts a net loss of 5.94 % of the amount lent in 2014; the 2014 loans lost 6.57 %, **11 % more**. Default
@@ -216,7 +232,8 @@ some of the best applicants, so this is the upper bound of the gain.
 
 [`app/pricing_cutoff_simulator.html`](app/pricing_cutoff_simulator.html) is a single file that works offline: tick the
 grades to approve, move each grade's price, change the cost of funds and operating cost, and switch between the 2013
-and 2014 loans. Download it and open it in a browser.
+and 2014 loans. WO / ANR and Cost of Credit show their risk appetite status (green, amber over the trigger, red over
+the limit), so a policy that earns more but breaks appetite is visible at once. Download it and open it in a browser.
 
 <img src="outputs/figures/05_app.png" />
 
@@ -225,7 +242,7 @@ and 2014 loans. Download it and open it in a browser.
 [`app/would_you_lend.html`](app/would_you_lend.html): you are the lender for 12 real loans issued in 2014. You see what
 the lender saw (grade, rate, amount, purpose, and how often that grade's loans went unpaid the year before), lend or
 decline, and then the loan plays out as it really did, with its profit after the cost of funds. Two rules play along:
-lend to everyone, and the cut-off this project chose on 2013 loans. The twist at the end: the safest grade lost money.
+lend to everyone, and the policy this project chose on 2013 loans (grade A repriced). The twist at the end: the safest grade lost money.
 One offline file: download it and open it in a browser. Built by `python app/build_game.py`.
 
 <p align="center"><img src="outputs/figures/06_would_you_lend.gif" width="560" /></p>
@@ -243,7 +260,7 @@ Each notebook runs on the project's own package and shows every step with its ou
 | [01_data_and_features](notebooks/01_data_and_features.ipynb) | What in six months of card behaviour predicts default? Features, WoE bins, information value |
 | [02_pd_scorecard](notebooks/02_pd_scorecard.ipynb) | The points scorecard against a gradient boosting challenger: Gini, calibration, points table |
 | [03_ead_and_limits](notebooks/03_ead_and_limits.ipynb) | How much of the open limit is drawn before default, and what closing it saves |
-| [04_lgd_pricing_profit](notebooks/04_lgd_pricing_profit.ipynb) | PD × LGD × EAD by grade, risk-adjusted yield, and a cut-off chosen on 2013 and tested on 2014 |
+| [04_lgd_pricing_profit](notebooks/04_lgd_pricing_profit.ipynb) | PD × LGD × EAD by grade, risk-adjusted yield, and a policy chosen on 2013 inside risk appetite and tested on 2014 |
 
 ## ▶️ Reproduce
 

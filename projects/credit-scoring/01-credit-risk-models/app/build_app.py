@@ -34,7 +34,12 @@ def payload() -> dict:
         "vintages": out,
         "grades": L.GRADES,
         "costs": m["costs"],
-        "policy": {"keep": m["policy"]["grades_kept"], "reprice": m["policy"]["reprice_uplift"]},
+        "policy": {
+            "keep": m["policy"]["grades_kept"],
+            "reprice": m["policy"]["reprice_uplift"],
+            "recommended": m["policy"]["recommended"],
+            "appetite": m["policy"]["appetite"],
+        },
     }
 
 

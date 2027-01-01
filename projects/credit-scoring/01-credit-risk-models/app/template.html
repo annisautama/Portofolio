@@ -27,8 +27,12 @@
   th { text-align:right; font-weight:500; color:var(--muted); padding:4px 4px; border-bottom:1px solid var(--line); }
   td { text-align:right; padding:5px 4px; border-bottom:1px solid #eef1f4; }
   th:first-child, td:first-child { text-align:left; }
+  td { white-space:nowrap; }
   td input[type=range] { width:86px; accent-color:var(--orange); vertical-align:middle; }
-  .pos { color:var(--good); } .neg { color:var(--bad); }
+  .pos { color:var(--good); } .neg { color:var(--bad); } .amber { color:#9a6700; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; border-radius:4px; padding:1px 6px; margin-right:4px; }
+  .tag.green { background:#dafbe1; color:#1a7f37; } .tag.amber { background:#fff8c5; color:#9a6700; }
+  .tag.red { background:#ffebe9; color:#cf222e; }
   .presets { display:flex; gap:6px; flex-wrap:wrap; }
   .presets button { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 9px; font:inherit;
                     font-size:12.5px; cursor:pointer; }
@@ -59,8 +63,8 @@
     <div class="lab">Start from</div>
     <div class="presets">
       <button id="p-all">Approve all, list price</button>
-      <button id="p-cut">2013 policy: cut-off</button>
-      <button id="p-rep">2013 policy: reprice</button>
+      <button id="p-cut">Decline grade A</button>
+      <button id="p-rep">Reprice grade A (recommended)</button>
     </div>
     <div class="lab">Costs besides credit loss (% of receivables a year)</div>
     <div class="row">Cost of funds <input id="cof" type="range" min="0" max="10" step="0.25"><b id="cof-v"></b></div>
@@ -77,8 +81,8 @@
     <div class="kpis">
       <div class="kpi"><span>Loans approved</span><b id="k-app"></b><small id="k-app2"></small></div>
       <div class="kpi"><span>Default rate</span><b id="k-def"></b><small>loans charged off</small></div>
-      <div class="kpi"><span>WO / ANR</span><b id="k-wo"></b><small>principal written off ÷ receivables</small></div>
-      <div class="kpi"><span>Cost of Credit</span><b id="k-coc"></b><small>write-offs less recoveries ÷ receivables</small></div>
+      <div class="kpi"><span>WO / ANR</span><b id="k-wo"></b><small id="k-wo-s">principal written off ÷ receivables</small></div>
+      <div class="kpi"><span>Cost of Credit</span><b id="k-coc"></b><small id="k-coc-s">write-offs less recoveries ÷ receivables</small></div>
       <div class="kpi"><span>Yield</span><b id="k-yld"></b><small>interest and fees ÷ receivables</small></div>
       <div class="kpi"><span>ROA</span><b id="k-roa"></b><small>profit ÷ receivables</small></div>
       <div class="kpi"><span>Profit</span><b id="k-pro"></b><small>over the life of the loans</small></div>
@@ -148,6 +152,8 @@ function render() {
   $("k-def").textContent = ok ? pct(t.defaults / t.loans) : "–";
   $("k-wo").textContent = ok ? pct(t.wo / t.anr, 2) : "–";
   $("k-coc").textContent = ok ? pct((t.wo - t.rec) / t.anr, 2) : "–";
+  appetite("wo_anr", "k-wo-s", ok ? t.wo / t.anr : null);
+  appetite("coc", "k-coc-s", ok ? (t.wo - t.rec) / t.anr : null);
   $("k-yld").textContent = ok ? pct(t.rev / t.anr, 2) : "–";
   $("k-roa").textContent = ok ? pct(t.profit / t.anr, 2) : "–";
   $("k-roa").className = t.profit >= 0 ? "pos" : "neg";
@@ -157,6 +163,13 @@ function render() {
   chart(v);
 }
 
+// risk appetite (part 02): above the trigger is amber, above the limit is red; the label says it, not only the colour
+function appetite(key, id, val) {
+  const a = D.policy.appetite[key];
+  if (val === null) { $(id).textContent = ""; return; }
+  const st = val > a.limit ? ["red", "Red: over the limit"] : val > a.trigger ? ["amber", "Amber: over the trigger"] : ["green", "Green"];
+  $(id).innerHTML = `<span class="tag ${st[0]}">${st[1]}</span>trigger ${pct(a.trigger)} · limit ${pct(a.limit)}`;
+}
 function chart(v) {
   const svg = $("chart"), W = 760, H = 330, m = { l: 52, r: 16, t: 14, b: 40 };
   const rows = D.grades.map((g) => ({ g, s: gradeStats(g, v) })).filter((r) => r.s);

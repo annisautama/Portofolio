@@ -74,7 +74,7 @@ def test_every_fault_changes_the_memo():
 def test_published_decisions():
     m = json.loads((config.REPORTS / "metrics.json").read_text())
     d = m["decisions"]
-    assert d["Credit memo assistant, chat-model drafter (part 03)"]["outcome"] == "Not fit for use"
+    assert d["Credit memo assistant, chat-model drafter (part 03)"]["outcome"] == decision.PENDING
     assert m["memo_assistant"]["red_team"]["clean memos passed"]["caught"] == 1.0
     assert all(r["outcome"] in decision.ICON for r in d.values())
     assert (config.REPORTS / "validation_report.md").read_text().startswith("# Model and AI Validation")

@@ -106,13 +106,17 @@
       }
     },
     "backtest_out_of_sample": {
-      "ecl_allowance": 79066672.77986136,
+      "ecl_allowance": 80930734.01417623,
+      "ecl_base_scenario": 79066672.77986136,
       "ecl_lifetime_all": 100000936.32998994,
       "realised_loss_12m_stage1_plus_delinquent": 85188198.02,
-      "realised_loss_lifetime": 107069007.81000984
+      "realised_loss_lifetime": 107069007.81000984,
+      "shortfall": 0.05260626951780778,
+      "overlay": 4257464.005823761
     },
     "backtest_in_sample": {
-      "ecl_allowance": 48162912.11125755,
+      "ecl_allowance": 49476057.52410917,
+      "ecl_base_scenario": 48162912.11125755,
       "ecl_lifetime_all": 62615716.72913894,
       "realised_loss_12m_stage1_plus_delinquent": 46986165.010000005,
       "realised_loss_lifetime": 59171941.69
@@ -140,28 +144,28 @@
     "Base": {
       "ecl": 79066672.77986136,
       "lifetime_loss": 100000936.32998994,
-      "ecl_increase": 0.0,
+      "ecl_increase": -0.023032797824227735,
       "cost_of_credit": 0.051082528259677885,
       "roa": -0.000540962451695686
     },
     "PD x 1.5": {
       "ecl": 105142758.51206419,
       "lifetime_loss": 134811781.25226587,
-      "ecl_increase": 0.3297986979268024,
+      "ecl_increase": 0.2991697133705331,
       "cost_of_credit": 0.06886462145546071,
       "roa": -0.018323055647478513
     },
     "LGD + 5 pp": {
       "ecl": 83599461.89342451,
       "lifetime_loss": 105732448.11511558,
-      "ecl_increase": 0.05732869430567056,
+      "ecl_increase": 0.0329754562559732,
       "cost_of_credit": 0.054010301973398143,
       "roa": -0.003468736165415944
     },
     "Severe: PD x 2, LGD + 5 pp": {
       "ecl": 137787205.47874147,
       "lifetime_loss": 177322449.11160493,
-      "ecl_increase": 0.7426710981296849,
+      "ecl_increase": 0.7025325070523389,
       "cost_of_credit": 0.09057994205102624,
       "roa": -0.04003837624304404
     }

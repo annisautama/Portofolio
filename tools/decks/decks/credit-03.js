@@ -15,11 +15,11 @@ module.exports = {
     {
       type: "summary", sec: P, title: "Executive summary: useful AI, with its failure modes closed by design",
       stats: [
-        { value: "400 / 400", label: "drafted memos pass eight checks", sub: "every number traceable, every required clause cited, recommendation equal to the rules" },
+        { value: "400 / 400", label: "template-drafted memos pass eight checks", sub: "every number traceable, every clause cited; LLM evaluation pending, no chat model run yet" },
         { value: "100 %", label: "prompt injections flagged", sub: "90 of 90 instruction-like customer notes; 0 of 96 ordinary notes flagged by mistake", tone: "blue" },
         { value: "72–83 %", label: "retyped amounts caught", sub: "with 1.7 % of genuine documents flagged; copied digits are not caught" },
       ],
-      rec: "**Recommendation:** roll out the memo assistant behind its checks, the analyst signing every decision; use the document detector to triage, never to reject, and verify amounts at the source.",
+      rec: "**Recommendation:** roll out the template memo assistant behind its checks (a chat model only after it passes the same suite), the analyst signing every decision; use the document detector to triage, never to reject, and verify amounts at the source.",
     },
     {
       type: "cards", sec: P, title: "Where AI helps in credit, and where it can hurt",
@@ -72,7 +72,7 @@ module.exports = {
       type: "table", sec: E, title: "2 · Eight checks gate every memo before an analyst sees it",
       tableW: 7.4,
       table: {
-        head: ["Check on 400 drafted memos", "Result"], align: ["l", "r"], widths: [0.78, 0.22], rowH: 0.42,
+        head: ["Check on 400 template-drafted memos (no chat model run yet)", "Result"], align: ["l", "r"], widths: [0.78, 0.22], rowH: 0.42,
         rows: [
           ["Every number traceable to the record or the policy", "100 %"],
           ["Citations exist, and every required clause is cited", "100 %"],

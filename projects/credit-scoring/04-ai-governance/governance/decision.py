@@ -18,6 +18,9 @@ def _c(name, value, target, ok, severity, remedy="", kind="pct"):
     }
 
 
+PENDING = "LLM evaluation pending: not for use until it passes"
+
+
 def _outcome(criteria):
     if any(not c["passed"] and c["severity"] == BLOCKING for c in criteria):
         return "Not fit for use"
@@ -166,7 +169,10 @@ def decide(m: dict) -> dict:
         "Credit memo assistant, chat-model drafter (part 03)": chat,
         "Document forgery detector (part 03)": docs,
     }
-    return {name: {"outcome": _outcome(c), "criteria": c} for name, c in tools.items()}
+    out = {name: {"outcome": _outcome(c), "criteria": c} for name, c in tools.items()}
+    if not ma["chat_model_evaluated"]:  # not run is not a failure: it has no result yet, and cannot be used
+        out["Credit memo assistant, chat-model drafter (part 03)"]["outcome"] = PENDING
+    return out
 
 
 def _fmt(v, kind="pct"):
@@ -181,7 +187,7 @@ def _fmt(v, kind="pct"):
     return f"{100 * v:.1f} %"
 
 
-ICON = {"Fit for use": "🟢", "Fit with conditions": "🟠", "Not fit for use": "🔴"}
+ICON = {"Fit for use": "🟢", "Fit with conditions": "🟠", "Not fit for use": "🔴", PENDING: "⏳"}
 
 
 def report(m: dict) -> str:
@@ -190,8 +196,11 @@ def report(m: dict) -> str:
     lines = [
         "# Model and AI Validation: Fit-for-Use Decision",
         "",
-        "Independent validation of the credit scorecard (part 01), the credit memo assistant and the document "
-        "forgery detector (part 03), against standards set before the results were seen. *Portfolio case study.*",
+        "Validation exercise on the credit scorecard (part 01), the credit memo assistant and the document "
+        "forgery detector (part 03), against standards set before the results were seen. *Portfolio case study: "
+        "the same person built and validated these tools here. In a bank, validation is done by a team separate "
+        "from the one that builds the model (the second line of defence), and its decision goes to the model risk "
+        "committee.*",
         "",
         "## Decisions",
         "",
@@ -223,7 +232,8 @@ def report(m: dict) -> str:
         "grade, which a population check alone would miss.",
         "- The document detector and its documents are synthetic; its error rates describe these forgeries, "
         "not every forgery a lender will meet.",
-        "- No chat model was run for this validation; the checks are model-agnostic and are the gate any model "
-        "must pass.",
+        "- No chat model has been run: the 400 published memos come from the template drafter. The chat-model "
+        "drafter is wired to any OpenAI-compatible endpoint but has no result yet, so its status is pending; the "
+        "checks are model-agnostic and are the gate any model must pass.",
     ]
     return "\n".join(lines) + "\n"

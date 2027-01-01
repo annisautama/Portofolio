@@ -14,7 +14,7 @@ def money(x):
 def committee(m: dict) -> str:
     e, s, v = m["ecl"], m["stress"], m["vintage"]
     bt = e["backtest_out_of_sample"]
-    under = bt["realised_loss_12m_stage1_plus_delinquent"] / bt["ecl_allowance"] - 1
+    under = bt["shortfall"]
     reds = [a for a in m["appetite"] if a["status"].startswith("Red")]
     ambers = [a for a in m["appetite"] if a["status"].startswith("Amber")]
     severe = s["Severe: PD x 2, LGD + 5 pp"]
@@ -31,18 +31,21 @@ def committee(m: dict) -> str:
         "",
         f"- **Risk is rising by vintage.** Loans issued in 2014 default more than those issued in 2013 "
         f"({pct(d14)} against {pct(d13)} over their life); after 12 months on book the gap is already visible.",
-        f"- **The allowance is short.** The PSAK 109 allowance of {money(bt['ecl_allowance'])} was followed by "
-        f"{money(bt['realised_loss_12m_stage1_plus_delinquent'])} of loss over the same horizon "
-        f"({pct(under)} more). The model is calibrated on 2013 loans and does not see the deterioration.",
+        f"- **The allowance is short.** The PSAK 109 allowance, probability-weighted over three scenarios, was "
+        f"{money(bt['ecl_allowance'])}; {money(bt['realised_loss_12m_stage1_plus_delinquent'])} of loss followed over "
+        f"the same horizon ({pct(under)} more, {money(bt['overlay'])}). The gap is in the base and upside PD, which "
+        "are calibrated on 2013 loans and do not see the deterioration; the 20 % downside weight absorbs only part "
+        "of it.",
         f"- **Appetite:** {len(reds)} metric(s) red, {len(ambers)} amber, "
         f"{len(m['appetite']) - len(reds) - len(ambers)} green.",
         f"- **Stress:** in the severe scenario (PD x 2, LGD + 5 pp) the allowance rises to {money(severe['ecl'])} "
-        f"(+{pct(severe['ecl_increase'], 0)}) and ROA falls to {pct(severe['roa'], 2)}.",
+        f"(+{pct(severe['ecl_increase'], 0)} on the booked allowance) and ROA falls to {pct(severe['roa'], 2)}.",
         "",
         "## 2. Decisions requested",
         "",
-        f"1. Approve a management overlay of {pct(max(under, 0), 0)} on the stage 1 and 2 allowance until the "
-        "PD model is recalibrated on 2014 loans.",
+        f"1. Approve a management overlay of {money(bt['overlay'])} ({pct(max(under, 0))} of the probability-weighted "
+        "allowance), held until the PD model is recalibrated on 2014 loans and released when the backtest gap is "
+        "closed.",
         "2. Approve the recalibration of the 12-month and lifetime PD with the most recent vintages, for validation "
         "before the next quarter.",
     ]
@@ -50,8 +53,11 @@ def committee(m: dict) -> str:
         lines.append(
             "3. Agree remediation for the red metrics: "
             + "; ".join(a["metric"] for a in reds)
-            + ". Credit Risk proposes to reprice or tighten the cut-off on the grades whose return does not cover "
-            "credit loss and cost (see part 01)."
+            + ". Credit Risk proposes to reprice grade A, the one grade whose return does not cover credit loss "
+            "and cost, by +0.73 pp (part 01). On 2014 loans this lifts ROA from -0.05 % to +0.13 % (amber: above "
+            "the 0 % limit, under the 1.0 % trigger) with WO / ANR and Cost of Credit unchanged and green. "
+            "Declining grade A instead would earn more but take WO / ANR to 7.21 %, over its 7.0 % limit, and "
+            "Cost of Credit to 6.27 %, over its 5.5 % trigger."
         )
     lines += [
         "",
@@ -86,19 +92,32 @@ def committee(m: dict) -> str:
             f"{pct(st['coverage'])} |"
         )
     sc = e["scenarios"]
+    lines.append(
+        f"| Base scenario | {e['book_loans']:,} | {money(e['book_balance'])} | {money(sc['base']['ecl'])} | "
+        f"{pct(sc['base']['ecl'] / e['book_balance'])} |"
+    )
+    lines.append(
+        f"| **Booked: probability-weighted** | | | **{money(sc['weighted'])}** | "
+        f"**{pct(sc['weighted'] / e['book_balance'])}** |"
+    )
     lines += [
         "",
         f"Forward-looking scenarios (weight, PD multiplier): upside {pct(sc['upside']['weight'], 0)} "
         f"x{sc['upside']['pd_multiplier']}, base {pct(sc['base']['weight'], 0)} x{sc['base']['pd_multiplier']}, "
         f"downside {pct(sc['downside']['weight'], 0)} x{sc['downside']['pd_multiplier']}. "
-        f"Probability-weighted ECL: **{money(sc['weighted'])}**.",
+        f"Probability-weighted ECL, the allowance booked and backtested: **{money(sc['weighted'])}**. "
+        "The stage rows are the base scenario.",
         "",
         "## 5. Stress test",
         "",
+        "Changes are against the booked, probability-weighted allowance.",
+        "",
         "| Scenario | ECL | Change | Cost of Credit | ROA |",
         "|---|---:|---:|---:|---:|",
+        f"| Booked (probability-weighted) | {money(sc['weighted'])} | | | |",
     ]
     for name, st in s.items():
+        name = "Base scenario only" if name == "Base" else name
         lines.append(
             f"| {name} | {money(st['ecl'])} | {'+' if st['ecl_increase'] >= 0 else ''}{pct(st['ecl_increase'], 0)} | "
             f"{pct(st['cost_of_credit'], 2)} | {pct(st['roa'], 2)} |"

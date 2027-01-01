@@ -8,18 +8,18 @@ module.exports = {
   slides: [
     {
       type: "cover",
-      title: "The safest grade was losing money. A cut-off set on profit fixed it",
+      title: "The safest grade was losing money. Repricing it fixed that, inside risk appetite",
       subtitle: "From PD, LGD and EAD to credit policy and profit, on 262,991 real loans and 30,000 credit card accounts",
       date: "January 2027",
     },
     {
-      type: "summary", sec: P, title: "Executive summary: set credit policy on profit, not on loss ratios",
+      type: "summary", sec: P, title: "Executive summary: set credit policy on profit, inside risk appetite",
       stats: [
-        { value: "+0.35 %", label: "ROA of the next year's loans", sub: "from −0.05 %, with a cut-off chosen on the year before and tested out of time (+US$ 6.9 M)" },
+        { value: "+0.13 %", label: "ROA of the next year's loans", sub: "from −0.05 % (+US$ 4.9 M), grade A repriced +0.73 pp on the year before; write-offs stay inside appetite" },
         { value: "+11 %", label: "losses above prediction", sub: "risk rose inside every grade from 2013 to 2014 loans while rates fell", tone: "bad" },
         { value: "0.48", label: "Gini of an explainable scorecard", sub: "seven behavioural characteristics; sex, marital status, age and education left out", tone: "blue" },
       ],
-      rec: "**Recommendation:** decline or reprice grade A, the one grade whose rate does not cover loss and cost, and monitor vintages with a buffer for drift.",
+      rec: "**Recommendation:** reprice grade A, the one grade whose rate does not cover loss and cost; declining it earns more but breaks the write-off limit. Monitor vintages with a buffer for drift.",
       foot: "Profit: interest and fees less net credit loss, cost of funds (4 %) and operating cost (3 %), both assumed, as a share of average receivables.",
     },
     {
@@ -27,7 +27,7 @@ module.exports = {
       cards: [
         { kicker: "1", head: "Who will default?", body: "A probability of default (PD) for each customer, that a credit officer can read and a regulator can audit.", foot: "**Answer:** a points scorecard, calibrated by tenth of PD" },
         { kicker: "2", head: "How much will we lose?", body: "Loss given default (LGD) and exposure at default (EAD), for an instalment loan and for a credit line.", foot: "**Answer:** LGD ≈ 87 %; EAD 50–71 % of the loan" },
-        { kicker: "3", head: "Who makes us money?", body: "Which grades to approve, at what price and with what limit, once loss, funding and operating cost are paid.", foot: "**Answer:** a cut-off and price set on profit" },
+        { kicker: "3", head: "Who makes us money?", body: "Which grades to approve, at what price and with what limit, once loss, funding and operating cost are paid.", foot: "**Answer:** a price and cut-off set on profit, inside appetite" },
       ],
       cardH: 3.55,
       callout: "**In practice** this framework supported a fall in Cost of Credit from 11.00 % to 8.24 % and WO/ANR from 8.80 % to 6.10 %. This case study rebuilds it on public data.",
@@ -82,21 +82,21 @@ module.exports = {
       callout: "**Limit policy:** act on PD at origination and review, not on drawdown.",
     },
     {
-      type: "table", sec: V, title: "The cut-off that maximises profit is not the one that minimises losses",
-      heading: "Policy chosen on 2013 loans, judged on 2014 loans (out of time)",
+      type: "table", sec: V, title: "Reprice the safest grade: the best policy that stays inside risk appetite",
+      heading: "Policy chosen on 2013 loans, judged on 2014 loans (out of time). Appetite: WO/ANR limit 7.0 %, Cost of Credit trigger 5.5 %",
       table: {
         head: ["Policy", "Approval", "WO / ANR", "Cost of Credit", "ROA 2013", "ROA 2014", "Profit 2014"],
         align: ["l", "r", "r", "r", "r", "r", "r"], widths: [0.34, 0.1, 0.1, 0.12, 0.1, 0.1, 0.14], rowH: 0.45,
         rows: [
           ["Approve every grade at list price", "100 %", "5.87 %", "5.11 %", "1.38 %", "−0.05 %", "−US$ 1.4 M"],
-          ["Reprice grade A by +0.73 pp, approve all", "100 %", "5.87 %", "5.11 %", "1.54 %", "0.13 %", "+US$ 3.5 M"],
-          ["Decline grade A, approve B–G", "78 %", "7.21 %", "6.27 %", "1.94 %", "0.35 %", "+US$ 6.9 M"],
+          ["**Reprice grade A +0.73 pp (recommended)**", "100 %", "5.87 % green", "5.11 % green", "1.54 %", "**0.13 %**", "**+US$ 3.5 M**"],
+          ["Decline grade A, approve B–G", "78 %", "**7.21 % red**", "6.27 % amber", "1.94 %", "0.35 %", "+US$ 6.9 M"],
         ],
-        hiRows: [2],
+        hiRows: [1],
       },
-      callout: "**The grade that lost money was the safest one.** Grade A defaulted least (4.6 %) but its 7.7 % rate did not cover credit loss plus 7 % of cost. A policy steered by loss ratios alone would have gone the other way.",
+      callout: "**The grade that lost money was the safest one:** its 7.7 % rate did not cover loss plus 7 % of cost. Declining it lifts write-offs over the limit only because the safe balance leaves; dollar losses fall. To choose it, change the appetite (limit 7.5 % plus a dollar loss limit), do not breach it.",
       calloutH: 1.1,
-      foot: "Approval, WO/ANR and Cost of Credit are for the 2014 loans. Declining grade A raises write-offs and Cost of Credit, and still earns more.",
+      foot: "Approval, WO/ANR and Cost of Credit are 2014 loans. Repricing stays green unless 12 % of grade A borrowers leave (WO/ANR trigger); the limit is reached at 88 %.",
     },
     {
       type: "split", sec: V, title: "Risk drifted between vintages, and the margin went with it",
@@ -117,7 +117,7 @@ module.exports = {
       caption: "Pricing and cut-off simulator: one offline HTML page (app/pricing_cutoff_simulator.html).",
       heading: "What the committee can change",
       points: [
-        "**Cut-off:** approve or decline each grade, and see approval, write-offs and profit move",
+        "**Cut-off:** approve or decline each grade, and see write-offs turn amber or red against appetite",
         "**Price:** reprice a grade in basis points, and see whether it covers its loss",
         "**Costs:** change cost of funds and operating cost, the two assumptions",
       ],
@@ -128,7 +128,8 @@ module.exports = {
       rows: [
         ["PD scorecard ranks and is calibrated on unseen accounts", "30,000 card accounts, test split", "Real, out of sample"],
         ["LGD, EAD, pricing and profit by grade", "262,991 loans that ran to the end", "Real"],
-        ["Cut-off chosen on one year holds on the next", "2013 sets it, 2014 judges it", "Real, out of sample"],
+        ["Policy chosen on one year stays inside appetite on the next", "2013 sets it, 2014 judges it", "Real, out of sample"],
+        ["Risk appetite limits and triggers", "Illustrative levels, as in part 02", "Assumed"],
         ["Cost of funds 4 %, operating cost 3 %", "Illustrative levels", "Assumed"],
         ["Grade cut-offs and prices for an Indonesian lender", "Your applications, bureau data and outcomes", "Needs your book"],
       ],
@@ -137,7 +138,7 @@ module.exports = {
     {
       type: "next", sec: N, title: "Next step: a 6-week credit policy diagnostic on your own book",
       provide: ["24–36 months of applications and monthly performance", "Recoveries after write-off", "Cost of funds and operating cost by product", "A credit risk counterpart"],
-      get: ["A PD scorecard with reason codes, and its calibration", "LGD and EAD by segment", "Profit by grade and a cut-off chosen on one period, tested on the next", "A simulator the committee can use"],
+      get: ["A PD scorecard with reason codes, and its calibration", "LGD and EAD by segment", "Profit by grade and a policy chosen on one period inside your appetite, tested on the next", "A simulator the committee can use"],
       trust: "**Why trust it.** Standard credit risk methods (weight of evidence, logistic scorecard, CCF, expected loss), real loans that ran to the end, and a policy judged out of time. Code is tested in CI and rebuilds every number in one command.",
       path: "projects/credit-scoring/01-credit-risk-models",
     },

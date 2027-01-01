@@ -241,7 +241,12 @@
             "roa": 0.01384416761212945,
             "profit": 23181439.39195983,
             "anr_years": 1674455268.1989784,
-            "approval_rate": 1.0
+            "approval_rate": 1.0,
+            "appetite": {
+              "wo_anr": "green",
+              "coc": "green"
+            },
+            "net_credit_loss": 75223950.38
           },
           "2014": {
             "loans": 162569,
@@ -252,7 +257,12 @@
             "roa": -0.000540962451695686,
             "profit": -1424604.4908121228,
             "anr_years": 2633462796.441041,
-            "approval_rate": 1.0
+            "approval_rate": 1.0,
+            "appetite": {
+              "wo_anr": "green",
+              "coc": "green"
+            },
+            "net_credit_loss": 134523937.72000983
           }
         },
         "cutoff": {
@@ -265,7 +275,12 @@
             "roa": 0.019406645884391605,
             "profit": 25736502.261099666,
             "anr_years": 1326169520.1950917,
-            "approval_rate": 0.8301467805859274
+            "approval_rate": 0.8301467805859274,
+            "appetite": {
+              "wo_anr": "amber",
+              "coc": "green"
+            },
+            "net_credit_loss": 70102828.83999999
           },
           "2014": {
             "loans": 127236,
@@ -276,7 +291,12 @@
             "roa": 0.0034941229742361446,
             "profit": 6859889.815446019,
             "anr_years": 1963265135.7800794,
-            "approval_rate": 0.7826584404160695
+            "approval_rate": 0.7826584404160695,
+            "appetite": {
+              "wo_anr": "red",
+              "coc": "amber"
+            },
+            "net_credit_loss": 123110293.67000982
           }
         },
         "reprice": {
@@ -289,7 +309,12 @@
             "roa": 0.015370074525061226,
             "profit": 25736502.26109968,
             "anr_years": 1674455268.1989784,
-            "approval_rate": 1.0
+            "approval_rate": 1.0,
+            "appetite": {
+              "wo_anr": "green",
+              "coc": "green"
+            },
+            "net_credit_loss": 75223950.38
           },
           "2014": {
             "loans": 162569,
@@ -300,9 +325,31 @@
             "roa": 0.0013260258969519138,
             "profit": 3492039.8667402267,
             "anr_years": 2633462796.441041,
-            "approval_rate": 1.0
+            "approval_rate": 1.0,
+            "appetite": {
+              "wo_anr": "green",
+              "coc": "green"
+            },
+            "net_credit_loss": 134523937.72000983
           }
         }
+      },
+      "appetite": {
+        "wo_anr": {
+          "trigger": 0.06,
+          "limit": 0.07
+        },
+        "coc": {
+          "trigger": 0.055,
+          "limit": 0.065
+        }
+      },
+      "recommended": "reprice",
+      "reprice_attrition_to_breach_2014": {
+        "wo_anr_trigger": 0.124677391415971,
+        "wo_anr_limit": 0.8792387684750052,
+        "coc_trigger": 0.4054082579668741,
+        "coc_limit": 1.0
       },
       "uplift_needed_2014": {
         "A": 0.0124,

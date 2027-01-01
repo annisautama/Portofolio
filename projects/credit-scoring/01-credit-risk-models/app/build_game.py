@@ -27,6 +27,7 @@ def payload() -> dict:
     d = L.load()
     dev, oot = d[d.vintage == config.DEVELOPMENT_VINTAGE], d[d.vintage == config.VALIDATION_VINTAGE]
     cost = config.COST_OF_FUNDS + config.OPEX
+    reprice = {g: max(u, 0.0) for g, u in L.breakeven_uplift(dev).items()}  # the recommended policy, set on 2013
     oot = oot.assign(
         profit=oot.revenue - (oot.ead - oot.recovery) - cost * oot.anr_years,
         months=months_between(oot.origination_date, oot.last_payment_date.fillna(oot.origination_date)),
@@ -46,6 +47,7 @@ def payload() -> dict:
             "loss": round(float(r.ead - r.recovery), 2),
             "cost": round(float(cost * r.anr_years), 2),
             "profit": round(float(r.profit), 2),
+            "uplift": round(float(reprice.get(r.grade, 0.0) * r.anr_years), 2),
         }
         for _, r in pool.iterrows()
     ]
@@ -61,8 +63,11 @@ def payload() -> dict:
                 for g, r in by.iterrows()
             },
             "roa_all": round(L.summarise(oot)["roa"], 4),
-            "roa_policy": round(L.summarise(oot[oot.grade.isin(keep)])["roa"], 4),
-            "keep": keep,
+            "roa_policy": round(L.summarise(oot, price_uplift=reprice)["roa"], 4),
+            "roa_decline": round(L.summarise(oot[oot.grade.isin(keep)])["roa"], 4),
+            "wo_decline": round(L.summarise(oot[oot.grade.isin(keep)])["wo_anr"], 4),
+            "wo_limit": config.APPETITE["wo_anr"][1],
+            "uplift_a": round(reprice["A"], 4),
         },
         "cost": cost,
     }

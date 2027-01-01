@@ -9,17 +9,17 @@ module.exports = {
     {
       type: "cover",
       title: "Before a model touches a credit decision, someone must be able to say no",
-      subtitle: "Independent validation of a credit scorecard, a language-model memo assistant and a document forgery detector, ending in a fit-for-use decision",
+      subtitle: "A validation exercise on a credit scorecard, a language-model memo assistant and a document forgery detector, ending in a fit-for-use decision",
       date: "January 2027",
     },
     {
-      type: "summary", sec: P, title: "Executive summary: three tools fit with conditions, one not fit yet",
+      type: "summary", sec: P, title: "Executive summary: three tools fit with conditions, one pending its LLM evaluation",
       stats: [
         { value: "0.90", label: "lowest adverse impact ratio", sub: "approval by sex, marital status, education and age, against the four-fifths rule (0.80)", tone: "blue" },
         { value: "90.5 %", label: "invented numbers caught", sub: "the one gap the red team found in the memo checks; every other fault caught 100 %", tone: "bad" },
         { value: "+11 %", label: "drift missed by population checks", sub: "score PSI 0.001 and grade-mix PSI 0.041, yet losses came in 11 % above prediction", tone: "bad" },
       ],
-      rec: "**Decisions:** scorecard fit with a recalibration · template memo assistant fit once numbers are tied to labels · chat-model drafter not fit until tested · document detector fit for triage only.",
+      rec: "**Decisions:** scorecard fit with a recalibration · template memo assistant fit once numbers are tied to labels · chat-model drafter: LLM evaluation pending · document detector fit for triage only.",
     },
     {
       type: "cards", sec: P, title: "Four questions a validator must answer for every AI tool in credit",
@@ -90,12 +90,12 @@ module.exports = {
         rows: [
           ["PD scorecard (part 01)", "Fit with conditions", "Recalibrate PD on the latest vintage, with a management overlay until then (part 02); recalibrate the top PD band"],
           ["Memo assistant, template drafter", "Fit with conditions", "Tie each number to its label in the number check"],
-          ["Memo assistant, chat-model drafter", "Not fit for use", "Run the same suite with the lender's model; the same label fix"],
+          ["Memo assistant, chat-model drafter", "LLM evaluation pending", "No chat model run yet; run the same suite with the lender's model"],
           ["Document forgery detector", "Fit with conditions", "Triage only; verify copied or spliced amounts at the source"],
         ],
-        tones: { "Fit with conditions": "caution", "Not fit for use": "bad", "Fit for use": "good" },
+        tones: { "Fit with conditions": "caution", "Not fit for use": "bad", "LLM evaluation pending": "bad", "Fit for use": "good" },
       },
-      callout: "**Not fit is a useful answer.** The chat-model drafter is blocked because it has not been tested, not because it failed: the gate is the same for any model.",
+      callout: "**Pending is an honest answer.** No chat model has been run: the 400 memos come from the template drafter. The chat-model drafter stays blocked until a model passes the same gate. In a bank this validation is done by a team separate from the builders.",
       calloutH: 1.0,
       foot: "Full report with every criterion: reports/validation_report.md.",
     },

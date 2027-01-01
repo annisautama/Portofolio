@@ -8,18 +8,18 @@ module.exports = {
   slides: [
     {
       type: "cover",
-      title: "The allowance was 7.7 % short, and the book was getting worse",
+      title: "The allowance was 5.3 % short, and the book was getting worse",
       subtitle: "Vintages, PSAK 109 expected credit loss, stress tests, risk appetite and a collection strategy, on 262,991 real loans and 30,000 card accounts",
       date: "January 2027",
     },
     {
       type: "summary", sec: P, title: "Executive summary: three decisions for the risk committee",
       stats: [
-        { value: "−7.7 %", label: "allowance against realised loss", sub: "US$ 79.1 M set aside on 30 June 2015; US$ 85.2 M lost over the same horizon", tone: "bad" },
-        { value: "+74 %", label: "allowance in a severe downturn", sub: "PD × 2 and LGD + 5 pp take ROA from −0.05 % to −4.0 %", tone: "bad" },
+        { value: "−5.3 %", label: "allowance against realised loss", sub: "US$ 80.9 M probability-weighted allowance on 30 June 2015; US$ 85.2 M lost over the same horizon", tone: "bad" },
+        { value: "+70 %", label: "allowance in a severe downturn", sub: "PD × 2 and LGD + 5 pp take ROA from −0.05 % to −4.0 %", tone: "bad" },
         { value: "−16 %", label: "collection cost, same accounts", sub: "contact by delinquency and balance, against no contact; 5 % below the best single treatment" },
       ],
-      rec: "**Decisions:** an 8 % management overlay until PD is recalibrated on 2014 loans · reprice the grades that do not cover their cost · collect by bucket and balance.",
+      rec: "**Decisions:** a US$ 4.3 M management overlay (5.3 %) until PD is recalibrated on 2014 loans · reprice grade A +0.73 pp, inside appetite · collect by bucket and balance.",
     },
     {
       type: "cards", sec: P, title: "What a Chief Risk Officer needs to know every quarter",
@@ -57,7 +57,7 @@ module.exports = {
       ],
     },
     {
-      type: "table", sec: E, title: "3 · PSAK 109 allowance: 79.1 million on a 1.29 billion book",
+      type: "table", sec: E, title: "3 · PSAK 109 allowance, probability-weighted: 80.9 M on a 1.29 B book",
       heading: "2014 loans on 30 June 2015: 138,785 loans, US$ 1,289 M",
       tableW: 7.2,
       table: {
@@ -66,36 +66,37 @@ module.exports = {
           ["1 · performing, 12-month ECL", "135,931", "US$ 1,261.5 M", "US$ 55.0 M", "4.4 %"],
           ["2 · 1–2 missed, lifetime ECL", "1,554", "US$ 14.4 M", "US$ 12.5 M", "87.1 %"],
           ["3 · 3+ missed, lifetime ECL", "1,300", "US$ 13.3 M", "US$ 11.5 M", "87.1 %"],
-          ["**Total**", "**138,785**", "**US$ 1,289.1 M**", "**US$ 79.1 M**", "**6.1 %**"],
+          ["Total, base scenario", "138,785", "US$ 1,289.1 M", "US$ 79.1 M", "6.1 %"],
+          ["**Booked: probability-weighted**", "", "", "**US$ 80.9 M**", "**6.3 %**"],
         ],
       },
       side: [
         "Monthly default hazards by grade and months on book, calibrated on 2013 loans",
         "Scheduled balance × LGD by grade, discounted at the loan rate",
-        "Upside, base and downside weighted 20 / 60 / 20 %: **US$ 80.9 M**",
+        "Upside, base and downside weighted 20 / 60 / 20 %: **US$ 80.9 M booked**, the figure backtested and stressed",
       ],
       sideHeading: "How it is computed",
       foot: "Data limit: the file keeps only each loan's last payment, so an account that fell behind and caught up looks performing. Stage 2 holds only loans that never cured, so its share is understated and its PD is 100 %.",
     },
     {
-      type: "wide", sec: E, title: "4 · The backtest shows the allowance short by 7.7 %",
+      type: "wide", sec: E, title: "4 · The backtest shows the booked allowance short by 5.3 %",
       image: "outputs/figures/03_ecl_backtest_stress.png", figH: 3.3,
       caption: "Left: allowance against the loss that followed. Right: allowance under stress.",
       takeaways: [
-        { value: "79.1 vs 85.2", text: "US$ M allowance against realised loss over the same horizon, 2014 book" },
-        { value: "48.2 vs 47.0", text: "On 2013 loans the same method is within 2.5 %: the gap is drift, not method" },
-        { value: "100.0 vs 107.1", text: "US$ M lifetime ECL against lifetime loss: short by the same 7 %" },
+        { value: "80.9 vs 85.2", text: "US$ M weighted allowance against realised loss, 2014 book: a US$ 4.3 M overlay" },
+        { value: "49.5 vs 47.0", text: "On 2013 loans the same method holds 5 % more than the loss: the gap is drift, not method" },
+        { value: "100.0 vs 107.1", text: "US$ M lifetime ECL (base scenario) against lifetime loss: short by 7 %" },
       ],
     },
     {
-      type: "split", sec: V, title: "A severe downturn adds 74 % to the allowance and wipes out the margin",
-      chart: { kind: "bar", cats: ["Base", "PD × 1.5", "LGD + 5 pp", "Severe: PD × 2, LGD + 5 pp"],
-               series: [{ name: "Allowance, US$ M", values: [79.1, 105.1, 83.6, 137.8] }], highlight: [3], fmt: "0.0", title: "Allowance, US$ M" },
+      type: "split", sec: V, title: "A severe downturn adds 70 % to the allowance and wipes out the margin",
+      chart: { kind: "bar", cats: ["Booked (weighted)", "PD × 1.5", "LGD + 5 pp", "Severe: PD × 2, LGD + 5 pp"],
+               series: [{ name: "Allowance, US$ M", values: [80.9, 105.1, 83.6, 137.8] }], highlight: [3], fmt: "0.0", title: "Allowance, US$ M" },
       figW: 6.6,
       heading: "Carried through to the P&L",
       table: { head: ["Scenario", "Cost of Credit", "ROA"], align: ["l", "r", "r"], widths: [0.5, 0.27, 0.23],
-               rows: [["Base", "5.11 %", "−0.05 %"], ["PD × 1.5", "6.89 %", "−1.83 %"], ["LGD + 5 pp", "5.40 %", "−0.35 %"], ["**Severe**", "**9.06 %**", "**−4.00 %**"]] },
-      points: ["PD drives the stress; LGD is stable at ≈ 87 % and moves the allowance by 6 % only"],
+               rows: [["Base scenario", "5.11 %", "−0.05 %"], ["PD × 1.5", "6.89 %", "−1.83 %"], ["LGD + 5 pp", "5.40 %", "−0.35 %"], ["**Severe**", "**9.06 %**", "**−4.00 %**"]] },
+      points: ["PD drives the stress; LGD is stable at ≈ 87 % and adds 3 % only"],
     },
     {
       type: "table", sec: V, title: "Six appetite metrics are green; ROA has breached its limit",
@@ -112,7 +113,7 @@ module.exports = {
         ],
         tones: { Green: "good", "Red: limit breached": "bad" },
       },
-      callout: "**Loss metrics are inside appetite, yet the book does not earn its cost.** The remedy is in pricing and cut-off (part 01), not in collections alone.",
+      callout: "**Loss metrics are inside appetite, yet the book does not earn its cost.** The remedy is repricing grade A (part 01), which keeps every loss ratio green; declining it would breach the write-off limit.",
       foot: "Triggers and limits are illustrative, set in portfolio/config.py. Full paper: reports/risk_committee_report.md.",
     },
     {
@@ -145,8 +146,8 @@ module.exports = {
     {
       type: "roadmap", sec: N, title: "Roadmap: overlay now, recalibrated model next quarter",
       phases: [
-        { when: "Month 1", head: "Overlay and report", body: "8 % overlay approved; vintage and roll-rate report monthly to the committee", exit: "Overlay booked, report issued" },
-        { when: "Months 2–3", head: "Recalibrate", body: "PD on the latest vintages, with cures from the full payment history; independent validation (part 04)", exit: "Backtest gap under 5 %" },
+        { when: "Month 1", head: "Overlay and report", body: "US$ 4.3 M overlay approved; vintage and roll-rate report monthly to the committee", exit: "Overlay booked, report issued" },
+        { when: "Months 2–3", head: "Recalibrate", body: "PD on the latest vintages, with cures from the full payment history; validation by a separate team (part 04)", exit: "Backtest gap under 5 %" },
         { when: "Months 2–4", head: "Collection test", body: "Champion-challenger on the learned policy, randomised by account", exit: "Lift and cost per action measured" },
         { when: "Quarter 2", head: "Steady state", body: "Stress test and appetite in the quarterly cycle; overlay released when the model holds", exit: "Two quarters inside tolerance" },
       ],

@@ -94,3 +94,6 @@ def test_published_metrics_are_consistent():
         assert 0.5 < b["lgd_pooled"][yr] < 1
     r = b["policy"]["results"]
     assert r["cutoff"]["2013"]["roa"] >= r["approve_all"]["2013"]["roa"]  # chosen on 2013, so at least as good there
+    rec = b["policy"]["recommended"]
+    assert all(v == "green" for v in r[rec]["2013"]["appetite"].values())  # planned inside the triggers
+    assert all(v != "red" for v in r[rec]["2014"]["appetite"].values())  # and still inside the limits out of time

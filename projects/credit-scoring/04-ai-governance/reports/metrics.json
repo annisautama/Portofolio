@@ -18,7 +18,7 @@
     "psi_score_train_test": 0.0009446800311781074,
     "psi_grade_2013_2014": 0.04066238631314838,
     "pd_drift_out_of_time": 0.10754030980453844,
-    "ecl_backtest_gap": 0.07742231998534055,
+    "ecl_backtest_gap": 0.05260626951780778,
     "points_monotonic": true,
     "primary_reasons": {
       "current_delinquency": 0.6657,
@@ -250,7 +250,7 @@
       ]
     },
     "Credit memo assistant, chat-model drafter (part 03)": {
-      "outcome": "Not fit for use",
+      "outcome": "LLM evaluation pending: not for use until it passes",
       "criteria": [
         {
           "criterion": "Correct memos passed by the checks",
