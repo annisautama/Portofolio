@@ -1,0 +1,79 @@
+{
+  "data": {
+    "overture_release": "2026-12-16.0",
+    "streets_km": 22065,
+    "street_nodes": 326372,
+    "stops": 7634,
+    "brt_stops": 536,
+    "brt_stations": 257,
+    "residents_m": 10.36,
+    "residents_snapped_pct": 99.5
+  },
+  "speed_mps": {
+    "Design value": 1.25,
+    "Older pedestrian": 0.91
+  },
+  "beyond_pct": {
+    "BRT station": {
+      "Design value": {
+        "5": 96.2,
+        "10": 84.7,
+        "15": 71.3
+      },
+      "Older pedestrian": {
+        "5": 98.1,
+        "10": 91.5,
+        "15": 82.2
+      }
+    },
+    "Any Transjakarta stop": {
+      "Design value": {
+        "5": 47.2,
+        "10": 14.7,
+        "15": 5.3
+      },
+      "Older pedestrian": {
+        "5": 63.5,
+        "10": 27.7,
+        "15": 12.1
+      }
+    }
+  },
+  "detour": {
+    "median": 1.45,
+    "p90": 2.31,
+    "looks_close_but_far_pct": 19.0
+  },
+  "by_city": [
+    {
+      "city": "Jakarta Barat",
+      "residents_m": 2.7,
+      "beyond_10min_brt_pct": 86.7,
+      "beyond_10min_any_pct": 17.2
+    },
+    {
+      "city": "Jakarta Pusat",
+      "residents_m": 0.8,
+      "beyond_10min_brt_pct": 59.8,
+      "beyond_10min_any_pct": 4.0
+    },
+    {
+      "city": "Jakarta Selatan",
+      "residents_m": 2.2,
+      "beyond_10min_brt_pct": 84.5,
+      "beyond_10min_any_pct": 10.8
+    },
+    {
+      "city": "Jakarta Timur",
+      "residents_m": 2.9,
+      "beyond_10min_brt_pct": 86.5,
+      "beyond_10min_any_pct": 13.1
+    },
+    {
+      "city": "Jakarta Utara",
+      "residents_m": 1.8,
+      "beyond_10min_brt_pct": 90.7,
+      "beyond_10min_any_pct": 23.8
+    }
+  ]
+}

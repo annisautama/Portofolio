@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How far is your walk to Transjakarta?</title>
+<style>
+  :root { --bg: #0E1116; --panel: #161B22; --line: #2A313C; --ink: #E6EDF3; --muted: #8B949E; --accent: #F4A261; --blue: #58A6FF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif; overflow: hidden; }
+  #map { position: fixed; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .panel { position: fixed; left: 16px; top: 16px; bottom: 16px; width: 360px; background: rgba(22, 27, 34, .94);
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 12px; overflow-y: auto; scrollbar-width: thin; }
+  h1 { font: 600 22px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 13px; }
+  .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
+  .seg { display: flex; background: #0D1117; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--muted); padding: 7px 6px; border-radius: 7px;
+    font: 600 12.5px/1.15 inherit; cursor: pointer; }
+  .seg button.on { background: #30363D; color: var(--ink); }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row b { width: 74px; text-align: right; }
+  select { width: 100%; background: #0D1117; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 8px; font: inherit; }
+  .card { background: #0D1117; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+  .big { font: 700 26px/1.1 inherit; }
+  .big small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .kv:first-of-type { border-top: 0; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { text-align: right; }
+  .legend { height: 8px; border-radius: 4px; margin: 6px 0 3px; }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .stats div { background: #0D1117; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  .stats b { display: block; font-size: 20px; color: var(--accent); }
+  .stats span { font-size: 11.5px; color: var(--muted); }
+  .note { font-size: 11px; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .hint { position: fixed; right: 16px; top: 16px; background: rgba(22,27,34,.9); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--muted); }
+  .loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  @media (max-width: 760px) {
+    .panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46vh; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<div class="loading" id="loading">Loading 22,000 km of Jakarta streets…</div>
+<div class="hint">Click anywhere to start walking · drag to move · scroll to zoom</div>
+<div class="panel">
+  <h1>How far is your walk to Transjakarta?</h1>
+  <p class="sub">Click any point in Jakarta. The coloured streets are the ones you can reach on foot within your time
+    budget, along real streets rather than as the crow flies.</p>
+
+  <div class="lab">Show</div>
+  <div class="seg"><button id="m-point" class="on">From a point</button><button id="m-city">Whole city</button></div>
+  <div class="lab">Walking to</div>
+  <div class="seg"><button id="l-brt" class="on">BRT station</button><button id="l-any">Any Transjakarta stop</button></div>
+
+  <div class="lab">Walker</div>
+  <div class="seg"><button id="p0" class="on">Average<br><small>1.25 m/s</small></button><button id="p1">Older / with children<br><small>0.91 m/s</small></button><button id="p2">Custom</button></div>
+  <div class="row"><span>Speed</span><input id="speed" type="range" min="0.6" max="1.8" step="0.01" value="1.25"><b id="speedv"></b></div>
+  <div class="row" id="budgetrow"><span>Time</span><input id="budget" type="range" min="1" max="30" step="1" value="10"><b id="budgetv"></b></div>
+
+  <div class="lab">Start from a BRT station</div>
+  <select id="station"><option value="">Choose a station…</option></select>
+
+  <div class="card" id="result"></div>
+  <div class="lab">Colour</div>
+  <div class="legend" id="legend"></div><div class="ends" id="ends"></div>
+
+  <div class="lab">Jakarta at a glance (average walker, 10 minutes)</div>
+  <div class="stats">
+    <div><b id="s-any"></b><span>of residents can walk to a Transjakarta stop of any kind</span></div>
+    <div><b id="s-brt"></b><span>of residents can walk to a BRT station</span></div>
+    <div><b id="s-old"></b><span>for an older walker, to a BRT station</span></div>
+    <div><b id="s-det"></b><span>median walk ÷ straight line to the nearest BRT station</span></div>
+  </div>
+
+  <p class="note">Streets: Overture Maps Foundation (incl. OpenStreetMap contributors), release 2026-12-16.0.
+    Stops: official Transjakarta GTFS feed (November 2026). Residents: High Resolution Settlement Layer (Meta and CIESIN).
+    Speeds: 1.25 m/s design value cited by Giannoulaki &amp; Christoforou (2024); 0.91 m/s for older pedestrians,
+    Fitzpatrick et al. (2006). Rail (KRL, MRT, LRT), waiting at crossings, pavements, heat and rain are not modelled.
+    Portfolio project, not affiliated with Transjakarta.</p>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = (id) => document.getElementById(id);
+const S = D.stops, M = D.metrics;
+let N, lon, lat, indptr, indices, w, X, Y;                       // network
+let distLayer = {}, stopLayer = {};                             // nearest stop per node, per layer
+const state = { mode: "point", layer: "brt", speed: 1.25, budget: 10, node: null, pt: null };
+
+// ---------- decode the network ----------
+async function decode() {
+  const bin = Uint8Array.from(atob(D.net), (c) => c.charCodeAt(0));
+  const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const head = new Uint32Array(buf, 0, 2); N = head[0]; const nnz = head[1];
+  let o = 8;
+  const u16 = (n) => { const a = new Uint16Array(buf.slice(o, o + 2 * n)); o += 2 * n; return a; };
+  const u32 = (n) => { const a = new Uint32Array(buf.slice(o, o + 4 * n)); o += 4 * n; return a; };
+  const qx = u16(N), qy = u16(N); indptr = u32(N + 1); indices = u32(nnz);
+  const wq = u16(nnz); w = new Float32Array(nnz); for (let i = 0; i < nnz; i++) w[i] = wq[i] / 4;
+  const [LON0, LAT0, Q] = D.origin;
+  lon = new Float64Array(N); lat = new Float64Array(N); X = new Float32Array(N); Y = new Float32Array(N);
+  const k = Math.cos(6.2 * Math.PI / 180);
+  for (let i = 0; i < N; i++) { lon[i] = LON0 + qx[i] / Q; lat[i] = LAT0 + qy[i] / Q; X[i] = qx[i] * k * 1.1132; Y[i] = -qy[i] * 1.1132; }
+}
+
+// ---------- shortest paths ----------
+class Heap {            // binary min-heap of (key, node)
+  constructor(n) { this.k = new Float64Array(n); this.v = new Int32Array(n); this.n = 0; }
+  push(k, v) { let i = this.n++; if (i >= this.k.length) this.grow();
+    while (i > 0) { const p = (i - 1) >> 1; if (this.k[p] <= k) break; this.k[i] = this.k[p]; this.v[i] = this.v[p]; i = p; }
+    this.k[i] = k; this.v[i] = v; }
+  pop() { const k = this.k[0], v = this.v[0], lk = this.k[--this.n], lv = this.v[this.n]; let i = 0;
+    while (true) { let c = 2 * i + 1; if (c >= this.n) break; if (c + 1 < this.n && this.k[c + 1] < this.k[c]) c++;
+      if (this.k[c] >= lk) break; this.k[i] = this.k[c]; this.v[i] = this.v[c]; i = c; }
+    this.k[i] = lk; this.v[i] = lv; return [k, v]; }
+  grow() { const k = new Float64Array(this.k.length * 2), v = new Int32Array(this.k.length * 2); k.set(this.k); v.set(this.v); this.k = k; this.v = v; }
+}
+function dijkstra(seeds, limit, label) {          // seeds: [[node, startDistance, label]]
+  const d = new Float64Array(N).fill(Infinity), lab = label ? new Int32Array(N).fill(-1) : null, h = new Heap(1 << 16);
+  for (const [s, d0, l] of seeds) if (d0 < d[s]) { d[s] = d0; if (lab) lab[s] = l; h.push(d0, s); }
+  while (h.n) {
+    const [k, u] = h.pop(); if (k > d[u]) continue; if (k > limit) break;
+    for (let e = indptr[u]; e < indptr[u + 1]; e++) { const v = indices[e], nk = k + w[e];
+      if (nk < d[v]) { d[v] = nk; if (lab) lab[v] = lab[u]; h.push(nk, v); } }
+  }
+  return [d, lab];
+}
+function nearestLayers() {
+  for (const L of ["brt", "any"]) {
+    const seeds = [];
+    S.node.forEach((n, i) => { if (L === "any" || S.brt[i]) seeds.push([n, snapDist(i), i]); });
+    [distLayer[L], stopLayer[L]] = dijkstra(seeds, Infinity, true);
+  }
+}
+function metres(lo1, la1, lo2, la2) { const k = Math.cos(6.2 * Math.PI / 180) * 111320;
+  return Math.hypot((lo1 - lo2) * k, (la1 - la2) * 110574); }
+function snapDist(i) { const n = S.node[i]; return metres(S.lon[i], S.lat[i], lon[n], lat[n]); }
+
+// ---------- map ----------
+const cv = $("map"), ctx = cv.getContext("2d");
+let view = { x: 0, y: 0, s: 1 }, paths = [], dpr = 1;
+const PAL = ["#FCFDBF", "#FDDA9C", "#FEB77E", "#FB9A6A", "#F4775E", "#E55064", "#CB3E73", "#AB337C", "#8C2981", "#6E1F80", "#51127C", "#311164"];
+function colorAt(t) { return PAL[Math.max(0, Math.min(PAL.length - 1, Math.floor(t * PAL.length)))]; }
+function resize() { dpr = window.devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; draw(); }
+function fit() {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < N; i += 7) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+  const pad = innerWidth > 760 ? 400 : 0, s = Math.min((innerWidth - pad - 40) / (x1 - x0), (innerHeight - 40) / (y1 - y0));
+  view = { s, x: pad + 20 + ((innerWidth - pad - 40) - s * (x1 - x0)) / 2 - s * x0, y: 20 + ((innerHeight - 40) - s * (y1 - y0)) / 2 - s * y0 };
+}
+function buildPaths() {                    // bucket every street segment by colour, in map units
+  const B = PAL.length + 1, p = Array.from({ length: B }, () => new Path2D());
+  let val, lim;
+  if (state.mode === "point" && state.node !== null) {
+    const limM = state.budget * 60 * state.speed;
+    val = dijkstra([[state.node, state.snap, 0]], limM * 1.02, false)[0]; lim = limM;
+  } else { val = distLayer[state.layer]; lim = 30 * 60 * state.speed; }
+  for (let u = 0; u < N; u++) for (let e = indptr[u]; e < indptr[u + 1]; e++) {
+    const v = indices[e]; if (v < u) continue;
+    const d = Math.max(val[u], val[v]);
+    const b = d <= lim ? Math.min(PAL.length - 1, Math.floor(d / lim * PAL.length)) : PAL.length;
+    p[b].moveTo(X[u], Y[u]); p[b].lineTo(X[v], Y[v]);
+  }
+  paths = p; reachedStops = [];
+  if (state.mode === "point" && state.node !== null) {
+    S.node.forEach((n, i) => { if ((state.layer === "any" || S.brt[i]) && val[n] + snapDist(i) <= lim) reachedStops.push(i); });
+  }
+  draw();
+}
+let reachedStops = [];
+function draw() {
+  if (!paths.length) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#0E1116"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y);
+  ctx.lineCap = "round";
+  const base = Math.max(0.6, Math.min(2.6, view.s * 4)) / view.s;
+  ctx.lineWidth = base * 0.8; ctx.strokeStyle = "#222A35"; ctx.stroke(paths[PAL.length]);
+  ctx.lineWidth = base * 1.25;
+  for (let b = PAL.length - 1; b >= 0; b--) { ctx.strokeStyle = PAL[b]; ctx.stroke(paths[b]); }
+  // city boundaries
+  ctx.lineWidth = 1.1 / view.s; ctx.strokeStyle = "rgba(255,255,255,.18)";
+  const [LON0, LAT0, Q] = D.origin, k = Math.cos(6.2 * Math.PI / 180) * 1.1132;
+  for (const r of D.cities) { ctx.beginPath(); r.forEach(([a, b], j) => { const x = (a - LON0) * Q * k, y = -(b - LAT0) * Q * 1.1132; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+  // stops: BRT stations always, others only when reached
+  const R = 2.6 / view.s;
+  ctx.fillStyle = "#FFFFFF";
+  S.node.forEach((n, i) => { if (S.brt[i] && (state.layer === "brt" || view.s > 0.25)) { ctx.beginPath(); ctx.arc(X[n], Y[n], R, 0, 7); ctx.fill(); } });
+  ctx.fillStyle = "#58A6FF";
+  for (const i of reachedStops) { const n = S.node[i]; ctx.beginPath(); ctx.arc(X[n], Y[n], R * 1.25, 0, 7); ctx.fill(); }
+  if (state.pt) {
+    const [x, y] = state.pt; ctx.lineWidth = 2.5 / view.s; ctx.strokeStyle = "#0E1116"; ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(x, y, 7 / view.s, 0, 7); ctx.fill(); ctx.stroke();
+  }
+}
+
+// ---------- interaction ----------
+let grid = null;
+function buildGrid() { grid = new Map(); for (let i = 0; i < N; i++) { const key = Math.floor(X[i] / 100) + "," + Math.floor(Y[i] / 100);
+  if (!grid.has(key)) grid.set(key, []); grid.get(key).push(i); } }
+function nearestNode(x, y) { let best = -1, bd = Infinity; const gx = Math.floor(x / 100), gy = Math.floor(y / 100);
+  for (let r = 0; r <= 3 && best < 0; r++) for (let a = gx - r; a <= gx + r; a++) for (let b = gy - r; b <= gy + r; b++) {
+    for (const i of grid.get(a + "," + b) || []) { const d = (X[i] - x) ** 2 + (Y[i] - y) ** 2; if (d < bd) { bd = d; best = i; } } }
+  return [best, Math.sqrt(bd)]; }       // map units are metres
+function setPoint(x, y) {
+  const [n, off] = nearestNode(x, y); if (n < 0) return;
+  if (off > 400) return;
+  state.node = n; state.snap = off; state.pt = [x, y]; state.mode = "point"; buildPaths(); ui();
+}
+let drag = null;
+cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; view.x = drag.vx + dx; view.y = drag.vy + dy; requestAnimationFrame(draw); });
+cv.addEventListener("pointerup", (e) => { if (drag && !drag.moved) setPoint((e.clientX - view.x) / view.s, (e.clientY - view.y) / view.s); drag = null; });
+cv.addEventListener("wheel", (e) => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015);
+  view.x = e.clientX - (e.clientX - view.x) * f; view.y = e.clientY - (e.clientY - view.y) * f; view.s *= f; requestAnimationFrame(draw); }, { passive: false });
+
+function fmtMin(m) { return m < 1 ? "<1 min" : Math.round(m) + " min"; }
+function ui() {
+  $("m-point").classList.toggle("on", state.mode === "point"); $("m-city").classList.toggle("on", state.mode === "city");
+  $("l-brt").classList.toggle("on", state.layer === "brt"); $("l-any").classList.toggle("on", state.layer === "any");
+  $("speedv").textContent = state.speed.toFixed(2) + " m/s"; $("budgetv").textContent = state.budget + " min";
+  $("budgetrow").style.display = state.mode === "point" ? "" : "none";
+  const lim = state.mode === "point" ? state.budget : 30;
+  $("legend").style.background = `linear-gradient(90deg, ${PAL.join(",")})`;
+  $("ends").innerHTML = `<span>0 min</span><span>${lim / 2} min</span><span>${lim} min${state.mode === "city" ? "+" : ""}</span>`;
+  const r = $("result");
+  if (state.mode === "point" && state.node !== null) {
+    const out = ["brt", "any"].map((L) => {
+      const n = state.node, d = distLayer[L][n] + state.snap, i = stopLayer[L][n];
+      const crow = i >= 0 ? metres(lon[n], lat[n], S.lon[i], S.lat[i]) : NaN;
+      return { L, d, i, crow, min: d / state.speed / 60 };
+    });
+    const b = out[0], a = out[1];
+    r.innerHTML = `<div class="big">${fmtMin(b.min)} <small>to the nearest BRT station</small></div>
+      <div class="kv"><span>BRT station</span><span>${S.name[b.i]}</span></div>
+      <div class="kv"><span>On foot / straight line</span><span>${(b.d / 1000).toFixed(2)} km / ${(b.crow / 1000).toFixed(2)} km</span></div>
+      <div class="kv"><span>Nearest stop of any kind</span><span>${S.name[a.i]} · ${fmtMin(a.min)}</span></div>
+      <div class="kv"><span>Stops reached in ${state.budget} min</span><span>${reachedCount()}</span></div>`;
+  } else if (state.mode === "city") {
+    r.innerHTML = `<div class="big">${state.layer === "brt" ? "BRT stations" : "All stops"}</div>
+      <div class="kv"><span>Each street coloured by</span><span>minutes on foot to the nearest ${state.layer === "brt" ? "BRT station" : "Transjakarta stop"}</span></div>
+      <div class="kv"><span>Click the map</span><span>to walk from a point</span></div>`;
+  } else r.innerHTML = `<div class="big">Click the map</div><div class="kv"><span>or choose a BRT station below the controls</span><span></span></div>`;
+}
+function reachedCount() { return reachedStops.length; }
+function setPersona(p) { ["p0", "p1", "p2"].forEach((id, i) => $(id).classList.toggle("on", i === p));
+  if (p === 0) state.speed = D.speeds["Design value"]; if (p === 1) state.speed = D.speeds["Older pedestrian"]; $("speed").value = state.speed; }
+$("m-point").onclick = () => { state.mode = "point"; buildPaths(); ui(); };
+$("m-city").onclick = () => { state.mode = "city"; fit(); buildPaths(); ui(); };
+$("l-brt").onclick = () => { state.layer = "brt"; buildPaths(); ui(); };
+$("l-any").onclick = () => { state.layer = "any"; buildPaths(); ui(); };
+$("p0").onclick = () => { setPersona(0); buildPaths(); ui(); };
+$("p1").onclick = () => { setPersona(1); buildPaths(); ui(); };
+$("p2").onclick = () => { setPersona(2); };
+$("speed").oninput = (e) => { state.speed = +e.target.value; setPersona(2); ui(); };
+$("speed").onchange = () => { buildPaths(); ui(); };
+$("budget").oninput = (e) => { state.budget = +e.target.value; ui(); };
+$("budget").onchange = () => { buildPaths(); ui(); };
+function focus(x, y, s) { view.s = s; const cx = innerWidth > 760 ? 400 + (innerWidth - 400) / 2 : innerWidth / 2;
+  view.x = cx - x * s; view.y = (innerWidth > 760 ? innerHeight / 2 : innerHeight * 0.27) - y * s; }
+$("station").onchange = (e) => { const i = +e.target.value; if (e.target.value === "") return; const n = S.node[i];
+  focus(X[n], Y[n], Math.max(view.s, 0.35)); setPoint(X[n], Y[n]); };
+addEventListener("resize", resize);
+
+(async () => {
+  await decode(); buildGrid(); nearestLayers(); fit();
+  const pct = (v) => Math.round(v) + " %", B = M.beyond_pct;
+  $("s-any").textContent = pct(100 - B["Any Transjakarta stop"]["Design value"]["10"]);
+  $("s-brt").textContent = pct(100 - B["BRT station"]["Design value"]["10"]);
+  $("s-old").textContent = pct(100 - B["BRT station"]["Older pedestrian"]["10"]);
+  $("s-det").textContent = M.detour.median.toFixed(2) + "×";
+  const seen = new Set(), opts = [];
+  S.name.forEach((nm, i) => { if (S.brt[i] && !seen.has(nm)) { seen.add(nm); opts.push([nm, i]); } });
+  opts.sort((a, b) => a[0].localeCompare(b[0])).forEach(([nm, i]) => $("station").add(new Option(nm, i)));
+  const q = new URLSearchParams(location.search);
+  if (q.get("speed")) { state.speed = +q.get("speed"); setPersona(2); $("speed").value = state.speed; }
+  if (q.get("min")) { state.budget = +q.get("min"); $("budget").value = state.budget; }
+  if (q.get("layer")) state.layer = q.get("layer");
+  $("loading").remove(); resize(); ui();
+  if (q.get("mode") === "city") { state.mode = "city"; buildPaths(); ui(); }
+  else if (q.get("station")) { const i = S.name.indexOf(q.get("station")); $("station").value = i; $("station").onchange({ target: $("station") }); }
+  else { const i = S.name.findIndex((nm, j) => S.brt[j] && nm === "Blok M"); const n = S.node[Math.max(0, i)];
+    focus(X[n] + 250, Y[n] - 200, 0.35); setPoint(X[n] + 250, Y[n] - 200); }
+})();
+</script>
+</body>
+</html>

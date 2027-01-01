@@ -1,0 +1,121 @@
+layer,persona,minutes,share_within
+BRT station,Design value,1,0.0014687386028472416
+BRT station,Design value,2,0.005573929283293144
+BRT station,Design value,3,0.012537713943720719
+BRT station,Design value,4,0.023564289394732763
+BRT station,Design value,5,0.03841856016003564
+BRT station,Design value,6,0.057012555240654295
+BRT station,Design value,7,0.07827444935546679
+BRT station,Design value,8,0.1018050901583839
+BRT station,Design value,9,0.1272711179713919
+BRT station,Design value,10,0.15331732502570994
+BRT station,Design value,11,0.1805113755832215
+BRT station,Design value,12,0.20705764917758618
+BRT station,Design value,13,0.23389920944396259
+BRT station,Design value,14,0.2605042914816198
+BRT station,Design value,15,0.2868939882019089
+BRT station,Design value,16,0.3129302672616351
+BRT station,Design value,17,0.338549885216597
+BRT station,Design value,18,0.36301462711424237
+BRT station,Design value,19,0.38639734350114674
+BRT station,Design value,20,0.4084160068681386
+BRT station,Design value,21,0.4295178898581923
+BRT station,Design value,22,0.4492760150505223
+BRT station,Design value,23,0.46830511803254715
+BRT station,Design value,24,0.48662396135146135
+BRT station,Design value,25,0.5043993928831226
+BRT station,Design value,26,0.5212064258239721
+BRT station,Design value,27,0.5372473526976023
+BRT station,Design value,28,0.5532748130635304
+BRT station,Design value,29,0.5685586065771375
+BRT station,Design value,30,0.5831837867806628
+BRT station,Older pedestrian,1,0.0007551676073270785
+BRT station,Older pedestrian,2,0.003007380860990505
+BRT station,Older pedestrian,3,0.00660888113103375
+BRT station,Older pedestrian,4,0.011780166786099278
+BRT station,Older pedestrian,5,0.019065671575835164
+BRT station,Older pedestrian,6,0.028691664025059516
+BRT station,Older pedestrian,7,0.04009283037779998
+BRT station,Older pedestrian,8,0.053489533552726676
+BRT station,Older pedestrian,9,0.06837621346648981
+BRT station,Older pedestrian,10,0.08471378719187472
+BRT station,Older pedestrian,11,0.10204105554366893
+BRT station,Older pedestrian,12,0.12050804258699799
+BRT station,Older pedestrian,13,0.13907017516721498
+BRT station,Older pedestrian,14,0.15848804561970076
+BRT station,Older pedestrian,15,0.17829778403613017
+BRT station,Older pedestrian,16,0.19779252084731014
+BRT station,Older pedestrian,17,0.21706954267876788
+BRT station,Older pedestrian,18,0.23663855906179765
+BRT station,Older pedestrian,19,0.25602702401767885
+BRT station,Older pedestrian,20,0.27523818939062183
+BRT station,Older pedestrian,21,0.294481409515179
+BRT station,Older pedestrian,22,0.3133194335855092
+BRT station,Older pedestrian,23,0.33210129584863346
+BRT station,Older pedestrian,24,0.3503219765251846
+BRT station,Older pedestrian,25,0.3679992968591801
+BRT station,Older pedestrian,26,0.3847337213226303
+BRT station,Older pedestrian,27,0.40094336499638616
+BRT station,Older pedestrian,28,0.4166495860960553
+BRT station,Older pedestrian,29,0.43172245509382656
+BRT station,Older pedestrian,30,0.4461506790732731
+Any Transjakarta stop,Design value,1,0.046667989408884836
+Any Transjakarta stop,Design value,2,0.1494549618905583
+Any Transjakarta stop,Design value,3,0.27949110169417835
+Any Transjakarta stop,Design value,4,0.41176184325072207
+Any Transjakarta stop,Design value,5,0.5284907757104951
+Any Transjakarta stop,Design value,6,0.6255444718548253
+Any Transjakarta stop,Design value,7,0.704046341801027
+Any Transjakarta stop,Design value,8,0.7669068285884397
+Any Transjakarta stop,Design value,9,0.8157155250457895
+Any Transjakarta stop,Design value,10,0.8526338398537224
+Any Transjakarta stop,Design value,11,0.8813673855164502
+Any Transjakarta stop,Design value,12,0.9028445824048055
+Any Transjakarta stop,Design value,13,0.9202079113442773
+Any Transjakarta stop,Design value,14,0.9347399613587373
+Any Transjakarta stop,Design value,15,0.9465557071631979
+Any Transjakarta stop,Design value,16,0.9555274548382757
+Any Transjakarta stop,Design value,17,0.9620564554321148
+Any Transjakarta stop,Design value,18,0.9672874024582953
+Any Transjakarta stop,Design value,19,0.9713667937324663
+Any Transjakarta stop,Design value,20,0.9745761078530092
+Any Transjakarta stop,Design value,21,0.977524487439496
+Any Transjakarta stop,Design value,22,0.9800051995792419
+Any Transjakarta stop,Design value,23,0.9822623673337423
+Any Transjakarta stop,Design value,24,0.9841564305936384
+Any Transjakarta stop,Design value,25,0.9856866539233464
+Any Transjakarta stop,Design value,26,0.9871643780292709
+Any Transjakarta stop,Design value,27,0.9885206648276179
+Any Transjakarta stop,Design value,28,0.989832192524487
+Any Transjakarta stop,Design value,29,0.9908698456699851
+Any Transjakarta stop,Design value,30,0.9920072989746836
+Any Transjakarta stop,Older pedestrian,1,0.02709458604759285
+Any Transjakarta stop,Older pedestrian,2,0.08803656734434806
+Any Transjakarta stop,Older pedestrian,3,0.17208409038480743
+Any Transjakarta stop,Older pedestrian,4,0.2675759867636651
+Any Transjakarta stop,Older pedestrian,5,0.36514653827677934
+Any Transjakarta stop,Older pedestrian,6,0.456806865002121
+Any Transjakarta stop,Older pedestrian,7,0.538659251915826
+Any Transjakarta stop,Older pedestrian,8,0.6097893089203527
+Any Transjakarta stop,Older pedestrian,9,0.6706146286218011
+Any Transjakarta stop,Older pedestrian,10,0.7230640794835494
+Any Transjakarta stop,Older pedestrian,11,0.7673786981311054
+Any Transjakarta stop,Older pedestrian,12,0.8039766532712233
+Any Transjakarta stop,Older pedestrian,13,0.8339430145080119
+Any Transjakarta stop,Older pedestrian,14,0.8588836099568898
+Any Transjakarta stop,Older pedestrian,15,0.8793567953495338
+Any Transjakarta stop,Older pedestrian,16,0.8956953769994251
+Any Transjakarta stop,Older pedestrian,17,0.9099536689918737
+Any Transjakarta stop,Older pedestrian,18,0.9218615786750208
+Any Transjakarta stop,Older pedestrian,19,0.9324679070223212
+Any Transjakarta stop,Older pedestrian,20,0.9415876959592663
+Any Transjakarta stop,Older pedestrian,21,0.9493712999220429
+Any Transjakarta stop,Older pedestrian,22,0.9556284752830181
+Any Transjakarta stop,Older pedestrian,23,0.9605472461685886
+Any Transjakarta stop,Older pedestrian,24,0.9646480660845299
+Any Transjakarta stop,Older pedestrian,25,0.9681166769881957
+Any Transjakarta stop,Older pedestrian,26,0.9710879653550795
+Any Transjakarta stop,Older pedestrian,27,0.9734729280838302
+Any Transjakarta stop,Older pedestrian,28,0.9757962849646079
+Any Transjakarta stop,Older pedestrian,29,0.9778188874635952
+Any Transjakarta stop,Older pedestrian,30,0.9796308136387135

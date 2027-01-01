@@ -1,0 +1,5 @@
+data/raw/
+data/processed/edges.parquet
+data/processed/nodes.parquet
+data/processed/*.npy
+__pycache__/

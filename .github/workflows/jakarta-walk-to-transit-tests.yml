@@ -1,0 +1,24 @@
+name: jakarta-walk-to-transit tests
+
+on:
+  push:
+    paths:
+      - "projects/geospatial-analysis/jakarta-walk-to-transit/**"
+      - ".github/workflows/jakarta-walk-to-transit-tests.yml"
+  pull_request:
+    paths:
+      - "projects/geospatial-analysis/jakarta-walk-to-transit/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/geospatial-analysis/jakarta-walk-to-transit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-test.txt
+      - run: pytest -q
