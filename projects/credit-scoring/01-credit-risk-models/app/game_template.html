@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would you lend? 12 real loans, one decision each</title>
+<style>
+  :root { --navy:#14213D; --ink:#1F2328; --muted:#5F6B7A; --line:#E3E7ED; --panel:#F2F4F7; --blue:#257DE0;
+          --orange:#E8651F; --green:#1E7F52; --red:#B42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink);
+         background:#E9EDF2; }
+  header { background:var(--navy); color:#fff; padding:22px 20px 18px; }
+  header .wrap { max-width:760px; margin:0 auto; }
+  header h1 { margin:0; font-family: Cambria, Georgia, serif; font-weight:600; font-size:30px; }
+  header p { margin:6px 0 0; color:#C9D3E0; font-size:15px; }
+  main { max-width:760px; margin:0 auto; padding:18px 16px 40px; }
+  .card { background:#fff; border-radius:14px; padding:22px; box-shadow:0 1px 3px rgba(20,33,61,.12); margin-bottom:14px; }
+  .score { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .score > div { background:var(--panel); border-radius:10px; padding:10px 12px; }
+  .score .k { font-size:12px; color:var(--muted); }
+  .score .v { font-size:21px; font-weight:700; margin-top:2px; font-variant-numeric: tabular-nums; }
+  .score > .you { background:#E8F1FC; }
+  .progress { display:flex; gap:4px; margin:14px 0 4px; }
+  .progress i { flex:1; height:6px; border-radius:3px; background:var(--line); }
+  .progress i.done { background:var(--blue); } .progress i.now { background:var(--orange); }
+  .loan { display:grid; grid-template-columns: 96px 1fr; gap:18px; align-items:start; }
+  .grade { width:96px; height:96px; border-radius:16px; background:var(--navy); color:#fff; display:flex;
+           flex-direction:column; align-items:center; justify-content:center; }
+  .grade b { font-size:44px; line-height:1; font-family: Cambria, Georgia, serif; }
+  .grade span { font-size:11px; color:#C9D3E0; margin-top:4px; }
+  .purpose { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .amount { font-size:34px; font-weight:700; margin:2px 0 8px; }
+  .facts { display:grid; grid-template-columns:repeat(3,auto); gap:4px 22px; font-size:15px; }
+  .facts .k { color:var(--muted); font-size:12px; }
+  .hint { margin-top:14px; background:var(--panel); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .actions { display:flex; gap:12px; margin-top:18px; }
+  button { font:inherit; font-size:17px; font-weight:650; border:0; border-radius:10px; padding:13px 22px; cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .lend { background:var(--blue); color:#fff; flex:1; } .decline { background:var(--panel); color:var(--ink); flex:1; }
+  .next { background:var(--navy); color:#fff; }
+  .reveal { border-left:0; }
+  .outcome { font-size:20px; font-weight:700; margin:0 0 10px; }
+  .good { color:var(--green); } .bad { color:var(--red); }
+  table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric: tabular-nums; }
+  td { padding:6px 0; border-bottom:1px solid var(--line); } td:last-child { text-align:right; }
+  tr.total td { font-weight:700; border-bottom:0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .bars { margin-top:10px; }
+  .bar { display:grid; grid-template-columns: 30px 1fr 70px; align-items:center; gap:10px; margin:6px 0; font-size:14px; }
+  .bar .track { position:relative; height:20px; background:var(--panel); border-radius:4px; }
+  .bar .axis { position:absolute; left:50%; top:-3px; bottom:-3px; width:1px; background:var(--muted); }
+  .bar .fill { position:absolute; top:0; bottom:0; border-radius:3px; }
+  .big { font-family: Cambria, Georgia, serif; font-size:24px; margin:0 0 8px; }
+  footer { max-width:760px; margin:0 auto; padding:0 16px 30px; font-size:12px; color:var(--muted); }
+  @media (max-width:560px) { .loan { grid-template-columns:1fr; } .facts { grid-template-columns:repeat(2,auto); }
+                             .score .v { font-size:17px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Would you lend?</h1>
+  <p>12 real loans issued in 2014. You see what the lender saw. Lend or decline, then see what really happened.</p>
+</div></header>
+<main id="app"></main>
+<footer>
+  Data: Lending Club 36-month loans issued in 2014, via OpenML dataset 43502 (CC BY-SA 4.0), every loan run to repayment
+  or charge-off. Not affiliated with Lending Club. Profit on a loan = interest and fees received − (principal owed at
+  charge-off − recovery) − 7 % a year of the average balance (4 % cost of funds, 3 % operating cost, assumed).
+  Part of a credit risk portfolio: github.com/annisautama/Portofolio
+</footer>
+<script>
+const DATA = /*DATA*/null;
+const N = 12;
+const $ = (s) => document.querySelector(s);
+const money = (v) => (Math.round(v) === 0 ? "$" : v < 0 ? "−$" : "+$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const plain = (v) => "$" + Math.round(v).toLocaleString("en-US");
+const pct = (v, d = 1) => (100 * v).toFixed(d) + " %";
+let game;
+
+function draw() {
+  // 12 loans with the book's grade mix; re-draw until the game holds at least two grade A loans and two charge-offs
+  for (let t = 0; t < 200; t++) {
+    const pick = [...DATA.loans].sort(() => Math.random() - 0.5).slice(0, N);
+    if (pick.filter((l) => l.g === "A").length >= 2 && pick.filter((l) => l.default).length >= 2) return pick;
+  }
+  return DATA.loans.slice(0, N);
+}
+
+function start() {
+  game = { loans: draw(), i: 0, you: 0, all: 0, policy: 0, lent: 0, answered: false };
+  round();
+}
+
+function scoreboard() {
+  return `<div class="score">
+    <div class="you"><div class="k">You</div><div class="v" id="s-you">${money(game.you)}</div></div>
+    <div><div class="k">Lend to everyone</div><div class="v">${money(game.all)}</div></div>
+    <div><div class="k">Decline grade A only</div><div class="v">${money(game.policy)}</div></div>
+  </div>
+  <div class="progress">${game.loans.map((_, k) => `<i class="${k < game.i ? "done" : k === game.i ? "now" : ""}"></i>`).join("")}</div>
+  <div class="muted">Loan ${Math.min(game.i + 1, N)} of ${N}. "Decline grade A only" is the cut-off chosen on 2013 loans in this portfolio.</div>`;
+}
+
+function round() {
+  const l = game.loans[game.i];
+  game.answered = false;
+  $("#app").innerHTML = `<div class="card">${scoreboard()}</div>
+  <div class="card">
+    <div class="loan">
+      <div class="grade"><b>${l.g}</b><span>grade</span></div>
+      <div>
+        <div class="purpose">${l.purpose}</div>
+        <div class="amount">${plain(l.amt)}</div>
+        <div class="facts">
+          <div><div class="k">Interest rate</div>${pct(l.rate, 2)} a year</div>
+          <div><div class="k">Term</div>36 months</div>
+          <div><div class="k">Monthly payment</div>${plain(l.inst)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="hint">What you know: of the loans in grade ${l.g} issued in 2013, <b>${pct(DATA.pd2013[l.g])}</b> were charged off.
+      Your money costs 7 % a year to fund and run.</div>
+    <div class="actions">
+      <button class="lend" id="lend">Lend <span class="muted" style="color:#d6e6fa">(L)</span></button>
+      <button class="decline" id="decline">Decline <span class="muted">(D)</span></button>
+    </div>
+  </div>
+  <div id="reveal"></div>`;
+  $("#lend").onclick = () => answer(true);
+  $("#decline").onclick = () => answer(false);
+  $("#lend").focus();
+}
+
+function answer(lend) {
+  if (game.answered) return;
+  game.answered = true;
+  const l = game.loans[game.i];
+  game.all += l.profit;
+  if (l.g !== "A") game.policy += l.profit;
+  if (lend) { game.you += l.profit; game.lent += 1; }
+  $("#s-you").textContent = money(game.you);
+  document.querySelectorAll(".actions button").forEach((b) => (b.disabled = true, b.style.opacity = 0.45));
+  const what = l.default
+    ? `<p class="outcome bad">Charged off. ${l.months > 0 ? `The last payment came in month ${l.months}.` : "Not a single payment was made."}</p>`
+    : `<p class="outcome good">Repaid in full.</p>`;
+  const mine = lend
+    ? `You lent: <b class="${l.profit >= 0 ? "good" : "bad"}">${money(l.profit)}</b>`
+    : `You declined: $0. Had you lent: <b class="${l.profit >= 0 ? "good" : "bad"}">${money(l.profit)}</b>`;
+  $("#reveal").innerHTML = `<div class="card reveal">
+    ${what}
+    <table>
+      <tr><td>Interest and fees received</td><td>${money(l.interest)}</td></tr>
+      <tr><td>Principal lost at charge-off, after recovery</td><td>${money(-l.loss)}</td></tr>
+      <tr><td>Cost of funds and operations, 7 % a year of the balance</td><td>${money(-l.cost)}</td></tr>
+      <tr class="total"><td>Profit on this loan</td><td class="${l.profit >= 0 ? "good" : "bad"}">${money(l.profit)}</td></tr>
+    </table>
+    <p style="margin:12px 0 14px">${mine}</p>
+    <button class="next" id="next">${game.i + 1 < N ? "Next loan →" : "See how you did →"} <span class="muted" style="color:#aab6c8">(Enter)</span></button>
+  </div>`;
+  $("#next").onclick = next;
+  $("#next").focus();
+}
+
+function next() {
+  game.i += 1;
+  if (game.i < N) round(); else end();
+}
+
+function end() {
+  const b = DATA.book, gs = Object.keys(b.grades);
+  const maxAbs = Math.max(...gs.map((g) => Math.abs(b.grades[g].roa)));
+  const bars = gs.map((g) => {
+    const r = b.grades[g].roa, w = 48 * Math.abs(r) / maxAbs;
+    const style = r >= 0 ? `left:50%;width:${w}%;background:var(--blue)` : `right:50%;width:${w}%;background:var(--red)`;
+    return `<div class="bar"><b>${g}</b><div class="track"><div class="axis"></div><div class="fill" style="${style}"></div></div>
+      <span class="${r >= 0 ? "" : "bad"}">${r >= 0 ? "+" : "−"}${Math.abs(100 * r).toFixed(2)} %</span></div>`;
+  }).join("");
+  const best = [["You", game.you], ["Lend to everyone", game.all], ["Decline grade A only", game.policy]].sort((x, y) => y[1] - x[1])[0][0];
+  const A = b.grades.A;
+  $("#app").innerHTML = `<div class="card">${scoreboard()}</div>
+  <div class="card">
+    <p class="big">You lent to ${game.lent} of ${N} loans: ${money(game.you)}.</p>
+    <p>${best === "You" ? "You beat both rules on these 12 loans." : `On these 12 loans, “${best}” did best.`}
+      Twelve loans are luck, though. Here is what all ${b.loans.toLocaleString("en-US")} loans issued in 2014 earned.</p>
+  </div>
+  <div class="card">
+    <p class="big">The safest loans lost money</p>
+    <p class="muted" style="margin-top:0">Return a year on the money lent, after credit losses and the 7 % cost of funds and operations, 2014 loans by grade</p>
+    <div class="bars">${bars}</div>
+    <p style="margin-top:14px">Grade A had the fewest charge-offs (${pct(A.default)}) and still lost ${Math.abs(100 * A.roa).toFixed(1)} % a year:
+      its interest rate did not cover what the money cost. Risk is not the problem; <b>price</b> is. A cut-off chosen on 2013
+      loans (decline grade A) turned the 2014 book from ${b.roa_all < 0 ? "−" : "+"}${Math.abs(100 * b.roa_all).toFixed(2)} % to +${(100 * b.roa_policy).toFixed(2)} % a year.
+      Grade E also lost a little in 2014: risk rose after the policy was set, which is why the book is stress-tested.</p>
+    <div class="actions"><button class="next" id="again">Play again with 12 new loans</button></div>
+  </div>`;
+  $("#again").onclick = start;
+  $("#again").focus();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!game) return;
+  const k = e.key.toLowerCase();
+  if (!game.answered && k === "l") answer(true);
+  if (!game.answered && k === "d") answer(false);
+});
+
+function intro() {
+  $("#app").innerHTML = `<div class="card">
+    <p class="big">You are the lender.</p>
+    <p>You fund each loan in full. For every loan you see the borrower's purpose, the amount, the interest rate and the grade,
+       with the share of that grade's loans from the year before that were never repaid.</p>
+    <p>Lend or decline. Then the loan plays out, as it really did: repaid or charged off, and what it earned after the cost of
+       your money. Two simple rules play along: <b>lend to everyone</b>, and <b>decline grade A only</b>, the cut-off this
+       portfolio chose on 2013 loans.</p>
+    <p class="muted">Keyboard: L to lend, D to decline, Enter for the next loan.</p>
+    <div class="actions"><button class="next" id="go">Start</button></div>
+  </div>`;
+  $("#go").onclick = start;
+  $("#go").focus();
+}
+intro();
+</script>
+</body>
+</html>

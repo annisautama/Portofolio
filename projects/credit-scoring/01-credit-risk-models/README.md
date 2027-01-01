@@ -220,6 +220,16 @@ and 2014 loans. Download it and open it in a browser.
 
 <img src="outputs/figures/05_app.png" />
 
+## 🎮 Would You Lend? A Game on Real Loans
+
+[`app/would_you_lend.html`](app/would_you_lend.html): you are the lender for 12 real loans issued in 2014. You see what
+the lender saw (grade, rate, amount, purpose, and how often that grade's loans went unpaid the year before), lend or
+decline, and then the loan plays out as it really did, with its profit after the cost of funds. Two rules play along:
+lend to everyone, and the cut-off this project chose on 2013 loans. The twist at the end: the safest grade lost money.
+One offline file: download it and open it in a browser. Built by `python app/build_game.py`.
+
+<p align="center"><img src="outputs/figures/06_would_you_lend.gif" width="560" /></p>
+
 ## 🧠 What This Project Demonstrates
 
 <table> <tr> <td>Risk Modeling</td> <td>PD / LGD / EAD</td> </tr> <tr> <td>Credit Analytics</td> <td>Score & Cut-off Simulation</td> </tr> <tr> <td>Portfolio Risk</td> <td>Expected Loss / WO / ANR</td> </tr> <tr> <td>Financial Analytics</td> <td>CoC / Revenue / Profitability</td> </tr> <tr> <td>Data Science</td> <td>Feature Engineering / Model Development</td> </tr> <tr> <td>Business Translation</td> <td>Risk Model → Credit Decision → Economics</td> </tr> </table>

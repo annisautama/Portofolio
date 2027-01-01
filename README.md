@@ -31,6 +31,13 @@ Every project has a briefing deck for a management audience, in one format: the 
 
 The decks are built from one template in [tools/decks](tools/decks/).
 
+## See it in motion
+
+| Would you lend? | Jakarta, minute by minute | A weekday in New York |
+|:---:|:---:|:---:|
+| <a href="projects/credit-scoring/01-credit-risk-models/#-would-you-lend-a-game-on-real-loans"><img src="projects/credit-scoring/01-credit-risk-models/outputs/figures/06_would_you_lend.gif" width="260"></a> | <a href="projects/other-applied-ml/mobility/jakarta-walk-to-transit/#minute-by-minute"><img src="projects/other-applied-ml/mobility/jakarta-walk-to-transit/outputs/figures/05_city_lights_up.gif" width="260"></a> | <a href="projects/other-applied-ml/mobility/ride-hailing-driver-positioning/"><img src="projects/other-applied-ml/mobility/ride-hailing-driver-positioning/outputs/figures/36_a_day_in_new_york.gif" width="260"></a> |
+| A game on 12 real 2014 loans: lend or decline, then see what happened. The safest grade lost money | Streets light up as the walk from a BRT or rail station gets longer: 19 % of residents within 10 minutes | Hour by hour, where ride-hailing drivers go missing: homes at dawn, airports at midnight |
+
 ## 1. Credit risk (core)
 
 Parts 1–4 live together in [projects/credit-scoring](projects/credit-scoring/) and share one data folder.

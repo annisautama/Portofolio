@@ -13,6 +13,8 @@ noted.
 
 📊 **Business briefings**, one deck per part (problem, evidence, value, plan): [01](01-credit-risk-models/reports/deck.pdf) · [02](02-portfolio-risk/reports/deck.pdf) · [03](03-ai-credit-process/reports/deck.pdf) · [04](04-ai-governance/reports/deck.pdf)
 
+🎮 **Would you lend?** A [browser game](01-credit-risk-models/app/would_you_lend.html) on 12 real loans: lend or decline, see what really happened, and find out why the safest loans lost money.
+
 ## How the parts connect
 
 - Part 01's scorecard and CCF give the numbers in part 03's credit memos.

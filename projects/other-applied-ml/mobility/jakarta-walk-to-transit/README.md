@@ -38,6 +38,13 @@
 | 📊 [Metrics](reports/metrics.json) · [tables](outputs/tables) | Every number in this README, by city and walking speed |
 | 🧪 [Code](src) · [tests](tests) | Network building, routing and summaries, with 7 tests run in CI |
 
+## Minute by minute
+
+Streets light up as the walk from the nearest BRT or rail station gets longer, with the share of residents reached.
+Made by `python scripts/animate.py`.
+
+<p align="center"><img src="outputs/figures/05_city_lights_up.gif" width="560"></p>
+
 ## What the data reveals
 
 ### 1 · Most Jakartans live near a bus stop; few live near a BRT or rail station
@@ -138,6 +145,7 @@ pip install -r requirements.txt
 python scripts/build_data.py     # raw Overture files (incl. infrastructure) and GTFS in data/raw (see data/README.md)
 python scripts/analyse.py        # metrics, tables, figures
 python app/build_app.py          # the web app
+python scripts/animate.py        # the animated map
 pytest -q                        # 7 tests, also run in CI
 ```
 
@@ -147,7 +155,7 @@ jakarta-walk-to-transit/
 ├── data/        README.md (sources) · processed/ (stops, population, city boundaries)
 ├── outputs/     figures/ · tables/
 ├── reports/     metrics.json
-├── scripts/     build_data.py · analyse.py
+├── scripts/     build_data.py · analyse.py · animate.py
 ├── src/         network.py (street network) · access.py (walking distance) · config.py (fixed choices)
 └── tests/       walkable rules, edge splitting, nearest-stop routing, published metrics
 ```

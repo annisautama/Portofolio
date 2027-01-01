@@ -90,6 +90,10 @@ free locally: residential archetypes reach **1.7-2.1** at 4-7 h (people leave ho
 evening the airports and hubs run short: around midnight **17-19 %** of Uber requests there wait more than 8 minutes
 for a driver.
 
+<p align="center"><img src="outputs/figures/36_a_day_in_new_york.gif" width="520"></p>
+<p align="center"><sub>One weekday, hour by hour: requests per drop-off in each zone (red: drivers missing). Made by
+<code>python scripts/animate_day.py</code>.</sub></p>
+
 ### 2 · Tomorrow's demand, zone by zone and hour by hour
 
 | Test period, Nov-Dec 2024 | Same hour last week | 4-week same-hour mean | **LightGBM, day-ahead** |
