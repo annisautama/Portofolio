@@ -24,7 +24,7 @@ This folder shows that discipline on two end-to-end projects with real public da
 
 | Sub-area | Project | One-line result |
 |---|---|---|
-| [**Clustering**](clustering/) | [Urban Mobility Geospatial Clustering](clustering/urban-mobility-geospatial-clustering/) | 39.7 M NYC taxi trips → **5 reproducible mobility archetypes** (bootstrap ARI 0.81), never shown a map yet 3.4× spatially coherent |
+| [**Clustering**](clustering/) | [Urban Mobility Geospatial Clustering](clustering/urban-mobility-geospatial-clustering/) | 39.7 M NYC taxi trips → **5 reproducible mobility archetypes** (bootstrap ARI 0.81); 229 M Uber / Lyft trips → day-ahead demand forecast (−34 % error) and a where-to-wait rule (**+51 %** requests per free driver) |
 | [**Dimensionality Reduction**](dimensionality_reduction/) | [SensorLens](dimensionality_reduction/sensorlens/) | 128 sensor features → **8 dimensions** with no loss on calibration day; the real bottleneck is **drift**, caught by a label-free PCA monitor |
 
 ---
@@ -228,7 +228,7 @@ summary, a model card and a slide deck.
 
 📂 **Full case study:** [`clustering/urban-mobility-geospatial-clustering`](clustering/urban-mobility-geospatial-clustering/) ·
 [Model card](clustering/urban-mobility-geospatial-clustering/reports/model_card.md) ·
-[Slides (PDF)](clustering/urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf)
+[Slides (PDF)](clustering/urban-mobility-geospatial-clustering/reports/slides.pdf)
 
 <p align="center"><img src="clustering/urban-mobility-geospatial-clustering/outputs/figures/19_archetype_map.png" width="65%"></p>
 
@@ -308,6 +308,6 @@ dimensionality reduction and drift; see the [dimensionality reduction overview](
 
 ## Where to start
 
-Start with the [Urban Mobility slides](clustering/urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf)
+Start with the [Urban Mobility slides](clustering/urban-mobility-geospatial-clustering/reports/slides.pdf)
 or the [SensorLens executive summary](dimensionality_reduction/sensorlens/reports/executive_summary.md), and see the
 [supervised learning overview](../supervised-learning/) for the other half of the portfolio.

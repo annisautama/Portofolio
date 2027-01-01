@@ -133,8 +133,8 @@ causal; say what design would.
 📂 **Full case study:** [`urban-mobility-geospatial-clustering`](urban-mobility-geospatial-clustering/) ·
 [README](urban-mobility-geospatial-clustering/README.md) ·
 [Model card](urban-mobility-geospatial-clustering/reports/model_card.md) ·
-[Slides (PDF)](urban-mobility-geospatial-clustering/reports/executive_summary_deck.pdf) /
-[PPTX](urban-mobility-geospatial-clustering/reports/executive_summary_deck.pptx)
+[Slides (PDF)](urban-mobility-geospatial-clustering/reports/slides.pdf) /
+[PPTX](urban-mobility-geospatial-clustering/reports/slides.pptx)
 
 <p align="center"><img src="urban-mobility-geospatial-clustering/outputs/figures/19_archetype_map.png" width="65%"></p>
 
