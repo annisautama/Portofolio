@@ -78,5 +78,5 @@ real data.
 
 ---
 
-*Details:* [README](../README.md) · [Model Card](model_card.md) · [Slides](executive_summary_deck.pdf) ·
+*Details:* [README](../README.md) · [Model Card](model_card.md) · [Slides](deck.pdf) ·
 [Final metrics](final_metrics.json)

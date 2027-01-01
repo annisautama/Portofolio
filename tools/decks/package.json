@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-decks",
+  "private": true,
+  "description": "One template for every project deck in this portfolio",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

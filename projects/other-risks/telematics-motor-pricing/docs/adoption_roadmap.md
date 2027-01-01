@@ -1,7 +1,7 @@
 # Adoption Roadmap: From Study to a Telematics Tariff at an Indonesian Insurer
 
 **Annisa Utama Berliana** · December 2026 ·
-[README](../README.md) · [Slides](../reports/slides.pdf) · [Model card](../reports/model_card.md)
+[README](../README.md) · [Slides](../reports/deck.pdf) · [Model card](../reports/model_card.md)
 
 This note answers the questions an insurer asks before adopting the study: **what is ready, what is missing, how long
 it takes and what each step needs from the insurer.** Durations are planning estimates for a mid-sized general

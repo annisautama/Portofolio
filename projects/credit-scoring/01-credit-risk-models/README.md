@@ -10,6 +10,8 @@
 <a href="../../../.github/workflows/credit-risk-tests.yml"><img src="https://github.com/annisautama/Portofolio/actions/workflows/credit-risk-tests.yml/badge.svg" /></a>
 </p>
 
+📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
+
 ## 🚀 Professional Impact
 
 <table>

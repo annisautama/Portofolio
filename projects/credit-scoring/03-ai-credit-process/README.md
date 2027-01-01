@@ -8,3 +8,5 @@ AI that prepares the work of the credit analyst. **The analyst still decides.**
 | [Document fraud](document-fraud/) | Flags payslips and bank statements whose key amount was edited, and shows the analyst where | Catches 72 % of retyped amounts and 83 % of font mismatches, flags 1.7 % of genuine documents; misses copy-move and splice edits |
 
 Both are validated in [part 04](../04-ai-governance/).
+
+📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)

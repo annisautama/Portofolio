@@ -263,7 +263,7 @@ summary and a slide deck.
 
 > 📂 Full project: [**classification/predictive-maintenance-classification**](../predictive-maintenance/)
 > · [Executive summary](../predictive-maintenance/reports/executive_summary.md)
-> · [Slides (PDF)](../predictive-maintenance/reports/executive_summary_deck.pdf)
+> · [Slides (PDF)](../predictive-maintenance/reports/deck.pdf)
 > · [Model card](../predictive-maintenance/reports/model_card.md)
 
 ### The business problem

@@ -41,7 +41,7 @@ The project below answers these questions on a binary failure classifier with a 
 | **Decision layer** | Cost-optimal threshold (0.06) |
 | **Headline** | 61 of 68 failures caught (89.7 % recall), PR-AUC 0.905 |
 | **Verdict** | Ready for a shadow-mode pilot |
-| **Deck** | [PDF](../predictive-maintenance/reports/executive_summary_deck.pdf) |
+| **Deck** | [PDF](../predictive-maintenance/reports/deck.pdf) |
 
 ---
 

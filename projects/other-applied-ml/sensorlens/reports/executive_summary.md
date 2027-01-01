@@ -82,5 +82,5 @@ months 1-10 (the calibration period) and judged on months 11-36, the way a deplo
 
 ---
 
-*Details:* [README](../README.md) · [Model card](model_card.md) · [Slides](executive_summary_deck.pdf) ·
+*Details:* [README](../README.md) · [Model card](model_card.md) · [Slides](deck.pdf) ·
 [Final metrics](final_metrics.json) · [Notebooks](../notebooks/)

@@ -7,6 +7,8 @@ conditions, or no.** This part validates the three tools of parts 01 and 03 agai
 ([governance/config.py](governance/config.py)) and writes the decision:
 [reports/validation_report.md](reports/validation_report.md).
 
+📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
+
 ## Decisions
 
 | Tool | Decision | Why |

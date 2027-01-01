@@ -26,7 +26,7 @@ End-to-end machine learning system for forecasting cloud infrastructure costs, d
 
 Every number comes from the executed notebooks and [`reports/final_metrics.json`](reports/final_metrics.json).
 
-📊 Executive presentation: [slides (PDF)](reports/executive_summary_deck.pdf) · [PowerPoint (.pptx)](reports/executive_summary_deck.pptx)
+📊 Executive presentation: [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
 
 📄 Business report: [Executive Summary](reports/executive_summary.md) · [Model Card](reports/model_card.md)
 
@@ -579,7 +579,7 @@ cloud-cost-forecasting/
 ├── app/streamlit_app.py          # dashboard
 ├── models/                       # forecaster.joblib, anomaly_detector.joblib
 ├── reports/
-│   ├── executive_summary.md · executive_summary_deck.pptx · executive_summary_deck.pdf
+│   ├── executive_summary.md · deck.pptx · deck.pdf
 │   ├── model_card.md · final_metrics.json · test_metrics.csv · model_comparison.csv · ...
 │   └── figures/                  # 17 figures
 └── tests/                        # 16 pytest tests (data, causality, metrics, intervals, API)

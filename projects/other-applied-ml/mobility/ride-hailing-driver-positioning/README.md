@@ -55,7 +55,7 @@ the models never saw, and states which parts transfer to Jakarta, Surabaya or Ba
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 12 slides + appendix)](reports/slides.pdf) · [PPTX](reports/slides.pptx) | Operations, product, management | The case for an operator: evidence, value, a pilot roadmap and the first step |
+| 📊 [Business briefing (PDF, 14 slides + appendix)](reports/deck.pdf) · [PPTX](reports/deck.pptx) | Operations, product, management | The case for an operator: evidence, value, a pilot roadmap and the first step |
 | 🧪 [Notebooks 01-11](#how-the-study-is-built) | Data scientists, researchers | The analysis step by step, with the reasoning behind each choice |
 | ✅ [Model card](reports/model_card.md) | Model risk, review | Inputs, validation and limits of the three models |
 | 📱 [Driver app prototype](app/driver_app.html) | Anyone | One offline page: tap where you dropped off, get "stay" or "move" (download and open in a browser) |
@@ -304,7 +304,7 @@ urban-mobility-geospatial-clustering/
 ├── data/        zones/ (polygons, adjacency) · processed/ (zone-level aggregates) · README.md (sources, rules)
 ├── models/      archetype_model.joblib
 ├── outputs/     figures/ · tables/ · maps/mobility_archetypes.html
-├── reports/     slides.pdf (.pptx) · model_card.md · final_metrics.json
+├── reports/     deck.pdf (.pptx) · model_card.md · final_metrics.json
 ├── app/         driver_app.html (phone-app prototype) · streamlit_app.py (archetype dashboard)
 ├── scripts/     make_briefing_figures.py (overview and roadmap figures)
 └── tests/       24 tests: cleaning rules, features, selection rule, saved model, ride-hail aggregation,

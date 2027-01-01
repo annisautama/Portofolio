@@ -228,7 +228,7 @@ summary, a model card and a slide deck.
 
 📂 **Full case study:** [`clustering/urban-mobility-geospatial-clustering`](../mobility/ride-hailing-driver-positioning/) ·
 [Model card](../mobility/ride-hailing-driver-positioning/reports/model_card.md) ·
-[Slides (PDF)](../mobility/ride-hailing-driver-positioning/reports/slides.pdf)
+[Slides (PDF)](../mobility/ride-hailing-driver-positioning/reports/deck.pdf)
 
 <p align="center"><img src="../mobility/ride-hailing-driver-positioning/outputs/figures/19_archetype_map.png" width="65%"></p>
 
@@ -308,6 +308,6 @@ dimensionality reduction and drift; see the [dimensionality reduction overview](
 
 ## Where to start
 
-Start with the [Urban Mobility slides](../mobility/ride-hailing-driver-positioning/reports/slides.pdf)
+Start with the [Urban Mobility slides](../mobility/ride-hailing-driver-positioning/reports/deck.pdf)
 or the [SensorLens executive summary](../sensorlens/reports/executive_summary.md), and see the
 [supervised learning overview](supervised-learning.md) for the other half of the portfolio.

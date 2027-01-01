@@ -11,6 +11,8 @@ noted.
 | **[03 · AI in the credit process](03-ai-credit-process/)** | A [credit memo assistant](03-ai-credit-process/credit-memo-assistant/) that cites the credit policy, and [document fraud detection](03-ai-credit-process/document-fraud/). The analyst still decides | LLM / NLP, image processing | 400 of 400 memos pass eight checks; every injection note flagged; retyped amounts caught, copied ones not |
 | **[04 · AI governance](04-ai-governance/)** | Validation of the credit model, the LLM and document detection, ending in a fit-for-use decision | Model validation | Three tools fit with conditions; the chat-model drafter not fit until evaluated |
 
+📊 **Business briefings**, one deck per part (problem, evidence, value, plan): [01](01-credit-risk-models/reports/deck.pdf) · [02](02-portfolio-risk/reports/deck.pdf) · [03](03-ai-credit-process/reports/deck.pdf) · [04](04-ai-governance/reports/deck.pdf)
+
 ## How the parts connect
 
 - Part 01's scorecard and CCF give the numbers in part 03's credit memos.

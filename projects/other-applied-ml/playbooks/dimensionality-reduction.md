@@ -124,7 +124,7 @@ the same downstream and drift tests.
 📂 **Full case study:** [`sensorlens`](../sensorlens/) ·
 [Executive summary](../sensorlens/reports/executive_summary.md) ·
 [Model card](../sensorlens/reports/model_card.md) ·
-[Slides (PDF)](../sensorlens/reports/executive_summary_deck.pdf) / [PPTX](../sensorlens/reports/executive_summary_deck.pptx)
+[Slides (PDF)](../sensorlens/reports/deck.pdf) / [PPTX](../sensorlens/reports/deck.pptx)
 
 ![Final comparison](../sensorlens/outputs/figures/27_final_comparison.png)
 

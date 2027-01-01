@@ -133,8 +133,8 @@ causal; say what design would.
 📂 **Full case study:** [`urban-mobility-geospatial-clustering`](../mobility/ride-hailing-driver-positioning/) ·
 [README](../mobility/ride-hailing-driver-positioning/README.md) ·
 [Model card](../mobility/ride-hailing-driver-positioning/reports/model_card.md) ·
-[Slides (PDF)](../mobility/ride-hailing-driver-positioning/reports/slides.pdf) /
-[PPTX](../mobility/ride-hailing-driver-positioning/reports/slides.pptx)
+[Slides (PDF)](../mobility/ride-hailing-driver-positioning/reports/deck.pdf) /
+[PPTX](../mobility/ride-hailing-driver-positioning/reports/deck.pptx)
 
 <p align="center"><img src="../mobility/ride-hailing-driver-positioning/outputs/figures/19_archetype_map.png" width="65%"></p>
 

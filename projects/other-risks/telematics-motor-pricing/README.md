@@ -39,7 +39,7 @@ customers**, **coaching risky drivers**, and **renewal review and deductibles**.
 
 | Deliverable | For | What it is |
 |---|---|---|
-| 📊 [Business briefing (PDF, 11 slides + appendix)](reports/slides.pdf) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
+| 📊 [Business briefing (PDF, 13 slides + appendix)](reports/deck.pdf) · [PPTX](reports/deck.pptx) | Management, product, underwriting | The case for an insurer: evidence, value under OJK bands, the first step |
 | 🧪 [Notebooks 01-12](#how-the-study-is-built) | Pricing actuaries, data scientists | The analysis step by step, with code and the reasoning behind each choice |
 | 🗺️ [Adoption roadmap](docs/adoption_roadmap.md) | The adoption decision | Phases, durations, team, decision gates |
 | ✅ [Model card](reports/model_card.md) | Model risk, audit | 13-point validation checklist with evidence |
@@ -255,7 +255,7 @@ needs OpenMP (`libomp`).
 ```text
 telematics-motor-pricing/
 ├── docs/          adoption_roadmap.md
-├── reports/       slides.pdf (.pptx) · model_card.md · rating_factor_table.csv · figures/ · metrics/ (script outputs)
+├── reports/       deck.pdf (.pptx) · model_card.md · rating_factor_table.csv · figures/ · metrics/ (script outputs)
 ├── notebooks/     01-08 the tariff · 09-11 checks on real claims · 12 overfitting and leakage
 ├── src/           the pipeline: data, sensor, models, metrics, actuarial, tariff, pricing_id, train,
 │                  benchmark, diagnostics, regional, leakage

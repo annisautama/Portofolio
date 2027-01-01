@@ -10,6 +10,8 @@
 
 <p align="center"><img src="outputs/figures/01_walk_maps.png" width="100%"></p>
 
+📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
+
 ## In one minute
 
 - **The question.** A map says the bus stop is 500 metres away. But you cannot walk through a river, a rail line, a

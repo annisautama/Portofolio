@@ -9,6 +9,8 @@ the [collection strategy](collection-strategy/) for accounts that fall behind.
 **The output is a report, not a notebook:** [reports/risk_committee_report.md](reports/risk_committee_report.md), a
 one-page paper for the risk committee written from the computed numbers, with the decisions it asks for.
 
+📊 **Business briefing:** [slides (PDF)](reports/deck.pdf) · [PowerPoint (.pptx)](reports/deck.pptx)
+
 ## Key results
 
 | Question | Answer |

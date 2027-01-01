@@ -15,7 +15,7 @@ downstream classification performance.
 > label-free PCA monitor says when they are needed.
 
 **Deliverables:** [executive summary](reports/executive_summary.md) ·
-[slide deck (PDF)](reports/executive_summary_deck.pdf) / [PPTX](reports/executive_summary_deck.pptx) ·
+[slide deck (PDF)](reports/deck.pdf) / [PPTX](reports/deck.pptx) ·
 [model card](reports/model_card.md) · [final metrics](reports/final_metrics.json) · [10 notebooks](notebooks/) ·
 [dashboard](app/streamlit_app.py)
 

@@ -23,6 +23,14 @@ Professional result of the loss-modelling framework reconstructed in [part 1](pr
 | **5. [Other risks](#5-other-risks)** | Telematics pricing | GLM, ML | Done |
 | **6. [Other applied ML](#6-other-applied-ml)** | Predictive maintenance, cloud cost, urban mobility, SensorLens | Classification, forecasting, clustering | Done |
 
+## Business briefings
+
+Every project has a briefing deck for a management audience, in one format: the problem, the evidence, the value, the plan, and what is proven against what still needs the company's own data.
+
+[Credit risk models](projects/credit-scoring/01-credit-risk-models/reports/deck.pdf) ([.pptx](projects/credit-scoring/01-credit-risk-models/reports/deck.pptx)) · [Portfolio risk](projects/credit-scoring/02-portfolio-risk/reports/deck.pdf) ([.pptx](projects/credit-scoring/02-portfolio-risk/reports/deck.pptx)) · [AI in the credit process](projects/credit-scoring/03-ai-credit-process/reports/deck.pdf) ([.pptx](projects/credit-scoring/03-ai-credit-process/reports/deck.pptx)) · [AI governance](projects/credit-scoring/04-ai-governance/reports/deck.pdf) ([.pptx](projects/credit-scoring/04-ai-governance/reports/deck.pptx)) · [Telematics pricing](projects/other-risks/telematics-motor-pricing/reports/deck.pdf) ([.pptx](projects/other-risks/telematics-motor-pricing/reports/deck.pptx)) · [Predictive maintenance](projects/other-applied-ml/predictive-maintenance/reports/deck.pdf) ([.pptx](projects/other-applied-ml/predictive-maintenance/reports/deck.pptx)) · [Cloud cost forecasting](projects/other-applied-ml/cloud-cost-forecasting/reports/deck.pdf) ([.pptx](projects/other-applied-ml/cloud-cost-forecasting/reports/deck.pptx)) · [Ride-hailing driver positioning](projects/other-applied-ml/mobility/ride-hailing-driver-positioning/reports/deck.pdf) ([.pptx](projects/other-applied-ml/mobility/ride-hailing-driver-positioning/reports/deck.pptx)) · [Jakarta walk to transit](projects/other-applied-ml/mobility/jakarta-walk-to-transit/reports/deck.pdf) ([.pptx](projects/other-applied-ml/mobility/jakarta-walk-to-transit/reports/deck.pptx)) · [SensorLens](projects/other-applied-ml/sensorlens/reports/deck.pdf) ([.pptx](projects/other-applied-ml/sensorlens/reports/deck.pptx))
+
+The decks are built from one template in [tools/decks](tools/decks/).
+
 ## 1. Credit risk (core)
 
 Parts 1–4 live together in [projects/credit-scoring](projects/credit-scoring/) and share one data folder.
