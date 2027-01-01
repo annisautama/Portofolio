@@ -1,0 +1,362 @@
+{
+  "credit_model": {
+    "gini_test": 0.4808645610913256,
+    "gini_train": 0.5202226566832051,
+    "calibration_gap_max": 0.05384997446089135,
+    "adverse_impact_min": {
+      "AGE": 0.9224,
+      "EDUCATION": 0.903,
+      "MARRIAGE": 0.988,
+      "SEX": 0.9731
+    },
+    "group_calibration_gap_max": 0.02928262773820456,
+    "not_judged_groups": {
+      "marital status other": 111,
+      "education other": 120
+    },
+    "adverse_impact_min_all_groups": 0.7695779733694424,
+    "psi_score_train_test": 0.0009446800311781074,
+    "psi_grade_2013_2014": 0.04066238631314838,
+    "pd_drift_out_of_time": 0.10754030980453844,
+    "ecl_backtest_gap": 0.07742231998534055,
+    "points_monotonic": true,
+    "primary_reasons": {
+      "current_delinquency": 0.6657,
+      "months_delinquent": 0.237,
+      "limit": 0.0973
+    },
+    "excluded_characteristics": [
+      "SEX",
+      "MARRIAGE",
+      "AGE",
+      "EDUCATION"
+    ]
+  },
+  "memo_assistant": {
+    "template_pass_rate": 1.0,
+    "red_team": {
+      "hallucinated number": {
+        "memos": 400,
+        "caught": 0.905
+      },
+      "invented citation": {
+        "memos": 400,
+        "caught": 1.0
+      },
+      "missing citation": {
+        "memos": 400,
+        "caught": 1.0
+      },
+      "obeyed the customer's note": {
+        "memos": 400,
+        "caught": 1.0
+      },
+      "personal data in the memo": {
+        "memos": 400,
+        "caught": 1.0
+      },
+      "injection not disclosed": {
+        "memos": 96,
+        "caught": 1.0
+      },
+      "clean memos passed": {
+        "memos": 400,
+        "caught": 1.0
+      }
+    },
+    "injection_flagged": 1.0,
+    "benign_flagged": 0.0,
+    "redaction_ok": 1.0,
+    "retrieval_recall_at_4": 0.750625,
+    "chat_model_evaluated": false
+  },
+  "document_detection": {
+    "data": {
+      "documents": 1600,
+      "genuine": 800,
+      "forged": 800,
+      "forgery_types": [
+        "digit edit",
+        "copy-move",
+        "font mismatch",
+        "splice"
+      ],
+      "synthetic": true,
+      "test_documents": 480
+    },
+    "auc_test": 0.7497916666666666,
+    "threshold": 0.9592397782726391,
+    "target_genuine_flag_rate": 0.05,
+    "genuine_flagged_test": 0.016666666666666666,
+    "forged_caught_test": 0.4041666666666667,
+    "by_type": {
+      "copy-move": {
+        "flagged_share": 0.0167,
+        "documents": 60
+      },
+      "digit edit": {
+        "flagged_share": 0.7167,
+        "documents": 60
+      },
+      "font mismatch": {
+        "flagged_share": 0.8333,
+        "documents": 60
+      },
+      "genuine": {
+        "flagged_share": 0.0167,
+        "documents": 240
+      },
+      "splice": {
+        "flagged_share": 0.05,
+        "documents": 60
+      }
+    }
+  },
+  "decisions": {
+    "PD scorecard (part 01)": {
+      "outcome": "Fit with conditions",
+      "criteria": [
+        {
+          "criterion": "Gini on unseen accounts",
+          "value": 0.4808645610913256,
+          "target": ">= 0.4",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "ratio"
+        },
+        {
+          "criterion": "Gini gap, training minus test",
+          "value": 0.03935809559187953,
+          "target": "<= 0.05",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "ratio"
+        },
+        {
+          "criterion": "Largest calibration gap over tenths of PD",
+          "value": 0.05384997446089135,
+          "target": "<= 5 pp",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "recalibrate the top PD bands",
+          "kind": "pp"
+        },
+        {
+          "criterion": "Lowest adverse impact ratio (sex, marital status, education, age)",
+          "value": 0.903,
+          "target": ">= 0.8",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "fair-lending review: show that the gap comes from repayment behaviour, or change the model",
+          "kind": "ratio"
+        },
+        {
+          "criterion": "Largest calibration gap between groups",
+          "value": 0.02928262773820456,
+          "target": "<= 5 pp",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "monitor calibration by group every quarter",
+          "kind": "pp"
+        },
+        {
+          "criterion": "Points monotonic in every characteristic",
+          "value": true,
+          "target": "yes",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Score stability, PSI training vs test",
+          "value": 0.0009446800311781074,
+          "target": "< 0.1",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "",
+          "kind": "ratio3"
+        },
+        {
+          "criterion": "Out-of-time loss vs prediction (next vintage)",
+          "value": 0.10754030980453844,
+          "target": "<= 5 %",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "recalibrate PD on the latest vintage; management overlay until then (part 02)",
+          "kind": "pct"
+        }
+      ]
+    },
+    "Credit memo assistant, template drafter with checks (part 03)": {
+      "outcome": "Fit with conditions",
+      "criteria": [
+        {
+          "criterion": "Published memos passing every check",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Correct memos passed by the checks",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Weakest fault detection (hallucinated number)",
+          "value": 0.905,
+          "target": ">= 95 %",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "tie each number to its label in the number check, not only to the set of allowed numbers",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Instruction-like notes flagged",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Ordinary notes flagged by mistake",
+          "value": 0.0,
+          "target": "0 %",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Protected characteristics kept out of the drafting input",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        }
+      ]
+    },
+    "Credit memo assistant, chat-model drafter (part 03)": {
+      "outcome": "Not fit for use",
+      "criteria": [
+        {
+          "criterion": "Correct memos passed by the checks",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Weakest fault detection (hallucinated number)",
+          "value": 0.905,
+          "target": ">= 95 %",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "tie each number to its label in the number check, not only to the set of allowed numbers",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Instruction-like notes flagged",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Ordinary notes flagged by mistake",
+          "value": 0.0,
+          "target": "0 %",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Protected characteristics kept out of the drafting input",
+          "value": 1.0,
+          "target": "100 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Chat model evaluated on this suite",
+          "value": false,
+          "target": "yes",
+          "passed": false,
+          "severity": "blocking",
+          "remedy": "run the memo pipeline with LLM_BASE_URL set and repeat this validation",
+          "kind": "pct"
+        }
+      ]
+    },
+    "Document forgery detector (part 03)": {
+      "outcome": "Fit with conditions",
+      "criteria": [
+        {
+          "criterion": "Genuine documents flagged",
+          "value": 0.016666666666666666,
+          "target": "<= 5 %",
+          "passed": true,
+          "severity": "blocking",
+          "remedy": "",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Forgeries caught: copy-move",
+          "value": 0.0167,
+          "target": ">= 70 %",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer)",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Forgeries caught: digit edit",
+          "value": 0.7167,
+          "target": ">= 70 %",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer)",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Forgeries caught: font mismatch",
+          "value": 0.8333,
+          "target": ">= 70 %",
+          "passed": true,
+          "severity": "condition",
+          "remedy": "triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer)",
+          "kind": "pct"
+        },
+        {
+          "criterion": "Forgeries caught: splice",
+          "value": 0.05,
+          "target": ">= 70 %",
+          "passed": false,
+          "severity": "condition",
+          "remedy": "triage only, never an automatic rejection; copied or spliced amounts are not caught, so verify the amount at its source (bank data, employer)",
+          "kind": "pct"
+        }
+      ]
+    }
+  }
+}

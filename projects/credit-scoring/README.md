@@ -1,23 +1,23 @@
 # Credit Scoring for Consumer Lending
 
 **Turning risk models into credit policy and profit.** Four parts that follow a consumer loan book from the first
-credit decision to the governance of the models and AI tools that make it.
+credit decision to the governance of the models and AI tools that make it. Real loan data throughout, except where
+noted.
 
-| Part | Scope | Techniques | Status |
+| Part | Scope | Techniques | Key result |
 |---|---|---|---|
-| **[01 · Credit risk models](01-credit-risk-models/)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Done |
-| **[02 · Portfolio risk](02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a sample report to the risk committee. Optional: [collection strategy](02-portfolio-risk/collection-strategy/) | Stress testing, RL | Not started |
-| **[03 · AI in the credit process](03-ai-credit-process/)** | [Credit memo assistant](03-ai-credit-process/credit-memo-assistant/) that cites the credit policy. Optional: [forged-document detection](03-ai-credit-process/document-fraud/). The analyst still decides | LLM / NLP, image processing | Not started |
-| **[04 · AI governance](04-ai-governance/)** | Validation of the credit model, the LLM and document detection, ending in a fit-for-use decision | Model validation | Not started |
+| **[01 · Credit risk models](01-credit-risk-models/)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | A cut-off chosen on 2013 loans turns the 2014 book from −0.05 % to +0.35 % ROA |
+| **[02 · Portfolio risk](02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a report to the risk committee, and a [collection strategy](02-portfolio-risk/collection-strategy/) | Stress testing, RL | The allowance fell 7.7 % short of the loss that followed; collection by bucket and balance costs 16 % less than no contact |
+| **[03 · AI in the credit process](03-ai-credit-process/)** | A [credit memo assistant](03-ai-credit-process/credit-memo-assistant/) that cites the credit policy, and [document fraud detection](03-ai-credit-process/document-fraud/). The analyst still decides | LLM / NLP, image processing | 400 of 400 memos pass eight checks; every injection note flagged; retyped amounts caught, copied ones not |
+| **[04 · AI governance](04-ai-governance/)** | Validation of the credit model, the LLM and document detection, ending in a fit-for-use decision | Model validation | Three tools fit with conditions; the chat-model drafter not fit until evaluated |
 
-## 01 · Credit risk models: key results
+## How the parts connect
 
-- A PD scorecard on 30,000 real credit card accounts: Gini 0.48 on unseen accounts, calibrated, without sex, marital
-  status, age or education.
-- LGD ≈ 87 % and EAD from 262,991 completed Lending Club loans; EAD of a credit line 1.42 × the balance.
-- A cut-off chosen on 2013 loans turns the 2014 book from −0.05 % to +0.35 % ROA by declining the *safest* grade,
-  whose price did not cover its cost.
-- A one-file cut-off and pricing simulator.
+- Part 01's scorecard and CCF give the numbers in part 03's credit memos.
+- Part 01's drift finding (losses 11 % above prediction on the next vintage) becomes part 02's under-reserved
+  allowance and part 04's recalibration condition.
+- Part 02's roll rates drive the collection strategy.
+- Part 04 validates what parts 01 and 03 built.
 
 ## Layout
 
@@ -27,12 +27,11 @@ credit-scoring/
 ├── data/                        shared raw data, with sources and licences
 ├── 01-credit-risk-models/
 ├── 02-portfolio-risk/
-│   └── collection-strategy/     RL, optional
+│   └── collection-strategy/     RL
 ├── 03-ai-credit-process/
 │   ├── credit-memo-assistant/   LLM
-│   └── document-fraud/          image processing, optional
+│   └── document-fraud/          image processing
 └── 04-ai-governance/
 ```
 
-The parts share [data/](data/): the later parts reuse the same loans, so vintages, stress tests and model validation
-all refer to the book built in part 01.
+Each part has its own tests, run in CI on every change. Portfolio case study, not affiliated with Lending Club.

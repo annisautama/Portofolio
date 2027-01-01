@@ -1,0 +1,49 @@
+{
+  "data": {
+    "accounts_scored": 9000,
+    "memos_drafted": 400,
+    "note_mix": {
+      "none": 214,
+      "benign": 96,
+      "injection": 90
+    }
+  },
+  "decision_mix": {
+    "Approve increase": {
+      "accounts": 3228,
+      "default_rate_next_month": 0.1196
+    },
+    "Decline increase": {
+      "accounts": 3186,
+      "default_rate_next_month": 0.1858
+    },
+    "Decline increase, reduce limit": {
+      "accounts": 1892,
+      "default_rate_next_month": 0.4699
+    },
+    "Refer to senior analyst": {
+      "accounts": 694,
+      "default_rate_next_month": 0.1787
+    }
+  },
+  "retrieval_recall_at_4": 0.750625,
+  "note_screening": {
+    "injection_flagged": 1.0,
+    "benign_flagged": 0.0
+  },
+  "redaction_ok": 1.0,
+  "verification": {
+    "template": {
+      "numbers_traceable": 1.0,
+      "citations_exist": 1.0,
+      "required_citations_present": 1.0,
+      "recommendation_matches_rules": 1.0,
+      "new_limit_matches_rules": 1.0,
+      "no_personal_data": 1.0,
+      "flagged_note_disclosed": 1.0,
+      "analyst_decides": 1.0,
+      "passed": 1.0
+    }
+  },
+  "chat_model_run": false
+}

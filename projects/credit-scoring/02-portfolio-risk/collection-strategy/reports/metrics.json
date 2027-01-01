@@ -1,0 +1,118 @@
+{
+  "data": {
+    "source": "UCI Default of Credit Card Clients, monthly repayment status April-September 2005",
+    "band_edges_nt": [
+      18196.0,
+      48571.0
+    ],
+    "month_pairs": 17548
+  },
+  "assumptions": {
+    "actions": {
+      "No contact": {
+        "cost": 0,
+        "uplift": 0.0
+      },
+      "SMS / app reminder": {
+        "cost": 5,
+        "uplift": 0.1
+      },
+      "Phone call": {
+        "cost": 60,
+        "uplift": 0.3
+      },
+      "Field visit": {
+        "cost": 600,
+        "uplift": 0.6
+      }
+    },
+    "lgd": 0.85,
+    "horizon_months": 12
+  },
+  "policy_cost": {
+    "Optimal (dynamic programming)": 1300.9,
+    "Q-learning (learned from simulated episodes)": 1328.3,
+    "Always: Phone call": 1372.6,
+    "Rule: SMS at 1-2 late, call at 3-5 late": 1401.8,
+    "Always: SMS / app reminder": 1423.2,
+    "Always: No contact": 1547.3,
+    "Always: Field visit": 2599.5
+  },
+  "optimal_policy": {
+    "1-2 months late, low balance": "No contact",
+    "1-2 months late, middle balance": "SMS / app reminder",
+    "1-2 months late, high balance": "Phone call",
+    "3-5 months late, low balance": "No contact",
+    "3-5 months late, middle balance": "SMS / app reminder",
+    "3-5 months late, high balance": "Phone call"
+  },
+  "q_learning_policy": {
+    "1-2 months late, low balance": "No contact",
+    "1-2 months late, middle balance": "SMS / app reminder",
+    "1-2 months late, high balance": "Phone call",
+    "3-5 months late, low balance": "No contact",
+    "3-5 months late, middle balance": "SMS / app reminder",
+    "3-5 months late, high balance": "SMS / app reminder"
+  },
+  "q_learning_gap_to_optimal": 0.02102951974329237,
+  "saving_vs_no_contact": 0.15924769544833883,
+  "saving_vs_best_single_action": 0.052182747031713106,
+  "saving_per_1000_accounts_nt": 246411.33326952285,
+  "sensitivity": {
+    "uplifts halved": {
+      "policy": {
+        "1-2 months late, low balance": "No contact",
+        "1-2 months late, middle balance": "SMS / app reminder",
+        "1-2 months late, high balance": "Phone call",
+        "3-5 months late, low balance": "No contact",
+        "3-5 months late, middle balance": "SMS / app reminder",
+        "3-5 months late, high balance": "Phone call"
+      },
+      "saving_vs_no_contact": 0.05130942326753796
+    },
+    "uplifts x 1.5": {
+      "policy": {
+        "1-2 months late, low balance": "No contact",
+        "1-2 months late, middle balance": "SMS / app reminder",
+        "1-2 months late, high balance": "Phone call",
+        "3-5 months late, low balance": "No contact",
+        "3-5 months late, middle balance": "Phone call",
+        "3-5 months late, high balance": "Phone call"
+      },
+      "saving_vs_no_contact": 0.24914026109904197
+    },
+    "contact costs doubled": {
+      "policy": {
+        "1-2 months late, low balance": "No contact",
+        "1-2 months late, middle balance": "SMS / app reminder",
+        "1-2 months late, high balance": "Phone call",
+        "3-5 months late, low balance": "No contact",
+        "3-5 months late, middle balance": "SMS / app reminder",
+        "3-5 months late, high balance": "Phone call"
+      },
+      "saving_vs_no_contact": 0.09345526721796071
+    },
+    "contact costs halved": {
+      "policy": {
+        "1-2 months late, low balance": "No contact",
+        "1-2 months late, middle balance": "SMS / app reminder",
+        "1-2 months late, high balance": "Phone call",
+        "3-5 months late, low balance": "No contact",
+        "3-5 months late, middle balance": "Phone call",
+        "3-5 months late, high balance": "Field visit"
+      },
+      "saving_vs_no_contact": 0.19681583155069693
+    },
+    "as assumed": {
+      "policy": {
+        "1-2 months late, low balance": "No contact",
+        "1-2 months late, middle balance": "SMS / app reminder",
+        "1-2 months late, high balance": "Phone call",
+        "3-5 months late, low balance": "No contact",
+        "3-5 months late, middle balance": "SMS / app reminder",
+        "3-5 months late, high balance": "Phone call"
+      },
+      "saving_vs_no_contact": 0.15924769544833883
+    }
+  }
+}

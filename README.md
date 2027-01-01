@@ -17,15 +17,22 @@ Professional result of the loss-modelling framework reconstructed in [part 1](pr
 | Part | Scope | Techniques | Status |
 |---|---|---|---|
 | **1. [Credit risk](projects/credit-scoring/01-credit-risk-models/) (core)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Done |
-| **2. [Portfolio risk](projects/credit-scoring/02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a sample report to the risk committee. Optional: collection strategy | Stress testing, RL | Not started |
-| **3. [AI in the credit process](projects/credit-scoring/03-ai-credit-process/)** | 3a. Credit memo assistant that cites the credit policy. 3b. Optional: forged-document detection. The analyst still decides | LLM / NLP, image processing | Not started |
-| **4. [AI governance](projects/credit-scoring/04-ai-governance/)** | Validation of the credit model (fairness, explainability, drift), the LLM (accuracy of numbers, citations, prompt injection, privacy) and document detection (genuine documents wrongly flagged, forgeries that get through), ending in a fit-for-use decision | Model validation | Not started |
+| **2. [Portfolio risk](projects/credit-scoring/02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a report to the risk committee, collection strategy | Stress testing, RL | Done |
+| **3. [AI in the credit process](projects/credit-scoring/03-ai-credit-process/)** | 3a. Credit memo assistant that cites the credit policy. 3b. Forged-document detection. The analyst still decides | LLM / NLP, image processing | Done |
+| **4. [AI governance](projects/credit-scoring/04-ai-governance/)** | Validation of the credit model (fairness, explainability, drift), the LLM (accuracy of numbers, citations, prompt injection, privacy) and document detection (genuine documents wrongly flagged, forgeries that get through), ending in a fit-for-use decision | Model validation | Done |
 | **5. [Other risks](#5-other-risks)** | Telematics pricing | GLM, ML | Done |
 | **6. [Other applied ML](#6-other-applied-ml)** | Predictive maintenance, cloud cost, urban mobility, SensorLens | Classification, forecasting, clustering | Done |
 
 ## 1. Credit risk (core)
 
 Parts 1–4 live together in [projects/credit-scoring](projects/credit-scoring/) and share one data folder.
+
+| Part | Key result |
+|---|---|
+| [1. Credit risk models](projects/credit-scoring/01-credit-risk-models/) | See below |
+| [2. Portfolio risk](projects/credit-scoring/02-portfolio-risk/) | The PSAK 109 allowance fell 7.7 % short of the loss that followed, because risk rose inside each grade; a severe stress adds 74 %. A one-page [report to the risk committee](projects/credit-scoring/02-portfolio-risk/reports/risk_committee_report.md) asks for an overlay and a recalibration. Collecting by bucket and balance, learned with reinforcement learning, costs 16 % less than no contact |
+| [3. AI in the credit process](projects/credit-scoring/03-ai-credit-process/) | A credit memo assistant whose numbers come from the scorecard and whose recommendations cite the policy: 400 of 400 memos pass eight checks, every prompt-injection note is flagged. A document detector catches most retyped amounts at 1.7 % false alarms, and misses copied ones |
+| [4. AI governance](projects/credit-scoring/04-ai-governance/) | Fairness, explainability, drift and red-team tests end in a [fit-for-use decision](projects/credit-scoring/04-ai-governance/reports/validation_report.md): three tools fit with conditions, the chat-model drafter not fit until evaluated |
 
 [**Credit Risk Loss Modeling & Profitability Optimization**](projects/credit-scoring/01-credit-risk-models/): how PD,
 LGD and EAD models become credit-policy decisions (approval cut-off, write-off, cost of credit) and, in the end,
@@ -68,10 +75,10 @@ projects/
 │   ├── data/
 │   ├── 01-credit-risk-models/              PD, LGD, EAD → credit policy → profit
 │   ├── 02-portfolio-risk/
-│   │   └── collection-strategy/            RL, optional
+│   │   └── collection-strategy/            RL
 │   ├── 03-ai-credit-process/
 │   │   ├── credit-memo-assistant/          LLM
-│   │   └── document-fraud/                 image processing, optional
+│   │   └── document-fraud/                 image processing
 │   └── 04-ai-governance/
 ├── other-risks/                            5
 │   └── telematics-motor-pricing/

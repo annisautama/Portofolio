@@ -1,4 +1,4 @@
-name: credit-risk tests
+name: credit-scoring tests
 
 on:
   push:
@@ -12,19 +12,27 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - 01-credit-risk-models
+          - 02-portfolio-risk
+          - 02-portfolio-risk/collection-strategy
+          - 03-ai-credit-process/credit-memo-assistant
+          - 03-ai-credit-process/document-fraud
+          - 04-ai-governance
     defaults:
       run:
-        working-directory: projects/credit-scoring/01-credit-risk-models
+        working-directory: projects/credit-scoring/${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: |
-            projects/credit-scoring/01-credit-risk-models/requirements.txt
-            projects/credit-scoring/01-credit-risk-models/requirements-test.txt
-      - run: pip install -r requirements.txt -r requirements-test.txt
+          cache-dependency-path: projects/credit-scoring/**/requirements*.txt
+      - run: pip install -r requirements.txt pytest ruff
       - name: PEP 8 style (ruff)
         run: ruff check . && ruff format --check .
       - run: pytest -q

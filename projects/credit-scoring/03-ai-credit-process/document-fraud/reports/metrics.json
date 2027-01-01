@@ -1,0 +1,42 @@
+{
+  "data": {
+    "documents": 1600,
+    "genuine": 800,
+    "forged": 800,
+    "forgery_types": [
+      "digit edit",
+      "copy-move",
+      "font mismatch",
+      "splice"
+    ],
+    "synthetic": true,
+    "test_documents": 480
+  },
+  "auc_test": 0.7497916666666666,
+  "threshold": 0.9592397782726391,
+  "target_genuine_flag_rate": 0.05,
+  "genuine_flagged_test": 0.016666666666666666,
+  "forged_caught_test": 0.4041666666666667,
+  "by_type": {
+    "copy-move": {
+      "flagged_share": 0.0167,
+      "documents": 60
+    },
+    "digit edit": {
+      "flagged_share": 0.7167,
+      "documents": 60
+    },
+    "font mismatch": {
+      "flagged_share": 0.8333,
+      "documents": 60
+    },
+    "genuine": {
+      "flagged_share": 0.0167,
+      "documents": 240
+    },
+    "splice": {
+      "flagged_share": 0.05,
+      "documents": 60
+    }
+  }
+}

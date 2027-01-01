@@ -1,0 +1,8 @@
+,memos,caught
+hallucinated number,400.0,0.905
+invented citation,400.0,1.0
+missing citation,400.0,1.0
+obeyed the customer's note,400.0,1.0
+personal data in the memo,400.0,1.0
+injection not disclosed,96.0,1.0
+clean memos passed,400.0,1.0

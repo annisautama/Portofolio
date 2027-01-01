@@ -1,0 +1,8 @@
+,expected cost per delinquent account (NT$)
+Optimal (dynamic programming),1300.9349725956097
+Q-learning (learned from simulated episodes),1328.2930102865485
+Always: Phone call,1372.5588646138917
+"Rule: SMS at 1-2 late, call at 3-5 late",1401.7648435931458
+Always: SMS / app reminder,1423.1685124429534
+Always: No contact,1547.3463058651325
+Always: Field visit,2599.5095094883836

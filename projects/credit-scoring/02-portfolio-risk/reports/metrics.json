@@ -1,0 +1,225 @@
+{
+  "data": {
+    "loans": 262991,
+    "history_2013": 100422,
+    "book_2014": 162569,
+    "cards": 30000,
+    "reporting_date": "2015-06-30"
+  },
+  "vintage": {
+    "cum_default_final": {
+      "2013": 0.12324988548326064,
+      "2014": 0.13722788477508013
+    },
+    "cum_default_12m": {
+      "2013": 0.037571448487383245,
+      "2014": 0.041219420676758795
+    },
+    "net_loss_by_grade": {
+      "A": 0.0215,
+      "B": 0.0474,
+      "C": 0.0815,
+      "D": 0.12,
+      "E": 0.1569,
+      "F": 0.1921,
+      "G": 0.2141
+    }
+  },
+  "roll_rates": {
+    "accounts": {
+      "Current": {
+        "Current": 0.9388,
+        "1-2 months late": 0.2529,
+        "3-5 months late": 0.1241,
+        "6+ months late": 0.0071
+      },
+      "1-2 months late": {
+        "Current": 0.0612,
+        "1-2 months late": 0.684,
+        "3-5 months late": 0.3841,
+        "6+ months late": 0.242
+      },
+      "3-5 months late": {
+        "Current": 0.0,
+        "1-2 months late": 0.0631,
+        "3-5 months late": 0.4605,
+        "6+ months late": 0.0285
+      },
+      "6+ months late": {
+        "Current": 0.0,
+        "1-2 months late": 0.0,
+        "3-5 months late": 0.0313,
+        "6+ months late": 0.7224
+      }
+    },
+    "flow": {
+      "Current -> 1-2 months late": 0.0612,
+      "1-2 months late -> 3-5 months late": 0.0631,
+      "3-5 months late -> 6+ months late": 0.0313
+    },
+    "write_off_12m": {
+      "Current": 0.0047,
+      "1-2 months late": 0.0152,
+      "3-5 months late": 0.0686,
+      "6+ months late": 1.0
+    }
+  },
+  "ecl": {
+    "book_loans": 138785,
+    "book_balance": 1289107446.7691112,
+    "stages": {
+      "1": {
+        "loans": 135931,
+        "balance": 1261478194.5891,
+        "ecl": 55000519.4006,
+        "coverage": 0.0436,
+        "share_of_balance": 0.9786
+      },
+      "2": {
+        "loans": 1554,
+        "balance": 14372432.88,
+        "ecl": 12521635.9844,
+        "coverage": 0.8712,
+        "share_of_balance": 0.0111
+      },
+      "3": {
+        "loans": 1300,
+        "balance": 13256819.3,
+        "ecl": 11544517.3949,
+        "coverage": 0.8708,
+        "share_of_balance": 0.0103
+      }
+    },
+    "parameters": {
+      "pd_delinquent": {
+        "2": 1.0,
+        "3": 1.0
+      },
+      "lgd": {
+        "A": 0.8768,
+        "B": 0.8754,
+        "C": 0.874,
+        "D": 0.8738,
+        "E": 0.8555,
+        "F": 0.8327,
+        "G": 0.8727
+      }
+    },
+    "backtest_out_of_sample": {
+      "ecl_allowance": 79066672.77986136,
+      "ecl_lifetime_all": 100000936.32998994,
+      "realised_loss_12m_stage1_plus_delinquent": 85188198.02,
+      "realised_loss_lifetime": 107069007.81000984
+    },
+    "backtest_in_sample": {
+      "ecl_allowance": 48162912.11125755,
+      "ecl_lifetime_all": 62615716.72913894,
+      "realised_loss_12m_stage1_plus_delinquent": 46986165.010000005,
+      "realised_loss_lifetime": 59171941.69
+    },
+    "scenarios": {
+      "upside": {
+        "weight": 0.2,
+        "pd_multiplier": 0.85,
+        "ecl": 67452921.96122947
+      },
+      "base": {
+        "weight": 0.6,
+        "pd_multiplier": 1.0,
+        "ecl": 79066672.77986136
+      },
+      "downside": {
+        "weight": 0.2,
+        "pd_multiplier": 1.4,
+        "ecl": 100000729.7700676
+      },
+      "weighted": 80930734.01417623
+    }
+  },
+  "stress": {
+    "Base": {
+      "ecl": 79066672.77986136,
+      "lifetime_loss": 100000936.32998994,
+      "ecl_increase": 0.0,
+      "cost_of_credit": 0.051082528259677885,
+      "roa": -0.000540962451695686
+    },
+    "PD x 1.5": {
+      "ecl": 105142758.51206419,
+      "lifetime_loss": 134811781.25226587,
+      "ecl_increase": 0.3297986979268024,
+      "cost_of_credit": 0.06886462145546071,
+      "roa": -0.018323055647478513
+    },
+    "LGD + 5 pp": {
+      "ecl": 83599461.89342451,
+      "lifetime_loss": 105732448.11511558,
+      "ecl_increase": 0.05732869430567056,
+      "cost_of_credit": 0.054010301973398143,
+      "roa": -0.003468736165415944
+    },
+    "Severe: PD x 2, LGD + 5 pp": {
+      "ecl": 137787205.47874147,
+      "lifetime_loss": 177322449.11160493,
+      "ecl_increase": 0.7426710981296849,
+      "cost_of_credit": 0.09057994205102624,
+      "roa": -0.04003837624304404
+    }
+  },
+  "economics_2014": {
+    "cost_of_credit": 0.051082528259677885,
+    "wo_anr": 0.05871740622991631,
+    "roa": -0.000540962451695686
+  },
+  "appetite": [
+    {
+      "metric": "Cost of Credit (annual)",
+      "value": 0.051082528259677885,
+      "trigger": 0.055,
+      "limit": 0.065,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "WO / ANR (annual)",
+      "value": 0.05871740622991631,
+      "trigger": 0.06,
+      "limit": 0.07,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "Stage 2 share of balance",
+      "value": 0.011149134942957328,
+      "trigger": 0.03,
+      "limit": 0.05,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "Stage 3 share of balance",
+      "value": 0.010283719431786353,
+      "trigger": 0.015,
+      "limit": 0.025,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "ECL coverage of balance",
+      "value": 0.06278044100746828,
+      "trigger": 0.05,
+      "limit": 0.04,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "Balance in grades D-G",
+      "value": 0.16257755676671293,
+      "trigger": 0.2,
+      "limit": 0.25,
+      "status": "Green: within appetite"
+    },
+    {
+      "metric": "ROA after credit loss and costs",
+      "value": -0.000540962451695686,
+      "trigger": 0.01,
+      "limit": 0.0,
+      "status": "Red: limit breached"
+    }
+  ]
+}
