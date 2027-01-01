@@ -3,18 +3,18 @@ name: sensorlens tests
 on:
   push:
     paths:
-      - "applied-ml/sensorlens/**"
+      - "projects/other-applied-ml/sensorlens/**"
       - ".github/workflows/sensorlens-tests.yml"
   pull_request:
     paths:
-      - "applied-ml/sensorlens/**"
+      - "projects/other-applied-ml/sensorlens/**"
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: applied-ml/sensorlens
+        working-directory: projects/other-applied-ml/sensorlens
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

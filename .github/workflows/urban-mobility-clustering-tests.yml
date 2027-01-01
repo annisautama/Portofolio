@@ -3,18 +3,18 @@ name: urban-mobility-clustering tests
 on:
   push:
     paths:
-      - "applied-ml/mobility/ride-hailing-driver-positioning/**"
+      - "projects/other-applied-ml/mobility/ride-hailing-driver-positioning/**"
       - ".github/workflows/urban-mobility-clustering-tests.yml"
   pull_request:
     paths:
-      - "applied-ml/mobility/ride-hailing-driver-positioning/**"
+      - "projects/other-applied-ml/mobility/ride-hailing-driver-positioning/**"
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: applied-ml/mobility/ride-hailing-driver-positioning
+        working-directory: projects/other-applied-ml/mobility/ride-hailing-driver-positioning
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

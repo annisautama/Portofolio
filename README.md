@@ -10,22 +10,24 @@ machine learning and AI.
 |:---:|:---:|
 | **11.00 % → 8.24 %** | **8.80 % → 6.10 %** |
 
-Professional result of the loss-modelling framework reconstructed in [part 1](credit-risk/loss-modeling-and-profitability/).
+Professional result of the loss-modelling framework reconstructed in [part 1](projects/credit-scoring/01-credit-risk-models/).
 
 ## Portfolio
 
 | Part | Scope | Techniques | Status |
 |---|---|---|---|
-| **1. [Credit risk](#1-credit-risk-core) (core)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Done |
-| **2. Portfolio risk** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a sample report to the risk committee. Optional: collection strategy | Stress testing, RL | Not started |
-| **3. AI in the credit process** | 3a. Credit memo assistant that cites the credit policy. 3b. Optional: forged-document detection. The analyst still decides | LLM / NLP, image processing | Not started |
-| **4. AI governance** | Validation of the credit model (fairness, explainability, drift), the LLM (accuracy of numbers, citations, prompt injection, privacy) and document detection (genuine documents wrongly flagged, forgeries that get through), ending in a fit-for-use decision | Model validation | Not started |
+| **1. [Credit risk](projects/credit-scoring/01-credit-risk-models/) (core)** | PD / LGD / EAD → cut-off → limit and pricing → profit | Statistics, ML | Done |
+| **2. [Portfolio risk](projects/credit-scoring/02-portfolio-risk/)** | Vintage, roll rate, stress testing, ECL under PSAK 109, risk appetite, a sample report to the risk committee. Optional: collection strategy | Stress testing, RL | Not started |
+| **3. [AI in the credit process](projects/credit-scoring/03-ai-credit-process/)** | 3a. Credit memo assistant that cites the credit policy. 3b. Optional: forged-document detection. The analyst still decides | LLM / NLP, image processing | Not started |
+| **4. [AI governance](projects/credit-scoring/04-ai-governance/)** | Validation of the credit model (fairness, explainability, drift), the LLM (accuracy of numbers, citations, prompt injection, privacy) and document detection (genuine documents wrongly flagged, forgeries that get through), ending in a fit-for-use decision | Model validation | Not started |
 | **5. [Other risks](#5-other-risks)** | Telematics pricing | GLM, ML | Done |
 | **6. [Other applied ML](#6-other-applied-ml)** | Predictive maintenance, cloud cost, urban mobility, SensorLens | Classification, forecasting, clustering | Done |
 
 ## 1. Credit risk (core)
 
-[**Credit Risk Loss Modeling & Profitability Optimization**](credit-risk/loss-modeling-and-profitability/): how PD,
+Parts 1–4 live together in [projects/credit-scoring](projects/credit-scoring/) and share one data folder.
+
+[**Credit Risk Loss Modeling & Profitability Optimization**](projects/credit-scoring/01-credit-risk-models/): how PD,
 LGD and EAD models become credit-policy decisions (approval cut-off, write-off, cost of credit) and, in the end,
 portfolio profit. Built on 30,000 real credit card accounts (PD scorecard, Gini 0.48 on unseen accounts; EAD of a
 credit line) and 262,991 completed Lending Club loans (LGD, pricing, cut-off, profit). A cut-off chosen on 2013 loans
@@ -34,7 +36,7 @@ Includes a one-file cut-off and pricing simulator.
 
 ## 5. Other risks
 
-[**Telematics Motor Insurance Pricing for Indonesia**](insurance-risk/telematics-motor-pricing/): driving data lifts the
+[**Telematics Motor Insurance Pricing for Indonesia**](projects/other-risks/telematics-motor-pricing/): driving data lifts the
 ranking of claim risk (Gini) from 0.27 to 0.55 with pay-per-km pricing. Inside the OJK tariff band the premium can move
 only ±3.8 % on average, so the value comes from retaining safe customers, coaching risky drivers and renewal review. Poisson
 GLM as the filed tariff, machine learning as the challenger, a 13-point model card.
@@ -43,28 +45,37 @@ GLM as the filed tariff, machine learning as the challenger, a 13-point model ca
 
 | Project | Question | Result |
 |---|---|---|
-| [Predictive maintenance](applied-ml/predictive-maintenance/) | Which machines will fail before the next shift? | 61 of 68 failures caught (PR-AUC 0.905); maintenance cost −72 % under illustrative costs |
-| [Cloud cost forecasting](applied-ml/cloud-cost-forecasting/) | What will cloud spend be next week, and when is a spike an incident? | 1-day error 3.0 % vs 6.9 % for the naive forecast; 12 of 12 cost incidents caught |
-| [Where should a ride-hailing driver wait?](applied-ml/mobility/ride-hailing-driver-positioning/) | Wait here or ride one area over? | +51 % requests for one driver; about +1.4 % for the fleet once drivers are spread out (simulation) |
-| [How far is your walk to the bus or train?](applied-ml/mobility/jakarta-walk-to-transit/) | How far do Jakartans really walk to Transjakarta, KRL, MRT and LRT? | 19 % live within 10 minutes of a BRT or rail station on foot; interactive map |
-| [SensorLens](applied-ml/sensorlens/) | How many of 128 sensor signals are needed, and for how long? | 8 dimensions are enough at calibration; drift, not dimensionality, is the bottleneck |
+| [Predictive maintenance](projects/other-applied-ml/predictive-maintenance/) | Which machines will fail before the next shift? | 61 of 68 failures caught (PR-AUC 0.905); maintenance cost −72 % under illustrative costs |
+| [Cloud cost forecasting](projects/other-applied-ml/cloud-cost-forecasting/) | What will cloud spend be next week, and when is a spike an incident? | 1-day error 3.0 % vs 6.9 % for the naive forecast; 12 of 12 cost incidents caught |
+| [Where should a ride-hailing driver wait?](projects/other-applied-ml/mobility/ride-hailing-driver-positioning/) | Wait here or ride one area over? | +51 % requests for one driver; about +1.4 % for the fleet once drivers are spread out (simulation) |
+| [How far is your walk to the bus or train?](projects/other-applied-ml/mobility/jakarta-walk-to-transit/) | How far do Jakartans really walk to Transjakarta, KRL, MRT and LRT? | 19 % live within 10 minutes of a BRT or rail station on foot; interactive map |
+| [SensorLens](projects/other-applied-ml/sensorlens/) | How many of 128 sensor signals are needed, and for how long? | 8 dimensions are enough at calibration; drift, not dimensionality, is the bottleneck |
 
 The two mobility projects fit together: the Jakarta map shows where the first kilometre to a station is missing, and
 the driver-positioning model shows where a ride-hailing driver should wait for those trips.
 
-Method notes written alongside these projects: [supervised learning](applied-ml/playbooks/supervised-learning.md) ·
-[classification](applied-ml/playbooks/classification.md) · [regression](applied-ml/playbooks/regression.md) ·
-[unsupervised learning](applied-ml/playbooks/unsupervised-learning.md) · [clustering](applied-ml/playbooks/clustering.md) ·
-[dimensionality reduction](applied-ml/playbooks/dimensionality-reduction.md)
+Method notes written alongside these projects: [supervised learning](projects/other-applied-ml/playbooks/supervised-learning.md) ·
+[classification](projects/other-applied-ml/playbooks/classification.md) · [regression](projects/other-applied-ml/playbooks/regression.md) ·
+[unsupervised learning](projects/other-applied-ml/playbooks/unsupervised-learning.md) · [clustering](projects/other-applied-ml/playbooks/clustering.md) ·
+[dimensionality reduction](projects/other-applied-ml/playbooks/dimensionality-reduction.md)
 
 ## Repository layout
 
 ```
-├── credit-risk/
-│   └── loss-modeling-and-profitability/    1. PD, LGD, EAD → credit policy → profit
-├── insurance-risk/
-│   └── telematics-motor-pricing/           5. GLM tariff with driving data
-└── applied-ml/                             6. Other applied ML
+projects/
+├── credit-scoring/                         1–4 · the core
+│   ├── README.md
+│   ├── data/
+│   ├── 01-credit-risk-models/              PD, LGD, EAD → credit policy → profit
+│   ├── 02-portfolio-risk/
+│   │   └── collection-strategy/            RL, optional
+│   ├── 03-ai-credit-process/
+│   │   ├── credit-memo-assistant/          LLM
+│   │   └── document-fraud/                 image processing, optional
+│   └── 04-ai-governance/
+├── other-risks/                            5
+│   └── telematics-motor-pricing/
+└── other-applied-ml/                       6
     ├── predictive-maintenance/
     ├── cloud-cost-forecasting/
     ├── mobility/
