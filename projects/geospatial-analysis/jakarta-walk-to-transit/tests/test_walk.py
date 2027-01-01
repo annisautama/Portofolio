@@ -69,5 +69,8 @@ def test_published_metrics_are_consistent():
             assert persona["5"] >= persona["10"] >= persona["15"]
         assert layer["Older pedestrian"]["10"] >= layer["Design value"]["10"]
     b = m["beyond_pct"]
-    assert b["Any Transjakarta stop"]["Design value"]["10"] < b["BRT station"]["Design value"]["10"]
+    assert b["Any stop or station"]["Design value"]["10"] < b["BRT or rail station"]["Design value"]["10"]
+    # adding rail stations can only shorten the walk to the nearest station
+    assert b["BRT or rail station"]["Design value"]["10"] <= b["BRT station"]["Design value"]["10"]
+    assert m["data"]["rail_stations"] > 0
     assert m["detour"]["median"] >= 1

@@ -54,6 +54,7 @@ def payload() -> dict:
         "stops": {"name": stops.stop_name.tolist(), "lon": stops.lon.round(5).tolist(),
                   "lat": stops.lat.round(5).tolist(),
                   "node": stops.node.astype(int).tolist(), "brt": stops.brt.astype(int).tolist(),
+                  "rail": stops.rail.astype(int).tolist(),
                   "kinds": stops.kinds.tolist()},
         "cities": rings, "speeds": config.SPEEDS, "metrics": m,
     }

@@ -59,63 +59,183 @@ BRT station,Older pedestrian,27,0.40094336499638616
 BRT station,Older pedestrian,28,0.4166495860960553
 BRT station,Older pedestrian,29,0.43172245509382656
 BRT station,Older pedestrian,30,0.4461506790732731
-Any Transjakarta stop,Design value,1,0.046667989408884836
-Any Transjakarta stop,Design value,2,0.1494549618905583
-Any Transjakarta stop,Design value,3,0.27949110169417835
-Any Transjakarta stop,Design value,4,0.41176184325072207
-Any Transjakarta stop,Design value,5,0.5284907757104951
-Any Transjakarta stop,Design value,6,0.6255444718548253
-Any Transjakarta stop,Design value,7,0.704046341801027
-Any Transjakarta stop,Design value,8,0.7669068285884397
-Any Transjakarta stop,Design value,9,0.8157155250457895
-Any Transjakarta stop,Design value,10,0.8526338398537224
-Any Transjakarta stop,Design value,11,0.8813673855164502
-Any Transjakarta stop,Design value,12,0.9028445824048055
-Any Transjakarta stop,Design value,13,0.9202079113442773
-Any Transjakarta stop,Design value,14,0.9347399613587373
-Any Transjakarta stop,Design value,15,0.9465557071631979
-Any Transjakarta stop,Design value,16,0.9555274548382757
-Any Transjakarta stop,Design value,17,0.9620564554321148
-Any Transjakarta stop,Design value,18,0.9672874024582953
-Any Transjakarta stop,Design value,19,0.9713667937324663
-Any Transjakarta stop,Design value,20,0.9745761078530092
-Any Transjakarta stop,Design value,21,0.977524487439496
-Any Transjakarta stop,Design value,22,0.9800051995792419
-Any Transjakarta stop,Design value,23,0.9822623673337423
-Any Transjakarta stop,Design value,24,0.9841564305936384
-Any Transjakarta stop,Design value,25,0.9856866539233464
-Any Transjakarta stop,Design value,26,0.9871643780292709
-Any Transjakarta stop,Design value,27,0.9885206648276179
-Any Transjakarta stop,Design value,28,0.989832192524487
-Any Transjakarta stop,Design value,29,0.9908698456699851
-Any Transjakarta stop,Design value,30,0.9920072989746836
-Any Transjakarta stop,Older pedestrian,1,0.02709458604759285
-Any Transjakarta stop,Older pedestrian,2,0.08803656734434806
-Any Transjakarta stop,Older pedestrian,3,0.17208409038480743
-Any Transjakarta stop,Older pedestrian,4,0.2675759867636651
-Any Transjakarta stop,Older pedestrian,5,0.36514653827677934
-Any Transjakarta stop,Older pedestrian,6,0.456806865002121
-Any Transjakarta stop,Older pedestrian,7,0.538659251915826
-Any Transjakarta stop,Older pedestrian,8,0.6097893089203527
-Any Transjakarta stop,Older pedestrian,9,0.6706146286218011
-Any Transjakarta stop,Older pedestrian,10,0.7230640794835494
-Any Transjakarta stop,Older pedestrian,11,0.7673786981311054
-Any Transjakarta stop,Older pedestrian,12,0.8039766532712233
-Any Transjakarta stop,Older pedestrian,13,0.8339430145080119
-Any Transjakarta stop,Older pedestrian,14,0.8588836099568898
-Any Transjakarta stop,Older pedestrian,15,0.8793567953495338
-Any Transjakarta stop,Older pedestrian,16,0.8956953769994251
-Any Transjakarta stop,Older pedestrian,17,0.9099536689918737
-Any Transjakarta stop,Older pedestrian,18,0.9218615786750208
-Any Transjakarta stop,Older pedestrian,19,0.9324679070223212
-Any Transjakarta stop,Older pedestrian,20,0.9415876959592663
-Any Transjakarta stop,Older pedestrian,21,0.9493712999220429
-Any Transjakarta stop,Older pedestrian,22,0.9556284752830181
-Any Transjakarta stop,Older pedestrian,23,0.9605472461685886
-Any Transjakarta stop,Older pedestrian,24,0.9646480660845299
-Any Transjakarta stop,Older pedestrian,25,0.9681166769881957
-Any Transjakarta stop,Older pedestrian,26,0.9710879653550795
-Any Transjakarta stop,Older pedestrian,27,0.9734729280838302
-Any Transjakarta stop,Older pedestrian,28,0.9757962849646079
-Any Transjakarta stop,Older pedestrian,29,0.9778188874635952
-Any Transjakarta stop,Older pedestrian,30,0.9796308136387135
+Rail station,Design value,1,0.0004152081622127435
+Rail station,Design value,2,0.0016872159306349221
+Rail station,Design value,3,0.003929595183361223
+Rail station,Design value,4,0.007449021771137598
+Rail station,Design value,5,0.012716799317203598
+Rail station,Design value,6,0.018937134975272052
+Rail station,Design value,7,0.026874013008975628
+Rail station,Design value,8,0.03628763173573779
+Rail station,Design value,9,0.04710450066014227
+Rail station,Design value,10,0.05972310066016129
+Rail station,Design value,11,0.07344276665442495
+Rail station,Design value,12,0.08847014689522426
+Rail station,Design value,13,0.10396105581685133
+Rail station,Design value,14,0.12037394552200054
+Rail station,Design value,15,0.13756016936617743
+Rail station,Design value,16,0.1547176889571702
+Rail station,Design value,17,0.1723955856899717
+Rail station,Design value,18,0.19067419784446427
+Rail station,Design value,19,0.20824709285216303
+Rail station,Design value,20,0.2257947244430052
+Rail station,Design value,21,0.24321712930152717
+Rail station,Design value,22,0.2607313359899064
+Rail station,Design value,23,0.2782184067413829
+Rail station,Design value,24,0.29591053580916704
+Rail station,Design value,25,0.31350338632017405
+Rail station,Design value,26,0.3307458263467222
+Rail station,Design value,27,0.34787263941200985
+Rail station,Design value,28,0.36484229408934366
+Rail station,Design value,29,0.3817714281392498
+Rail station,Design value,30,0.3987108025179765
+Rail station,Older pedestrian,1,0.00020886351194771002
+Rail station,Older pedestrian,2,0.0008923330394519091
+Rail station,Older pedestrian,3,0.0020084992783447886
+Rail station,Older pedestrian,4,0.003699797613892497
+Rail station,Older pedestrian,5,0.006056729427043939
+Rail station,Older pedestrian,6,0.009164831699113307
+Rail station,Older pedestrian,7,0.013247976029606923
+Rail station,Older pedestrian,8,0.017718559546765045
+Rail station,Older pedestrian,9,0.023131985814025424
+Rail station,Older pedestrian,10,0.029344393467297447
+Rail station,Older pedestrian,11,0.0363583395423861
+Rail station,Older pedestrian,12,0.04410856911936034
+Rail station,Older pedestrian,13,0.05272534955322039
+Rail station,Older pedestrian,14,0.062249384802312124
+Rail station,Older pedestrian,15,0.0722774268034222
+Rail station,Older pedestrian,16,0.08291593813532383
+Rail station,Older pedestrian,17,0.09418878118841412
+Rail station,Older pedestrian,18,0.1055321905625457
+Rail station,Older pedestrian,19,0.11750394854784463
+Rail station,Older pedestrian,20,0.12991641461627523
+Rail station,Older pedestrian,21,0.14240370855502849
+Rail station,Older pedestrian,22,0.15502841259119815
+Rail station,Older pedestrian,23,0.16791180970370578
+Rail station,Older pedestrian,24,0.18105280850637306
+Rail station,Older pedestrian,25,0.19422809107014227
+Rail station,Older pedestrian,26,0.2069882471910448
+Rail station,Older pedestrian,27,0.2197978639032403
+Rail station,Older pedestrian,28,0.23239772358827893
+Rail station,Older pedestrian,29,0.24518682074245124
+Rail station,Older pedestrian,30,0.2578056685376776
+BRT or rail station,Design value,1,0.001872807720162628
+BRT or rail station,Design value,2,0.0071511773038687165
+BRT or rail station,Design value,3,0.01595834537613694
+BRT or rail station,Design value,4,0.029627200078984228
+BRT or rail station,Design value,5,0.04815081611581962
+BRT or rail station,Design value,6,0.07068940021818082
+BRT or rail station,Design value,7,0.09655404400536804
+BRT or rail station,Design value,8,0.12489493613013003
+BRT or rail station,Design value,9,0.1554524721416004
+BRT or rail station,Design value,10,0.18717711338101417
+BRT or rail station,Design value,11,0.21948996453309133
+BRT or rail station,Design value,12,0.25047872923799586
+BRT or rail station,Design value,13,0.2811481591493148
+BRT or rail station,Design value,14,0.31120292001699745
+BRT or rail station,Design value,15,0.34031324426186316
+BRT or rail station,Design value,16,0.3681570800672871
+BRT or rail station,Design value,17,0.39563606441495935
+BRT or rail station,Design value,18,0.4219068930105462
+BRT or rail station,Design value,19,0.4466890783459442
+BRT or rail station,Design value,20,0.4708843479987118
+BRT or rail station,Design value,21,0.4937972741805615
+BRT or rail station,Design value,22,0.5158223042645733
+BRT or rail station,Design value,23,0.5367141456599983
+BRT or rail station,Design value,24,0.5565807143348072
+BRT or rail station,Design value,25,0.5759143201731883
+BRT or rail station,Design value,26,0.5941764188365173
+BRT or rail station,Design value,27,0.611788724284231
+BRT or rail station,Design value,28,0.6291506334535615
+BRT or rail station,Design value,29,0.6452500844675829
+BRT or rail station,Design value,30,0.6605051639170414
+BRT or rail station,Older pedestrian,1,0.0009608485350183216
+BRT or rail station,Older pedestrian,2,0.0038524499431428216
+BRT or rail station,Older pedestrian,3,0.008453238900928861
+BRT or rail station,Older pedestrian,4,0.015023360994984802
+BRT or rail station,Older pedestrian,5,0.024137815806634877
+BRT or rail station,Older pedestrian,6,0.03598330345383449
+BRT or rail station,Older pedestrian,7,0.05017223263158532
+BRT or rail station,Older pedestrian,8,0.06641899406558416
+BRT or rail station,Older pedestrian,9,0.08454690885075267
+BRT or rail station,Older pedestrian,10,0.10428499160830174
+BRT or rail station,Older pedestrian,11,0.12517628593513064
+BRT or rail station,Older pedestrian,12,0.1473513221400261
+BRT or rail station,Older pedestrian,13,0.16986347113894606
+BRT or rail station,Older pedestrian,14,0.1933749341143658
+BRT or rail station,Older pedestrian,15,0.2169055908960713
+BRT or rail station,Older pedestrian,16,0.23958138192763678
+BRT or rail station,Older pedestrian,17,0.2619856888728931
+BRT or rail station,Older pedestrian,18,0.28423723162592784
+BRT or rail station,Older pedestrian,19,0.3061396905701044
+BRT or rail station,Older pedestrian,20,0.32743536191162304
+BRT or rail station,Older pedestrian,21,0.3484022032765415
+BRT or rail station,Older pedestrian,22,0.3686185912152036
+BRT or rail station,Older pedestrian,23,0.3888025277031607
+BRT or rail station,Older pedestrian,24,0.4083213310751359
+BRT or rail station,Older pedestrian,25,0.42716086234429107
+BRT or rail station,Older pedestrian,26,0.44488177197671974
+BRT or rail station,Older pedestrian,27,0.46270204806299486
+BRT or rail station,Older pedestrian,28,0.47984646788159335
+BRT or rail station,Older pedestrian,29,0.4961831776643252
+BRT or rail station,Older pedestrian,30,0.5122480416831525
+Any stop or station,Design value,1,0.046973395731173206
+Any stop or station,Design value,2,0.15039283952408156
+Any stop or station,Design value,3,0.28091603998341386
+Any stop or station,Design value,4,0.41349510559510283
+Any stop or station,Design value,5,0.5306217751146526
+Any stop or station,Design value,6,0.6280908685698617
+Any stop or station,Design value,7,0.7068683818885534
+Any stop or station,Design value,8,0.7696464812020978
+Any stop or station,Design value,9,0.8181945044589479
+Any stop or station,Design value,10,0.8548808382174312
+Any stop or station,Design value,11,0.8833824274651236
+Any stop or station,Design value,12,0.90474996280636
+Any stop or station,Design value,13,0.921831745324585
+Any stop or station,Design value,14,0.9361554665311232
+Any stop or station,Design value,15,0.9476357677740621
+Any stop or station,Design value,16,0.9562630313922561
+Any stop or station,Design value,17,0.962554618239724
+Any stop or station,Design value,18,0.9677361468384567
+Any stop or station,Design value,19,0.9717955760476478
+Any stop or station,Design value,20,0.9750248522331706
+Any stop or station,Design value,21,0.9779986924937092
+Any stop or station,Design value,22,0.9805128217681479
+Any stop or station,Design value,23,0.9828055808554024
+Any stop or station,Design value,24,0.9847502818098937
+Any stop or station,Design value,25,0.986384395806032
+Any stop or station,Design value,26,0.9879176889086069
+Any stop or station,Design value,27,0.9893942203738454
+Any stop or station,Design value,28,0.9908099379895694
+Any stop or station,Design value,29,0.9918623538434005
+Any stop or station,Design value,30,0.9929218182348992
+Any stop or station,Older pedestrian,1,0.027259091473950336
+Any stop or station,Older pedestrian,2,0.08860617536100235
+Any stop or station,Older pedestrian,3,0.1731234614627536
+Any stop or station,Older pedestrian,4,0.26900819763970274
+Any stop or station,Older pedestrian,5,0.3667740544291489
+Any stop or station,Older pedestrian,6,0.4586628324568074
+Any stop or station,Older pedestrian,7,0.5408218380212195
+Any stop or station,Older pedestrian,8,0.6122637321257903
+Any stop or station,Older pedestrian,9,0.6733383061105823
+Any stop or station,Older pedestrian,10,0.7258826264296618
+Any stop or station,Older pedestrian,11,0.7701248536780988
+Any stop or station,Older pedestrian,12,0.8065149460228165
+Any stop or station,Older pedestrian,13,0.8363108572289842
+Any stop or station,Older pedestrian,14,0.8610834736459323
+Any stop or station,Older pedestrian,15,0.8813990678880577
+Any stop or station,Older pedestrian,16,0.8975838967789675
+Any stop or station,Older pedestrian,17,0.9117726442872788
+Any stop or station,Older pedestrian,18,0.9234583238922321
+Any stop or station,Older pedestrian,19,0.9339136987303382
+Any stop or station,Older pedestrian,20,0.9428059231743775
+Any stop or station,Older pedestrian,21,0.9503588832521968
+Any stop or station,Older pedestrian,22,0.956359667054598
+Any stop or station,Older pedestrian,23,0.9610794524675164
+Any stop or station,Older pedestrian,24,0.9651444074017841
+Any stop or station,Older pedestrian,25,0.9685686039526136
+Any stop or station,Older pedestrian,26,0.9715135650860045
+Any stop or station,Older pedestrian,27,0.9739009856663247
+Any stop or station,Older pedestrian,28,0.9762625335581798
+Any stop or station,Older pedestrian,29,0.9783058228548343
+Any stop or station,Older pedestrian,30,0.9801336619512349

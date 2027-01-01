@@ -79,7 +79,24 @@ def stops() -> pd.DataFrame:
     out = s[["stop_id", "stop_name", "stop_lat", "stop_lon"]].merge(agg)
     out["lat"], out["lon"] = out.stop_lat.astype(float), out.stop_lon.astype(float)
     x0, y0, x1, y1 = config.BBOX
-    return out[out.lon.between(x0, x1) & out.lat.between(y0, y1)].drop(columns=["stop_lat", "stop_lon"])
+    out = out[out.lon.between(x0, x1) & out.lat.between(y0, y1)].drop(columns=["stop_lat", "stop_lon"])
+    out["rail"] = False
+    return pd.concat([out, rail_stations()], ignore_index=True)
+
+
+def rail_stations() -> pd.DataFrame:
+    """KRL, MRT and LRT stations from the Overture base theme (OpenStreetMap railway stations)."""
+    cols = ["subtype", "class", "names", "source_tags", "geometry"]
+    t = pq.read_table(RAW / "infrastructure.parquet", columns=cols).to_pandas()
+    t = t[(t.subtype == "transit") & t["class"].isin(["railway_station", "subway_station"])].copy()
+    t["stop_name"] = t["names"].apply(lambda n: n["primary"] if n is not None else None)
+    t["network"] = t.source_tags.apply(lambda d: dict(d).get("network") if d is not None else None)
+    keep = t.network.isin(config.RAIL_NETWORKS) | t.stop_name.isin(config.RAIL_EXTRA_KRL)
+    t = t[keep].copy()
+    c = shapely.centroid(shapely.from_wkb(t.geometry))
+    return pd.DataFrame({"stop_id": "rail-" + t.network.fillna("KAI") + "-" + t.stop_name, "stop_name": t.stop_name,
+                         "brt": False, "kinds": t.network.replace({"KAI": "KAI Commuter"}), "routes": 0,
+                         "lat": shapely.get_y(c), "lon": shapely.get_x(c), "rail": True})
 
 
 def population(cities: gpd.GeoDataFrame) -> pd.DataFrame:

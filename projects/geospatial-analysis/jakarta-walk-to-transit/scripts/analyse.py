@@ -21,7 +21,8 @@ from src import access as ac  # noqa: E402
 from src import config  # noqa: E402
 from src import network as nw  # noqa: E402
 
-BLUE, ORANGE, GREY, INK = "#257de0", "#f47230", "#b5b5b5", "#1F2328"
+BLUE, ORANGE, GREY, INK = "#257de0", "#f47230", "#9a9a9a", "#1F2328"
+BRT, RAIL, RAPID, ANY = "BRT station", "Rail station", "BRT or rail station", "Any stop or station"
 plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 11, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.dpi": 150, "savefig.bbox": "tight"})
 
@@ -42,14 +43,15 @@ def main() -> None:
     g = nw.graph(edges, pd.Index(nodes.id))
     nxy = ac.project(nodes.lon, nodes.lat)
     pxy = ac.project(pop.lon, pop.lat)
-    layers = {"BRT station": stops[stops.brt], "Any Transjakarta stop": stops}
+    tj = stops[~stops.rail]
+    layers = {BRT: stops[stops.brt], RAIL: stops[stops.rail], RAPID: stops[stops.brt | stops.rail], ANY: stops}
     node_d, node_s, home_d, crow_d = {}, {}, {}, {}
     for k, s in layers.items():
         sxy = ac.project(s.lon, s.lat)
         node_d[k], node_s[k] = ac.nearest_stop(g, nxy, sxy)
         home_d[k] = ac.home_walk(pop, nxy, node_d[k])
         crow_d[k] = cKDTree(sxy).query(pxy)[0]
-    ok = np.isfinite(home_d["BRT station"])
+    ok = np.isfinite(home_d[RAPID])
     w = pop["pop"].to_numpy(float)
 
     # share of residents beyond each budget, by layer and walking speed
@@ -62,16 +64,16 @@ def main() -> None:
     curve = pd.DataFrame(rows)
     curve.to_csv(config.TABLES / "share_within_minutes.csv", index=False)
 
-    by_city = pd.DataFrame({
-        "city": pop.city, "pop": w, "brt": home_d["BRT station"], "any": home_d["Any Transjakarta stop"]})
+    tags = {BRT: "brt", RAIL: "rail", RAPID: "rapid", ANY: "any"}
+    by_city = pd.DataFrame({"city": pop.city, "pop": w, **{tags[k]: home_d[k] for k in layers}})
     city = by_city.groupby("city").apply(lambda d: pd.Series({
         "residents_m": d["pop"].sum() / 1e6,
-        "beyond_10min_brt_pct": 100 * ac.share_beyond(d, d.brt, 10),
-        "beyond_10min_any_pct": 100 * ac.share_beyond(d, d["any"], 10)}), include_groups=False).round(1)
+        **{f"beyond_10min_{t}_pct": 100 * ac.share_beyond(d, d[t], 10) for t in tags.values()}}),
+        include_groups=False).round(1)
     city.to_csv(config.TABLES / "by_city.csv")
 
-    # detour: walking distance vs straight line to the nearest BRT station
-    crow, walk = crow_d["BRT station"][ok], home_d["BRT station"][ok]
+    # detour: walking distance vs straight line to the nearest BRT or rail station
+    crow, walk = crow_d[RAPID][ok], home_d[RAPID][ok]
     detour = walk / np.maximum(crow, 1)
     far = crow > 200
     looks_close = (ac.minutes(crow) <= 10) & (ac.minutes(walk) > 10)
@@ -80,8 +82,9 @@ def main() -> None:
     med = float(detour[far][order][np.searchsorted(np.cumsum(wf[order]), wf.sum() / 2)])     # resident-weighted
     m = {
         "data": {"overture_release": config.OVERTURE_RELEASE, "streets_km": round(edges.length_m.sum() / 1e3),
-                 "street_nodes": len(nodes), "stops": len(stops), "brt_stops": int(stops.brt.sum()),
-                 "brt_stations": int(stops[stops.brt].stop_name.nunique()),
+                 "street_nodes": len(nodes), "stops": len(tj), "brt_stops": int(stops.brt.sum()),
+                 "brt_stations": int(stops[stops.brt].stop_name.nunique()), "rail_stations": int(stops.rail.sum()),
+                 "rail_by_network": stops[stops.rail].kinds.value_counts().to_dict(),
                  "residents_m": round(w.sum() / 1e6, 2),
                  "residents_snapped_pct": round(100 * w[ok].sum() / w.sum(), 1)},
         "speed_mps": config.SPEEDS,
@@ -94,7 +97,7 @@ def main() -> None:
         "by_city": city.reset_index().to_dict(orient="records"),
     }
     (config.REPORTS / "metrics.json").write_text(json.dumps(m, indent=2))
-    for k, tag in [("BRT station", "brt"), ("Any Transjakarta stop", "any")]:
+    for k, tag in [(RAPID, "rapid"), (ANY, "any")]:
         np.save(config.PROCESSED / f"node_walk_{tag}.npy", node_d[k].astype(np.float32))
         np.save(config.PROCESSED / f"node_stop_{tag}.npy", node_s[k].astype(np.int32))
 
@@ -105,16 +108,16 @@ def main() -> None:
                      np.c_[nodes.lon.to_numpy()[v], nodes.lat.to_numpy()[v]]], axis=1)
     fig, axes = plt.subplots(1, 2, figsize=(15, 8.2), facecolor="#0E1116")
     cmap = plt.get_cmap("magma_r")
-    titles = ["Walk to the nearest BRT station", "Walk to the nearest Transjakarta stop of any kind"]
-    for ax, k, title in zip(axes, layers, titles):
+    titles = ["Walk to the nearest BRT or rail station", "Walk to the nearest stop or station of any kind"]
+    for ax, k, title in zip(axes, [RAPID, ANY], titles):
         mins = ac.minutes(np.minimum(node_d[k][u], node_d[k][v]))
         order = np.argsort(-mins)
         lc = LineCollection(segs[order], colors=cmap(np.clip(mins[order], 0, 30) / 30), linewidths=0.35)
         ax.add_collection(lc)
         cities.boundary.plot(ax=ax, color="#ffffff", lw=0.5, alpha=0.35)
-        s = layers[k]
-        if k == "BRT station":
-            ax.scatter(s.lon, s.lat, s=2.5, color="#ffffff", zorder=3)
+        if k == RAPID:
+            ax.scatter(stops[stops.brt].lon, stops[stops.brt].lat, s=2.5, color="#ffffff", zorder=3)
+            ax.scatter(stops[stops.rail].lon, stops[stops.rail].lat, s=9, color="#58A6FF", zorder=4)
         ax.set_xlim(106.685, 106.975)
         ax.set_ylim(-6.375, -6.09)
         ax.set_aspect(1 / np.cos(np.radians(6.2)))
@@ -126,13 +129,13 @@ def main() -> None:
     cb.set_label("minutes on foot at 1.25 m/s (30+ = 30)", color="#ffffff")
     cb.ax.tick_params(colors="#ffffff")
     fig.text(0.125, 0.03, "Streets: Overture Maps Foundation (OpenStreetMap and others). "
-             "Stops: official Transjakarta GTFS, November 2026. Rail (KRL, MRT, LRT) not included.",
+             "Stops: official Transjakarta GTFS, November 2026. Stations: KRL, MRT and LRT (blue) from OpenStreetMap.",
              color="#9aa4b2", fontsize=9)
     plt.savefig(config.FIGURES / "01_walk_maps.png", facecolor=fig.get_facecolor())
     plt.close()
 
-    fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    for k, col in zip(layers, [ORANGE, BLUE]):
+    fig, ax = plt.subplots(figsize=(11, 4.6))
+    for k, col in zip([BRT, RAPID, ANY], [GREY, ORANGE, BLUE]):
         for p, ls in zip(config.SPEEDS, ["-", "--"]):
             c = curve[(curve.layer == k) & (curve.persona == p)]
             ax.plot(c.minutes, 100 * c.share_within, color=col, ls=ls, lw=2.2,
@@ -141,8 +144,9 @@ def main() -> None:
     ax.set_xlabel("minutes on foot")
     ax.set_ylabel("residents who can reach it (%)")
     ax.set_ylim(0, 100)
-    ax.set_title("Most Jakartans live near a bus stop; few live near a BRT station", loc="left", fontweight="bold")
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.set_title("Most Jakartans live near a bus stop; few live near a BRT or rail station", loc="left",
+                 fontweight="bold")
+    ax.legend(frameon=False, fontsize=9, loc="center left", bbox_to_anchor=(1.01, 0.5))
     plt.savefig(config.FIGURES / "02_share_within.png")
     plt.close()
 
@@ -150,7 +154,7 @@ def main() -> None:
     ax.hist(np.clip(detour[far], 1, 4), bins=60, weights=w[ok][far] / 1e3, color=BLUE, edgecolor="white", linewidth=0.3)
     ax.axvline(med, color=ORANGE, lw=2)
     ax.text(med + 0.04, ax.get_ylim()[1] * 0.9, f"median {med:.2f}×", color=ORANGE)
-    ax.set_xlabel("walking distance ÷ straight-line distance to the nearest BRT station (4+ = 4)")
+    ax.set_xlabel("walking distance ÷ straight-line distance to the nearest BRT or rail station (4+ = 4)")
     ax.set_ylabel("residents (thousands)")
     ax.set_title("The walk is usually half as long again as the map suggests", loc="left", fontweight="bold")
     plt.savefig(config.FIGURES / "03_detour.png")

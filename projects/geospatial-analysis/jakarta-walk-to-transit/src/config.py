@@ -18,3 +18,9 @@ SPEEDS = {
 SPEED = SPEEDS["Design value"]
 BUDGETS_MIN = (5, 10, 15)
 SNAP_MAX_M = 250      # a home or stop farther than this from any walkable street is not snapped
+
+# Urban rail stations kept from OpenStreetMap (via Overture). Stations tagged with the intercity network "KAI" are kept
+# only where KRL commuter trains also stop; Gambir (intercity only), Jakarta Gudang (freight) and the Whoosh high-speed
+# station are left out.
+RAIL_NETWORKS = {"KAI Commuter", "MRT Jakarta", "LRT Jakarta", "LRT Jabodebek"}
+RAIL_EXTRA_KRL = {"Jakarta Kota", "Jatinegara", "Pasar Senen"}

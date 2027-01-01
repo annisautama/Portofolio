@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How far is your walk to Transjakarta?</title>
+<title>How far is your walk to the bus or train? · Jakarta</title>
 <style>
   :root { --bg: #0E1116; --panel: #161B22; --line: #2A313C; --ink: #E6EDF3; --muted: #8B949E; --accent: #F4A261; --blue: #58A6FF; }
   * { box-sizing: border-box; }
@@ -52,21 +52,21 @@
 <div class="loading" id="loading">Loading 22,000 km of Jakarta streets…</div>
 <div class="hint">Click anywhere to start walking · drag to move · scroll to zoom</div>
 <div class="panel">
-  <h1>How far is your walk to Transjakarta?</h1>
+  <h1>How far is your walk to the bus or train?</h1>
   <p class="sub">Click any point in Jakarta. The coloured streets are the ones you can reach on foot within your time
     budget, along real streets rather than as the crow flies.</p>
 
   <div class="lab">Show</div>
   <div class="seg"><button id="m-point" class="on">From a point</button><button id="m-city">Whole city</button></div>
   <div class="lab">Walking to</div>
-  <div class="seg"><button id="l-brt" class="on">BRT station</button><button id="l-any">Any Transjakarta stop</button></div>
+  <div class="seg"><button id="l-rapid" class="on">BRT or rail station</button><button id="l-rail">Rail only</button><button id="l-any">Any stop</button></div>
 
   <div class="lab">Walker</div>
   <div class="seg"><button id="p0" class="on">Average<br><small>1.25 m/s</small></button><button id="p1">Older / with children<br><small>0.91 m/s</small></button><button id="p2">Custom</button></div>
   <div class="row"><span>Speed</span><input id="speed" type="range" min="0.6" max="1.8" step="0.01" value="1.25"><b id="speedv"></b></div>
   <div class="row" id="budgetrow"><span>Time</span><input id="budget" type="range" min="1" max="30" step="1" value="10"><b id="budgetv"></b></div>
 
-  <div class="lab">Start from a BRT station</div>
+  <div class="lab">Start from a station</div>
   <select id="station"><option value="">Choose a station…</option></select>
 
   <div class="card" id="result"></div>
@@ -75,17 +75,18 @@
 
   <div class="lab">Jakarta at a glance (average walker, 10 minutes)</div>
   <div class="stats">
-    <div><b id="s-any"></b><span>of residents can walk to a Transjakarta stop of any kind</span></div>
-    <div><b id="s-brt"></b><span>of residents can walk to a BRT station</span></div>
-    <div><b id="s-old"></b><span>for an older walker, to a BRT station</span></div>
-    <div><b id="s-det"></b><span>median walk ÷ straight line to the nearest BRT station</span></div>
+    <div><b id="s-any"></b><span>of residents can walk to a bus stop or station of any kind</span></div>
+    <div><b id="s-brt"></b><span>of residents can walk to a BRT or rail station</span></div>
+    <div><b id="s-old"></b><span>can walk to a rail station (KRL, MRT, LRT)</span></div>
+    <div><b id="s-det"></b><span>median walk ÷ straight line to the nearest BRT or rail station</span></div>
   </div>
 
   <p class="note">Streets: Overture Maps Foundation (incl. OpenStreetMap contributors), release 2026-12-16.0.
-    Stops: official Transjakarta GTFS feed (November 2026). Residents: High Resolution Settlement Layer (Meta and CIESIN).
+    Stops: official Transjakarta GTFS feed (November 2026). Stations: KRL, MRT and LRT from OpenStreetMap via Overture. Residents: High Resolution Settlement Layer (Meta and CIESIN).
     Speeds: 1.25 m/s design value cited by Giannoulaki &amp; Christoforou (2024); 0.91 m/s for older pedestrians,
-    Fitzpatrick et al. (2006). Rail (KRL, MRT, LRT), waiting at crossings, pavements, heat and rain are not modelled.
-    Portfolio project, not affiliated with Transjakarta.</p>
+    Fitzpatrick et al. (2006). Waiting at crossings, pavements, heat and rain are not modelled.
+    A station is reached at its mapped location, not at a specific entrance.
+    Portfolio project, not affiliated with Transjakarta, KAI Commuter, MRT Jakarta or LRT Jakarta.</p>
 </div>
 
 <script>
@@ -94,7 +95,7 @@ const $ = (id) => document.getElementById(id);
 const S = D.stops, M = D.metrics;
 let N, lon, lat, indptr, indices, w, X, Y;                       // network
 let distLayer = {}, stopLayer = {};                             // nearest stop per node, per layer
-const state = { mode: "point", layer: "brt", speed: 1.25, budget: 10, node: null, pt: null };
+const state = { mode: "point", layer: "rapid", speed: 1.25, budget: 10, node: null, pt: null };
 
 // ---------- decode the network ----------
 async function decode() {
@@ -135,12 +136,13 @@ function dijkstra(seeds, limit, label) {          // seeds: [[node, startDistanc
   return [d, lab];
 }
 function nearestLayers() {
-  for (const L of ["brt", "any"]) {
+  for (const L of ["rapid", "rail", "any"]) {
     const seeds = [];
-    S.node.forEach((n, i) => { if (L === "any" || S.brt[i]) seeds.push([n, snapDist(i), i]); });
+    S.node.forEach((n, i) => { if (inLayer(L, i)) seeds.push([n, snapDist(i), i]); });
     [distLayer[L], stopLayer[L]] = dijkstra(seeds, Infinity, true);
   }
 }
+function inLayer(L, i) { return L === "any" || (L === "rail" ? S.rail[i] : S.brt[i] || S.rail[i]); }
 function metres(lo1, la1, lo2, la2) { const k = Math.cos(6.2 * Math.PI / 180) * 111320;
   return Math.hypot((lo1 - lo2) * k, (la1 - la2) * 110574); }
 function snapDist(i) { const n = S.node[i]; return metres(S.lon[i], S.lat[i], lon[n], lat[n]); }
@@ -172,7 +174,7 @@ function buildPaths() {                    // bucket every street segment by col
   }
   paths = p; reachedStops = [];
   if (state.mode === "point" && state.node !== null) {
-    S.node.forEach((n, i) => { if ((state.layer === "any" || S.brt[i]) && val[n] + snapDist(i) <= lim) reachedStops.push(i); });
+    S.node.forEach((n, i) => { if (inLayer(state.layer, i) && val[n] + snapDist(i) <= lim) reachedStops.push(i); });
   }
   draw();
 }
@@ -193,7 +195,9 @@ function draw() {
   // stops: BRT stations always, others only when reached
   const R = 2.6 / view.s;
   ctx.fillStyle = "#FFFFFF";
-  S.node.forEach((n, i) => { if (S.brt[i] && (state.layer === "brt" || view.s > 0.25)) { ctx.beginPath(); ctx.arc(X[n], Y[n], R, 0, 7); ctx.fill(); } });
+  S.node.forEach((n, i) => { if (S.brt[i] && (state.layer === "rapid" || view.s > 0.25)) { ctx.beginPath(); ctx.arc(X[n], Y[n], R, 0, 7); ctx.fill(); } });
+  ctx.fillStyle = "#3FB4FF"; ctx.strokeStyle = "#0E1116"; ctx.lineWidth = 1.2 / view.s;
+  S.node.forEach((n, i) => { if (S.rail[i]) { ctx.beginPath(); ctx.rect(X[n] - R * 1.5, Y[n] - R * 1.5, R * 3, R * 3); ctx.fill(); ctx.stroke(); } });
   ctx.fillStyle = "#58A6FF";
   for (const i of reachedStops) { const n = S.node[i]; ctx.beginPath(); ctx.arc(X[n], Y[n], R * 1.25, 0, 7); ctx.fill(); }
   if (state.pt) {
@@ -226,7 +230,7 @@ cv.addEventListener("wheel", (e) => { e.preventDefault(); const f = Math.exp(-e.
 function fmtMin(m) { return m < 1 ? "<1 min" : Math.round(m) + " min"; }
 function ui() {
   $("m-point").classList.toggle("on", state.mode === "point"); $("m-city").classList.toggle("on", state.mode === "city");
-  $("l-brt").classList.toggle("on", state.layer === "brt"); $("l-any").classList.toggle("on", state.layer === "any");
+  ["rapid", "rail", "any"].forEach((L) => $("l-" + L).classList.toggle("on", state.layer === L));
   $("speedv").textContent = state.speed.toFixed(2) + " m/s"; $("budgetv").textContent = state.budget + " min";
   $("budgetrow").style.display = state.mode === "point" ? "" : "none";
   const lim = state.mode === "point" ? state.budget : 30;
@@ -234,29 +238,32 @@ function ui() {
   $("ends").innerHTML = `<span>0 min</span><span>${lim / 2} min</span><span>${lim} min${state.mode === "city" ? "+" : ""}</span>`;
   const r = $("result");
   if (state.mode === "point" && state.node !== null) {
-    const out = ["brt", "any"].map((L) => {
+    const out = Object.fromEntries(["rapid", "rail", "any"].map((L) => {
       const n = state.node, d = distLayer[L][n] + state.snap, i = stopLayer[L][n];
       const crow = i >= 0 ? metres(lon[n], lat[n], S.lon[i], S.lat[i]) : NaN;
-      return { L, d, i, crow, min: d / state.speed / 60 };
-    });
-    const b = out[0], a = out[1];
-    r.innerHTML = `<div class="big">${fmtMin(b.min)} <small>to the nearest BRT station</small></div>
-      <div class="kv"><span>BRT station</span><span>${S.name[b.i]}</span></div>
+      return [L, { d, i, crow, min: d / state.speed / 60 }];
+    }));
+    const b = out.rapid, kind = (i) => S.rail[i] ? S.kinds[i] : "BRT";
+    r.innerHTML = `<div class="big">${fmtMin(b.min)} <small>to the nearest BRT or rail station</small></div>
+      <div class="kv"><span>Station</span><span>${S.name[b.i]} · ${kind(b.i)}</span></div>
       <div class="kv"><span>On foot / straight line</span><span>${(b.d / 1000).toFixed(2)} km / ${(b.crow / 1000).toFixed(2)} km</span></div>
-      <div class="kv"><span>Nearest stop of any kind</span><span>${S.name[a.i]} · ${fmtMin(a.min)}</span></div>
+      <div class="kv"><span>Nearest rail station</span><span>${S.name[out.rail.i]} · ${fmtMin(out.rail.min)}</span></div>
+      <div class="kv"><span>Nearest stop of any kind</span><span>${S.name[out.any.i]} · ${fmtMin(out.any.min)}</span></div>
       <div class="kv"><span>Stops reached in ${state.budget} min</span><span>${reachedCount()}</span></div>`;
   } else if (state.mode === "city") {
-    r.innerHTML = `<div class="big">${state.layer === "brt" ? "BRT stations" : "All stops"}</div>
-      <div class="kv"><span>Each street coloured by</span><span>minutes on foot to the nearest ${state.layer === "brt" ? "BRT station" : "Transjakarta stop"}</span></div>
+    const lab = { rapid: "BRT or rail station", rail: "rail station (KRL, MRT, LRT)", any: "stop or station of any kind" }[state.layer];
+    r.innerHTML = `<div class="big">Whole city</div>
+      <div class="kv"><span>Each street coloured by</span><span>minutes on foot to the nearest ${lab}</span></div>
       <div class="kv"><span>Click the map</span><span>to walk from a point</span></div>`;
-  } else r.innerHTML = `<div class="big">Click the map</div><div class="kv"><span>or choose a BRT station below the controls</span><span></span></div>`;
+  } else r.innerHTML = `<div class="big">Click the map</div><div class="kv"><span>or choose a station above</span><span></span></div>`;
 }
 function reachedCount() { return reachedStops.length; }
 function setPersona(p) { ["p0", "p1", "p2"].forEach((id, i) => $(id).classList.toggle("on", i === p));
   if (p === 0) state.speed = D.speeds["Design value"]; if (p === 1) state.speed = D.speeds["Older pedestrian"]; $("speed").value = state.speed; }
 $("m-point").onclick = () => { state.mode = "point"; buildPaths(); ui(); };
 $("m-city").onclick = () => { state.mode = "city"; fit(); buildPaths(); ui(); };
-$("l-brt").onclick = () => { state.layer = "brt"; buildPaths(); ui(); };
+$("l-rapid").onclick = () => { state.layer = "rapid"; buildPaths(); ui(); };
+$("l-rail").onclick = () => { state.layer = "rail"; buildPaths(); ui(); };
 $("l-any").onclick = () => { state.layer = "any"; buildPaths(); ui(); };
 $("p0").onclick = () => { setPersona(0); buildPaths(); ui(); };
 $("p1").onclick = () => { setPersona(1); buildPaths(); ui(); };
@@ -274,12 +281,13 @@ addEventListener("resize", resize);
 (async () => {
   await decode(); buildGrid(); nearestLayers(); fit();
   const pct = (v) => Math.round(v) + " %", B = M.beyond_pct;
-  $("s-any").textContent = pct(100 - B["Any Transjakarta stop"]["Design value"]["10"]);
-  $("s-brt").textContent = pct(100 - B["BRT station"]["Design value"]["10"]);
-  $("s-old").textContent = pct(100 - B["BRT station"]["Older pedestrian"]["10"]);
+  $("s-any").textContent = pct(100 - B["Any stop or station"]["Design value"]["10"]);
+  $("s-brt").textContent = pct(100 - B["BRT or rail station"]["Design value"]["10"]);
+  $("s-old").textContent = pct(100 - B["Rail station"]["Design value"]["10"]);
   $("s-det").textContent = M.detour.median.toFixed(2) + "×";
   const seen = new Set(), opts = [];
-  S.name.forEach((nm, i) => { if (S.brt[i] && !seen.has(nm)) { seen.add(nm); opts.push([nm, i]); } });
+  S.name.forEach((nm, i) => { const lab = S.rail[i] ? nm + " (" + S.kinds[i] + ")" : nm + " (BRT)";
+    if ((S.brt[i] || S.rail[i]) && !seen.has(lab)) { seen.add(lab); opts.push([lab, i]); } });
   opts.sort((a, b) => a[0].localeCompare(b[0])).forEach(([nm, i]) => $("station").add(new Option(nm, i)));
   const q = new URLSearchParams(location.search);
   if (q.get("speed")) { state.speed = +q.get("speed"); setPersona(2); $("speed").value = state.speed; }
