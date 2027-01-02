@@ -1,0 +1,178 @@
+{
+  "iv": {
+    "months_delinquent": {
+      "bins": 5.0,
+      "iv": 0.8877,
+      "iv_noise_expected": 0.00111,
+      "iv_noise_p95": 0.00257,
+      "p_value": 0.00332,
+      "bins_without_evidence": 0.0
+    },
+    "current_delinquency": {
+      "bins": 3.0,
+      "iv": 0.87822,
+      "iv_noise_expected": 0.00055,
+      "iv_noise_p95": 0.00152,
+      "p_value": 0.00332,
+      "bins_without_evidence": 0.0
+    },
+    "max_delinquency": {
+      "bins": 3.0,
+      "iv": 0.77916,
+      "iv_noise_expected": 0.00055,
+      "iv_noise_p95": 0.00147,
+      "p_value": 0.00332,
+      "bins_without_evidence": 1.0
+    },
+    "limit": {
+      "bins": 7.0,
+      "iv": 0.1933,
+      "iv_noise_expected": 0.00166,
+      "iv_noise_p95": 0.00382,
+      "p_value": 0.00332,
+      "bins_without_evidence": 0.0
+    },
+    "payment_ratio": {
+      "bins": 3.0,
+      "iv": 0.15885,
+      "iv_noise_expected": 0.00055,
+      "iv_noise_p95": 0.00144,
+      "p_value": 0.00332,
+      "bins_without_evidence": 1.0
+    },
+    "avg_payment_ratio": {
+      "bins": 5.0,
+      "iv": 0.10265,
+      "iv_noise_expected": 0.00111,
+      "iv_noise_p95": 0.00269,
+      "p_value": 0.00332,
+      "bins_without_evidence": 0.0
+    },
+    "utilisation_change": {
+      "bins": 3.0,
+      "iv": 0.07283,
+      "iv_noise_expected": 0.00055,
+      "iv_noise_p95": 0.00153,
+      "p_value": 0.00332,
+      "bins_without_evidence": 1.0
+    },
+    "months_full_payer": {
+      "bins": 4.0,
+      "iv": 0.06191,
+      "iv_noise_expected": 0.00083,
+      "iv_noise_p95": 0.0019,
+      "p_value": 0.00332,
+      "bins_without_evidence": 0.0
+    },
+    "utilisation": {
+      "bins": 4.0,
+      "iv": 0.05375,
+      "iv_noise_expected": 0.00083,
+      "iv_noise_p95": 0.00202,
+      "p_value": 0.00332,
+      "bins_without_evidence": 1.0
+    }
+  },
+  "iv_small_sample": {
+    "feature": "utilisation",
+    "300": {
+      "bins": 2,
+      "iv": 0.05122485745519262,
+      "iv_noise_expected": 0.019016227180527385,
+      "iv_noise_p95": 0.06993070834733012,
+      "p_value": 0.11960132890365449
+    },
+    "1000": {
+      "bins": 4,
+      "iv": 0.050235280827782364,
+      "iv_noise_expected": 0.017096842213243212,
+      "iv_noise_p95": 0.04042699570313358,
+      "p_value": 0.023255813953488372
+    },
+    "3000": {
+      "bins": 5,
+      "iv": 0.068356741160639,
+      "iv_noise_expected": 0.007999765340216687,
+      "iv_noise_p95": 0.019701033030422314,
+      "p_value": 0.0033222591362126247
+    }
+  },
+  "naive_bayes": {
+    "temperature_slope": 0.3396026541373652,
+    "evidence_overcount": 2.9446177402238796,
+    "mean_corr_delinquency_woe": 0.7897312327278168
+  },
+  "boosted_stumps": {
+    "trees": 300,
+    "steps": 49
+  },
+  "models": {
+    "Sum of WoE (naive Bayes)": {
+      "gini": 0.46582,
+      "log_loss": 0.66878,
+      "brier": 0.18123,
+      "ece": 0.15816,
+      "mean_pd": 0.25298
+    },
+    "Sum of WoE, temperature-scaled": {
+      "gini": 0.46582,
+      "log_loss": 0.4527,
+      "brier": 0.14217,
+      "ece": 0.01932,
+      "mean_pd": 0.21946
+    },
+    "WoE logistic scorecard (champion)": {
+      "gini": 0.48086,
+      "log_loss": 0.44832,
+      "brier": 0.1405,
+      "ece": 0.01645,
+      "mean_pd": 0.21914
+    },
+    "Boosted stumps scorecard": {
+      "gini": 0.52453,
+      "log_loss": 0.44314,
+      "brier": 0.13943,
+      "ece": 0.0192,
+      "mean_pd": 0.21946
+    },
+    "Gradient boosting (challenger)": {
+      "gini": 0.54983,
+      "log_loss": 0.4327,
+      "brier": 0.13602,
+      "ece": 0.00795,
+      "mean_pd": 0.21888
+    }
+  },
+  "gini_inside_cutoff": [
+    {
+      "approval_rate": 1.0,
+      "bad_rate": 0.2212,
+      "gini": 0.4809
+    },
+    {
+      "approval_rate": 0.9,
+      "bad_rate": 0.1686,
+      "gini": 0.3113
+    },
+    {
+      "approval_rate": 0.8,
+      "bad_rate": 0.1424,
+      "gini": 0.2061
+    },
+    {
+      "approval_rate": 0.7,
+      "bad_rate": 0.1254,
+      "gini": 0.1199
+    },
+    {
+      "approval_rate": 0.6,
+      "bad_rate": 0.1178,
+      "gini": 0.0856
+    },
+    {
+      "approval_rate": 0.5,
+      "bad_rate": 0.1131,
+      "gini": 0.075
+    }
+  ]
+}

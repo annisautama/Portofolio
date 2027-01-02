@@ -18,7 +18,8 @@ A scorecard is worth only the decisions it changes. On Lending Club's 2013 loans
 once funding and operating costs are paid (ROA −0.73 %). Declining it earns more but pushes write-offs past their
 limit on the next vintage; repricing it by +0.73 pp keeps the book inside risk appetite. Everything below is the
 appendix to that argument: each technique, the code that runs it, the notebook that shows it, and one command to
-rerun it.
+rerun it. The scorecard itself is read the same way, as a sum of evidence whose uncertainty, double counting
+and boosting limits are measured rather than assumed ([section](#-the-scorecard-as-evidence)).
 
 ## 🚀 Professional Impact
 
@@ -121,6 +122,7 @@ One row per method: where the code lives, where it is shown step by step, and wh
 | Technique | Code | Notebook | Output |
 |---|---|---|---|
 | Weight of evidence binning, information value, monotonic bad rates | [`woe.py`](src/credit/woe.py) | [01](notebooks/01_data_and_features.ipynb) | [IV per characteristic](outputs/tables/information_value.csv) |
+| WoE standard errors, IV noise floor (permutation), naive Bayes vs logistic, boosted stumps as points, calibration (ECE), Gini inside a cut-off | [`evidence.py`](src/credit/evidence.py) | [05](notebooks/05_scorecard_as_evidence.ipynb) | [figure](outputs/figures/08_scorecard_as_evidence.png), [comparison](outputs/tables/evidence_model_comparison.csv) |
 | Logistic points scorecard (600 at 50:1, 20 PDO) vs gradient boosting challenger | [`scorecard.py`](src/credit/scorecard.py) | [02](notebooks/02_pd_scorecard.ipynb) | [points table](outputs/tables/scorecard_points.csv), [calibration](outputs/figures/01_pd_calibration.png) |
 | Credit conversion factor by utilisation band; limit-closing savings | [`exposure.py`](src/credit/exposure.py) | [03](notebooks/03_ead_and_limits.ipynb) | [CCF](outputs/figures/02_ccf.png) |
 | Realised LGD from recoveries; PD × LGD × EAD by grade | [`loans.py`](src/credit/loans.py) | [04](notebooks/04_lgd_pricing_profit.ipynb) | [EL by grade](outputs/figures/03_pd_lgd_ead.png) |
@@ -225,6 +227,23 @@ Expected Loss = PD × LGD × EAD
 
 <img src="outputs/figures/03_pd_lgd_ead.png" />
 
+## 🔬 The Scorecard as Evidence
+
+A points scorecard is a sum of evidence: each bin's WoE is a log likelihood ratio, ln P(bin | good) / P(bin | bad),
+and IV is the symmetric (Jeffreys) divergence between the good and bad distributions. Read that way, four questions
+follow that the usual rules of thumb skip ([notebook 05](notebooks/05_scorecard_as_evidence.ipynb),
+[`evidence.py`](src/credit/evidence.py)):
+
+| Question | What the data says |
+|---|---|
+| How sure is each WoE? | Standard error √(1/good + 1/bad) per bin. 4 of the 37 bins have a 95 % interval that covers zero: they carry no evidence and could merge ([table](outputs/tables/woe_with_confidence.csv)) |
+| How much IV does noise give? | IV is never negative, so pure noise gives about (k − 1) / n_eff. On 21,000 accounts every characteristic is far above that floor ([table](outputs/tables/iv_with_noise_floor.csv)). On a 300-account sample, utilisation shows IV 0.05, which passes the usual 0.02 rule, yet shuffled labels beat it 12 % of the time |
+| Is adding WoE enough? | Summing WoE is naive Bayes. The three delinquency characteristics correlate at 0.79 on the WoE scale, so the summed evidence is 2.9 times too strong: calibration error 15.8 %. One temperature slope brings it to 1.9 %, the logistic scorecard to 1.6 %, with the ranking unchanged |
+| Can boosting stay a scorecard? | Gradient boosting on depth-1 trees splits one characteristic per tree, so it is additive: 300 stumps collapse exactly into 49 point steps ([points](outputs/tables/boosted_scorecard_points.csv)). Gini 0.52 against 0.48 for the champion and 0.55 for the unrestricted challenger: most of the gain, still one table |
+| What does Gini mean after a cut-off? | The same champion shows Gini 0.48 on all accounts, 0.31 on the best 90 % and 0.21 on the best 80 %. The rejected tail holds the accounts that are easiest to rank, so monitoring must compare Gini at equal approval rate, never booked accounts against development |
+
+<img src="outputs/figures/08_scorecard_as_evidence.png" />
+
 ## 🎚️ Credit Cut-off Simulation
 
 For every cut-off (approve grade A down to grade X) the pipeline reports approval rate, bad rate, WO / ANR, Cost of
@@ -288,20 +307,21 @@ Each notebook runs on the project's own package and shows every step with its ou
 | [02_pd_scorecard](notebooks/02_pd_scorecard.ipynb) | The points scorecard against a gradient boosting challenger: Gini, calibration, points table |
 | [03_ead_and_limits](notebooks/03_ead_and_limits.ipynb) | How much of the open limit is drawn before default, and what closing it saves |
 | [04_lgd_pricing_profit](notebooks/04_lgd_pricing_profit.ipynb) | PD × LGD × EAD by grade, risk-adjusted yield, and a policy chosen on 2013 inside risk appetite and tested on 2014 |
+| [05_scorecard_as_evidence](notebooks/05_scorecard_as_evidence.ipynb) | WoE and IV with their uncertainty, naive Bayes vs logistic, boosted stumps as a points table, Gini inside a cut-off |
 
 ## ▶️ Reproduce
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt
-make all     # models, tables, figures, reports/metrics.json, simulator, game, animation
+make all     # models, evidence, tables, figures, reports/*.json, simulator, game, animation
 make test    # pytest
 ```
 
-Without `make`: `python scripts/run_all.py`, then `python app/build_app.py` and `python scripts/make_cutoff_gif.py`.
+Without `make`: `python scripts/run_all.py`, `python scripts/evidence.py`, then `python app/build_app.py` and `python scripts/make_cutoff_gif.py`.
 
 ```
 src/credit/   features.py · woe.py · scorecard.py · exposure.py · loans.py · config.py (every assumption)
-scripts/      run_all.py · make_cutoff_gif.py
+scripts/      run_all.py · evidence.py · make_cutoff_gif.py
 app/          template.html · build_app.py · pricing_cutoff_simulator.html
 outputs/      figures/ · tables/
 reports/      metrics.json

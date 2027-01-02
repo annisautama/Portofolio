@@ -97,3 +97,24 @@ def test_published_metrics_are_consistent():
     rec = b["policy"]["recommended"]
     assert all(v == "green" for v in r[rec]["2013"]["appetite"].values())  # planned inside the triggers
     assert all(v != "red" for v in r[rec]["2014"]["appetite"].values())  # and still inside the limits out of time
+
+
+def test_evidence_tools():
+    from src.credit import evidence as E
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=4000)
+    y = (rng.random(4000) < 1 / (1 + np.exp(-(x - 1)))).astype(float)
+    b = woe.fit(x, y)
+    t = E.woe_table(b, x, y)
+    assert np.allclose(t.woe, b.woe) and (t.se > 0).all()
+    r = E.iv_noise(b, x, y, n_perm=50)
+    assert r["iv"] > r["iv_noise_p95"] and r["p_value"] < 0.05
+    noise = E.iv_noise(b, x, rng.permutation(y), n_perm=50)
+    assert noise["iv"] < 10 * noise["iv_noise_expected"]  # IV of pure noise sits near its floor, above zero
+    X = pd.DataFrame({"a": x, "b": x + rng.normal(scale=0.3, size=4000)})
+    st = E.fit_stumps(X, y, n=60)
+    steps = E.stump_steps(st, list(X.columns))
+    assert np.allclose(E.stump_logit(st, steps, X), st.decision_function(X))
+    g = E.gini_inside_cutoff(y, 1 / (1 + np.exp(-x)))
+    assert g.gini.iloc[0] > g.gini.iloc[-1]

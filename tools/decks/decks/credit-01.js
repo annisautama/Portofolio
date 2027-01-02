@@ -56,12 +56,22 @@ module.exports = {
                rows: [["**Scorecard (7 characteristics)**", "**0.48**", "0.52"], ["Gradient boosting challenger", "0.55", "0.60"]] },
       points: [
         "Strongest signals are behavioural: months delinquent (IV 0.89), current delinquency (0.88), worst delinquency (0.78)",
-        "The challenger gains 0.07 Gini but loses the points table a credit officer can explain",
+        "The challenger gains 0.07 Gini but loses the points table; boosted stumps keep the table and reach 0.52 (next slide)",
         "Protected characteristics are never inputs; part 04 tests the outcome by group",
       ],
     },
     {
-      type: "wide", sec: E, title: "2 · Recovery is small and stable; exposure grows with risk",
+      type: "wide", sec: E, title: "2 · Read as evidence: what the usual scorecard rules miss",
+      image: "outputs/figures/08_scorecard_as_evidence.png", figH: 3.0,
+      caption: "WoE is a log likelihood ratio, IV a divergence; test set of 9,000 accounts (notebook 05).",
+      takeaways: [
+        { value: "2.9×", text: "Adding WoE (naive Bayes) over-counts correlated delinquency evidence: calibration error 15.8 %, 1.6 % after the logistic fit" },
+        { value: "Gini 0.52", text: "Boosted depth-1 trees collapse exactly into 49 point steps: most of the challenger's gain, still one table" },
+        { value: "0.48 → 0.21", text: "Same model's Gini on the best 80 % of accounts: monitor at equal approval rate, not on the booked book" },
+      ],
+    },
+    {
+      type: "wide", sec: E, title: "3 · Recovery is small and stable; exposure grows with risk",
       image: "outputs/figures/03_pd_lgd_ead.png", figH: 3.2,
       caption: "PD, LGD and EAD by Lending Club grade, 2013 and 2014 loans.",
       takeaways: [
@@ -71,7 +81,7 @@ module.exports = {
       ],
     },
     {
-      type: "split", sec: E, title: "3 · On a credit line, a drawdown alone is no warning sign",
+      type: "split", sec: E, title: "4 · On a credit line, a drawdown alone is no warning sign",
       image: "outputs/figures/02_ccf.png", figW: 6.6,
       caption: "Share of the open limit drawn before default (CCF), by limit used five months earlier.",
       points: [
